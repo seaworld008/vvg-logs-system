@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { nativeFilterHighlightScript } from "./lib/native-filter-highlight.mjs";
+import { trendLegendLevelSyncScript } from "./lib/trend-legend-level-sync.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dashboardPath = resolve(root, "docker-compose/grafana/dashboards/vvg-log-search.json");
@@ -24,6 +25,7 @@ const content = `
       <button type="button" data-level-preset="error-warn" aria-pressed="false">仅看 Error/Warn</button>
       <button type="button" data-level-preset="all" aria-pressed="true">全部级别</button>
     </div>
+    <button type="button" class="vvg-level-chip" data-action="clear-level" aria-label="清除级别筛选，恢复全部级别" hidden></button>
     <div class="vvg-filter-actions">
       <button type="button" class="vvg-button vvg-button-secondary" data-action="add">+ 添加条件</button>
       <button type="button" class="vvg-button vvg-button-secondary" data-action="reset">重置</button>
@@ -93,6 +95,18 @@ const styles = `
 .vvg-level-presets button:last-child { border-right: 0; }
 .vvg-logic button[aria-pressed="true"],
 .vvg-level-presets button[aria-pressed="true"] { background: rgba(50, 116, 217, 0.28); }
+.vvg-level-chip {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(87, 148, 242, 0.55);
+  border-radius: 4px;
+  background: rgba(50, 116, 217, 0.22);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.vvg-level-chip[hidden] { display: none; }
 .vvg-filter-rows {
   display: flex;
   flex-direction: column;
@@ -146,6 +160,7 @@ const styles = `
 .vvg-button:hover,
 .vvg-logic button:hover,
 .vvg-level-presets button:hover,
+.vvg-level-chip:hover,
 .vvg-condition-row button:hover { filter: brightness(1.12); }
 .vvg-message-filter button:focus-visible,
 .vvg-message-filter input:focus-visible,
@@ -210,6 +225,7 @@ const LEVEL_PRESETS = {
   all: "$__all",
 };
 ${nativeFilterHighlightScript}
+${trendLegendLevelSyncScript}
 const host = context.element.matches && context.element.matches(".vvg-message-filter")
   ? context.element
   : context.element.querySelector(".vvg-message-filter");
@@ -221,6 +237,7 @@ const summary = host.querySelector(".vvg-filter-summary");
 const advancedInput = host.querySelector(".vvg-filter-advanced textarea");
 const logicButtons = Array.from(host.querySelectorAll("[data-logic]"));
 const levelPresetButtons = Array.from(host.querySelectorAll("[data-level-preset]"));
+const levelChip = host.querySelector(".vvg-level-chip");
 
 const decodeState = (encoded) => {
   const normalized = String(encoded || EMPTY_STATE).replace(/-/g, "+").replace(/_/g, "/");
@@ -256,27 +273,28 @@ try {
   state = decodeState(EMPTY_STATE);
 }
 
-const currentLevelSet = () => {
-  const raw = (context.grafana.locationService.getSearchObject?.() || {})["var-level"];
-  if (raw === undefined || raw === null || raw === "" || raw === "$__all") return null;
-  const list = Array.isArray(raw) ? raw : [raw];
-  if (list.includes("$__all")) return null;
-  return new Set(list.map(String));
-};
-const renderLevelPresets = (activeKey) => {
-  const selected = activeKey ? null : currentLevelSet();
+const renderLevelPresets = (overrideSelection) => {
+  const rawSelection =
+    overrideSelection !== undefined
+      ? overrideSelection
+      : (context.grafana.locationService.getSearchObject?.() || {})["var-level"];
+  const selected = parseSelectedLevels(rawSelection);
+  const selectedSet = selected ? new Set(selected) : null;
   levelPresetButtons.forEach((button) => {
     const key = button.dataset.levelPreset;
     let active = false;
-    if (activeKey) {
-      active = key === activeKey;
-    } else if (LEVEL_PRESETS[key] === "$__all") {
-      active = selected === null;
-    } else if (selected && selected.size === LEVEL_PRESETS[key].length) {
-      active = LEVEL_PRESETS[key].every((lvl) => selected.has(lvl));
+    if (LEVEL_PRESETS[key] === "$__all") {
+      active = selectedSet === null;
+    } else if (selectedSet && selectedSet.size === LEVEL_PRESETS[key].length) {
+      active = LEVEL_PRESETS[key].every((lvl) => selectedSet.has(lvl));
     }
     button.setAttribute("aria-pressed", String(active));
   });
+  if (levelChip) {
+    const chipText = formatActiveLevelChip(selected, LEVEL_PRESETS);
+    levelChip.textContent = chipText;
+    levelChip.hidden = !chipText;
+  }
 };
 const renderLogic = () => {
   logicButtons.forEach((button) => {
@@ -373,6 +391,12 @@ const commitQueryParams = (params) => {
   if (!refreshedInPlace && isRelativeRange()) context.grafana.refresh();
 };
 
+const applyLevelSelection = (nextValue, notice) => {
+  renderLevelPresets(nextValue);
+  commitQueryParams({ "var-level": nextValue });
+  if (notice) context.grafana.notifySuccess(["日志级别筛选", notice]);
+};
+
 const applyFilters = () => {
   try {
     const expression = buildVvgMessageFilter(state.logic, state.conditions, state.advanced);
@@ -404,9 +428,11 @@ const handleClick = (event) => {
     const key = target.dataset.levelPreset;
     const preset = LEVEL_PRESETS[key];
     if (!preset) return;
-    renderLevelPresets(key);
-    commitQueryParams({ "var-level": preset });
-    context.grafana.notifySuccess(["日志级别筛选", "已切换至「" + target.textContent + "」"]);
+    applyLevelSelection(preset, "已切换至「" + target.textContent + "」");
+    return;
+  }
+  if (target.dataset.action === "clear-level") {
+    applyLevelSelection("$__all", "已恢复全部级别");
     return;
   }
   if (target.dataset.action === "add") {
@@ -469,8 +495,20 @@ host.addEventListener("input", handleInput);
 host.addEventListener("change", handleInput);
 host.addEventListener("keydown", handleKeydown);
 render();
+const disposeTrendLegendSync = installTrendLegendLevelSync(context, host, {
+  onSelectLevel: (nextValue, meta) => {
+    const notice = nextValue === "$__all"
+      ? "已恢复全部级别"
+      : Array.isArray(nextValue)
+        ? "已多选级别：" + nextValue.join(", ")
+        : "已联动全页筛选级别：" + (meta?.clickedLevel || nextValue);
+    applyLevelSelection(nextValue, notice);
+  },
+  onUrlSync: () => renderLevelPresets(),
+});
 
 return () => {
+  disposeTrendLegendSync();
   disposeNativeHighlights();
   host.removeEventListener("click", handleClick);
   host.removeEventListener("input", handleInput);
@@ -674,6 +712,8 @@ dashboard.templating.list.find(({ name }) => name === "message").description =
 
 const trendPanel = dashboard.panels.find(({ id }) => id === 3);
 if (!trendPanel) throw new Error("VVG log volume panel is missing");
+trendPanel.description =
+  "按级别统计日志趋势；点击底部图例（如 debug / error / warning）会与顶部「级别」联动全页筛选，再次点击恢复全部，Ctrl+点击支持多选；拖动柱图可框选放大时间范围。";
 trendPanel.maxDataPoints = 100;
 trendPanel.options = {
   ...trendPanel.options,
@@ -746,9 +786,9 @@ dashboard.links = [
     url: '/explore?schemaVersion=1&panes=%7B%22vvg%22%3A%7B%22datasource%22%3A%22victorialogs-ds%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22%7Bcluster%3D~%5C%22${cluster:percentencode}%5C%22%7D%22%2C%22queryType%22%3A%22instant%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D%7D',
   },
 ];
-dashboard.version = 22;
+dashboard.version = 23;
 
 await mkdir(dirname(panelPath), { recursive: true });
 await writeFile(panelPath, `${JSON.stringify(panel, null, 2)}\n`, "utf8");
 await writeFile(dashboardPath, `${JSON.stringify(dashboard, null, 2)}\n`, "utf8");
-console.log("Rendered Business Text message filter and VVG log search dashboard version 22");
+console.log("Rendered Business Text message filter and VVG log search dashboard version 23");
