@@ -49,8 +49,8 @@ validate_static() {
       "${root}/config/prometheus.yml.template" \
       "${root}/monitoring/nightingale/automq-cluster.json" \
       "docker-compose/victorialogs/monitoring/README.md" \
-      "docker-compose/victorialogs/monitoring/grafana/victorialogs-v1.52.0.json" \
-      "docker-compose/victorialogs/monitoring/nightingale/victorialogs-v1.52.0.json" \
+      "docker-compose/victorialogs/monitoring/grafana/victorialogs-v1.55.0.json" \
+      "docker-compose/victorialogs/monitoring/nightingale/victorialogs-v1.55.0.json" \
       "docs/decisions/0002-automq-object-storage-log-buffer.md" \
       "docs/images/automq-dashboard-overview.png" \
       "docs/images/victorialogs-dashboard-overview.png" \
@@ -336,17 +336,17 @@ PY
       fail "Nightingale AutoMQ dashboard must be freshly rendered"
     fi
     if node scripts/vendor-victorialogs-dashboard.mjs --check; then
-      pass "VictoriaLogs dashboard matches the official v1.52.0 artifact"
+      pass "VictoriaLogs dashboard matches the official v1.55.0 artifact"
     else
       fail "VictoriaLogs dashboard provenance or structure is invalid"
     fi
   else
     pass "Node unavailable; Nightingale dashboard passed structural validation"
     if printf '%s  %s\n' \
-      '07a17ece43627672bdc8335a6e51a881c11ae58f184f51623094e204d84be569' \
-      'docker-compose/victorialogs/monitoring/grafana/victorialogs-v1.52.0.json' \
+      'a55b8f6910d6fd25bc8975980efb27285aaa96e79a4ce3fc24b4dc772917202c' \
+      'docker-compose/victorialogs/monitoring/grafana/victorialogs-v1.55.0.json' \
       | sha256sum -c - >/dev/null; then
-      pass "VictoriaLogs dashboard matches the official v1.52.0 SHA-256"
+      pass "VictoriaLogs dashboard matches the official v1.55.0 SHA-256"
     else
       fail "VictoriaLogs dashboard SHA-256 is invalid"
     fi

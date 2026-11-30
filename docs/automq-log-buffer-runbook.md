@@ -146,7 +146,7 @@ VictoriaMetrics。VictoriaLogs target通过 `VICTORIALOGS_METRICS_TARGET=host:po
 现有 VictoriaMetrics；夜莺使用
 `monitoring/nightingale/automq-cluster.json` 原生增强版，避免官方 Grafana模板的空标题
 和表格转换丢失。VictoriaLogs 使用随精确版本发布的官方单机大屏
-`docker-compose/victorialogs/monitoring/grafana/victorialogs-v1.52.0.json`。三个资产和
+`docker-compose/victorialogs/monitoring/grafana/victorialogs-v1.55.0.json`。三个资产和
 `monitoring/alert-rules.yml` 一起归属金龄云 SaaS业务组，不得放入通用基础设施或其他
 项目业务组。至少验证 Broker down、Controller、S3 request error、Kafka request
 error、consumer lag、producer queue、VictoriaLogs写入/查询/丢弃/磁盘、可用内存和

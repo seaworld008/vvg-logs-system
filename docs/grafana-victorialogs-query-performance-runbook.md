@@ -1,7 +1,7 @@
 # Grafana/VictoriaLogs 查询性能与升级运行手册
 
-> 验证基线：Grafana `13.2.0-ubuntu`、VictoriaLogs 数据源插件 `0.31.0`、Business Text `6.3.0`、VictoriaLogs `v1.52.0`
-> 最后验证：2026-09-01
+> 验证基线：Grafana `13.2.0-ubuntu`、VictoriaLogs 数据源插件 `0.35.0`、Business Text `6.3.0`、VictoriaLogs `v1.55.0`
+> 最后验证：2026-11-30
 > 适用场景：Grafana Explore -> VictoriaLogs 单节点
 
 本文来自一次真实生产排查和升级。核心结论是：Grafana 查询按钮持续转圈不等于 VictoriaLogs 查询慢，也不等于并发上限太低。必须先区分浏览器取消、Grafana/插件错误、LogsQL 语法、网络和 VictoriaLogs 执行时间。
@@ -65,6 +65,37 @@ Grafana 主机当时只有 4 核、15 GiB 内存且无 Swap，Grafana 与 Victor
 - Grafana 默认限制为 2 CPU、4 GiB 内存和 512 PID；需要调整时必须记录共享主机余量。
 - 健康探测自身最多等待 5 秒，避免故障时无限堆积探测进程。
 - Nginx 的 60 秒超时是保护边界，不应通过提高超时掩盖慢查询。
+
+## 2.2 2026-11-30 优化复盘：VictoriaLogs v1.55.0 + 插件 0.35.0 + Stream Filter 重构
+
+2026-11-30 在生产单节点环境（百亿级存量日志：约 `109.75 亿` 条，容器 `3 CPU / 12 GiB`、`vl_concurrent_select_capacity=4`）完成 VictoriaLogs `v1.52.0 -> v1.55.0`、Grafana 插件 `0.31.0 -> 0.35.0` 及检索大屏优化。关键定量测量如下：
+
+### 2.2.1 写入批次与数据面现状
+
+- Vector 消费端写入采样（10 秒窗口）：`3.8 req/s` 写入 `476.7 rows/s`，平均每批 `125.4 rows/req`，不存在“单行高频小包写入”瓶颈，问题集中在查询侧缺少 Stream Filter 索引裁剪、24 小时以上历史分页冷缓存 I/O 与高占比 `debug` 噪音。
+- 日志级别分布（24 小时样本约 `6,240 万` 条）：`debug` 占 `78.1%`（`48,786,413` 条），`info` 占 `21.0%`（`13,126,123` 条），`error` 仅占 `0.18%`（`112,411` 条），`warn` 占 `0.12%`（`75,173` 条）。少数高频服务（`php_appht_lndx`、`activity-server`、`ucenter-server`、`bpm-server`）贡献了主要 `debug` 量。
+
+### 2.2.2 普通字段过滤 vs Stream Filter（生产 `| query_stats` 实测）
+
+旧版大屏在多选变量与四个面板中使用 `namespace:=$namespace container:=$service pod:=$pod level:=$level`，未命中 VictoriaLogs 原生 Stream Index。改造为 `{cluster=~"$cluster", namespace in($namespace), container in($service), pod in($pod), level in($level)}` 并在插件 `0.35.0` 利用 `sort_direction` Top-N 优化后：
+
+| 测试场景 | 旧写法（普通字段过滤） | 新写法（Stream Filter + 0.35.0） | 改善倍数 / 降幅 |
+|---|---:|---:|---:|
+| 24h 明细列表（`limit=500`） | `0.123s` | `0.032s` | **3.8x** |
+| 24h 单服务统计（`stats`） | `0.213s` / `69,554` 块 / `6,254 万` 行 | `0.019s` / `99` 块 / `4.26 万` 行 | 耗时 **11.2x**，扫描块 **-99.86%** |
+| 7d 单服务关键词 `"error"` | `9.873s` / `476,066` 块 / `4.33 亿` 行 / `1,746.78 MB` | `0.381s` / `696` 块 / `29.4 万` 行 / `8.36 MB` | 耗时 **25.9x**，读取字节 **-99.52%** |
+| 7d 单服务统计（`stats`） | `4.034s` / `475,965` 块 / `533.89 MB` | `0.080s` / `696` 块 / `17.64 MB` | **50.4x** |
+| 服务下拉 `field_values`（7d / 24h） | `2.381s` / `0.082s` | `0.834s` / `0.041s` | 2.0x–2.8x |
+
+说明：上述改进由生产同窗等价条数校验确认完全一致（CCE `jwxt-prod` 7d `43,428,261`、CCE 错误 `13,211`、`wangda-app` `18,617,617`、`legacy-php` `532,571`）。
+
+### 2.2.3 大屏 v22 实测细节与反直觉结论
+
+1. **变量扫描瓶颈**：插件 `0.35.0` 的模板变量仍调用 `/select/logsql/field_values`（30 天范围 `namespace` 实测 `17.87s`、而 `stream_field_values` 仅 `0.35s`）。把 `level` 改为静态多选自定义变量（覆盖全部 7 种真实级别 + `allValue: "*"`）直接削减 1 次串行变量查询，并避免安静服务缺失 `error` 选项。
+2. **报错统计保持独立更优**：保持独立的 `{level in("error","critical")} | stats count()` 比合并进单条 `count() if (...)` 在 7 天范围更快（`0.022s + 0.072s = 0.094s` vs `0.367s`）。
+3. **词匹配 vs 子串扫描**：24 小时全服务高频词实测 `_msg:"selectList"`（`3.392s`）比 `_msg:*"selectList"*`（`6.466s`）快近 2 倍；低频 TraceID/英文异常受益更大，因此多条件新增 `精确词（快）` / `排除词（快）` 选项，同时保留模糊子串以兼容中文。
+4. **负载与首屏保护**：移除 `5s`/`10s` 高压自动刷新（从 `30s` 起步）；工具栏提供一键 `排除 Debug` / `仅看 Error/Warn` 并支持 `Enter` 直接提交；`报错服务 Top 10` 默认折叠（平时 0 查询，展开实测 15m `1.9ms` / 7d `23.0ms`）；明细管道 `| delete kubernetes.node_labels.*, kubernetes.pod_annotations.*, kubernetes.container_image_id` 将 50 行 CCE 样例响应体从 `196,226` 字节降至 `110,100` 字节（`-43.9%`）。
+5. **冷缓存抖动边界**：单日压缩分区约 `2.2–3.5 GiB`（7 天约 `20 GiB`），大于单机 `12 GiB` Page Cache。未入内存的跨周首次全文/长列表查询仍可能触发磁盘随机读抖动（实测冷读 `16.901s` vs 热读 `0.078s–0.181s`），属于宿主内存物理边界，不应盲目调高并发上限掩盖。
 
 ## 3. 只读排查顺序
 
@@ -191,7 +222,7 @@ _msg:~”value“
 
 ```text
 grafana/grafana:13.2.0-ubuntu
-victoriametrics-logs-datasource: 0.31.0
+victoriametrics-logs-datasource: 0.35.0
 marcusolsson-dynamictext-panel: 6.3.0
 ```
 
@@ -297,7 +328,8 @@ Grafana 13 会迁移 SQLite 和统一存储。回滚时：
 
 - Grafana 容器 `running/healthy` 且 `RestartCount=0`。
 - `/api/health` 返回预期版本和 `database=ok`。
-- `grafana cli plugins ls` 同时显示 VictoriaLogs `0.31.0` 和 Business Text `6.3.0`，没有重复版本。
+- `grafana cli plugins ls` 同时显示 VictoriaLogs `0.35.0` 和 Business Text `6.3.0`，没有重复版本。
+- 若由官方 GitHub Release zip 安装 `0.35.0+`（Catalog 尚未收录时），`BUNDLE-MANIFEST` 需记录精确 `victorialogs_plugin_sha256`（`0.35.0` 为 `feac5315721788cb7985018c84e2d5ce777d354eac8697cbc76431e467760688`），插件目录及 `victoriametrics_logs_backend_plugin_*` 二进制权限正常且 Grafana 签名校验返回 `valid`（`commercial`）。
 - 启动日志确认 `GF_EXPLORE_DEFAULTTIMEOFFSET=15m`。
 - 升级后没有 `level=error`、panic、migration failed 或 invalid signature。
 - 内部和公网入口都验证成功。

@@ -10,7 +10,7 @@ import urllib.request
 import uuid
 
 name = 'vvg-substring-test-' + uuid.uuid4().hex[:10]
-image = os.environ.get('VICTORIALOGS_IMAGE', 'victoriametrics/victoria-logs:v1.52.0')
+image = os.environ.get('VICTORIALOGS_IMAGE', 'victoriametrics/victoria-logs:v1.55.0')
 
 
 def docker(*args):

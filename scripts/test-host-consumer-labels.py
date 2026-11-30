@@ -21,7 +21,7 @@ spec = importlib.util.spec_from_file_location('renderer', ROOT / 'scripts/render
 renderer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(renderer)
 VECTOR_IMAGE = os.environ.get('VECTOR_IMAGE', 'timberio/vector:0.58.0-alpine')
-VL_IMAGE = os.environ.get('VICTORIALOGS_IMAGE', 'victoriametrics/victoria-logs:v1.52.0')
+VL_IMAGE = os.environ.get('VICTORIALOGS_IMAGE', 'victoriametrics/victoria-logs:v1.55.0')
 
 
 def docker(*args):

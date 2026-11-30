@@ -2,12 +2,12 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-const version = "v1.52.0";
-const expectedSha256 = "07a17ece43627672bdc8335a6e51a881c11ae58f184f51623094e204d84be569";
+const version = "v1.55.0";
+const expectedSha256 = "a55b8f6910d6fd25bc8975980efb27285aaa96e79a4ce3fc24b4dc772917202c";
 const upstream = `https://raw.githubusercontent.com/VictoriaMetrics/VictoriaLogs/${version}/dashboards/victorialogs.json`;
 const root = resolve(import.meta.dirname, "..");
-const output = resolve(root, "docker-compose/victorialogs/monitoring/grafana/victorialogs-v1.52.0.json");
-const nightingaleOutput = resolve(root, "docker-compose/victorialogs/monitoring/nightingale/victorialogs-v1.52.0.json");
+const output = resolve(root, "docker-compose/victorialogs/monitoring/grafana/victorialogs-v1.55.0.json");
+const nightingaleOutput = resolve(root, "docker-compose/victorialogs/monitoring/nightingale/victorialogs-v1.55.0.json");
 
 const sha256 = (content) => createHash("sha256").update(content).digest("hex");
 
@@ -30,7 +30,7 @@ const validate = (content) => {
   if (dashboard.title !== "VictoriaLogs - single-node" || dashboard.uid !== "OqPIZTX4z") {
     throw new Error("Unexpected VictoriaLogs dashboard identity");
   }
-  if (dashboard.time?.from !== "now-3h" || allPanels.length !== 73) {
+  if (dashboard.time?.from !== "now-3h" || allPanels.length !== 75) {
     throw new Error("Unexpected VictoriaLogs dashboard layout or default range");
   }
   if (!allPanels.some((panel) => panel.title === "Logs ingestion rate")) {
@@ -43,7 +43,7 @@ const validate = (content) => {
 
 const validateNightingale = () => {
   const dashboard = JSON.parse(readFileSync(nightingaleOutput, "utf8"));
-  if (dashboard.name !== "VictoriaLogs 生产监控（官方 v1.52.0 单机版）") {
+  if (dashboard.name !== "VictoriaLogs 生产监控（官方 v1.55.0 单机版）") {
     throw new Error("Unexpected Nightingale VictoriaLogs dashboard name");
   }
   if (dashboard.ident !== "victorialogs-production-monitoring") {
@@ -58,8 +58,8 @@ const validateNightingale = () => {
     }
   };
   visit(dashboard.configs.panels);
-  if (panels.length !== 73 || panels.some((panel) => panel.type === "unknown")) {
-    throw new Error("Nightingale must preserve all 73 supported VictoriaLogs panels");
+  if (panels.length !== 75 || panels.some((panel) => panel.type === "unknown")) {
+    throw new Error("Nightingale must preserve all 75 supported VictoriaLogs panels");
   }
   const flags = panels.find((panel) => panel.name === "Non-default flags（非默认启动参数）");
   if (flags?.type !== "barGauge") {

@@ -5,7 +5,7 @@
 ## 1. 适用范围
 
 - Grafana `13.2.0`。
-- VictoriaLogs Grafana 数据源插件 `0.31.0`。
+- VictoriaLogs Grafana 数据源插件 `0.35.0`（需 VictoriaLogs `v1.54.0+`；当前配合 `v1.55.0`）。
 - Business Text 面板插件 `6.3.0`。
 - 数据源类型 `victoriametrics-logs-datasource`。
 - 默认数据源 UID `victorialogs-ds`。
@@ -22,13 +22,14 @@ docker-compose/grafana/dashboards/vvg-log-search.json
 该大屏不是容量监控或业务 KPI 大屏，而是面向研发现场排障的日志检索工作台：
 
 1. 新打开时直接查询最近 15 分钟、`jwxt-prod` 命名空间。
-2. 不需要编辑 LogsQL，即可选择命名空间、微服务、Pod 和级别。
-3. 可以在日志正文中进行单条件搜索，也可以动态组合多个“包含/不包含”条件。
-4. 多条件编辑期间不查询，只有点击“应用过滤”才统一刷新。
-5. 日志概览和趋势合并为一行，左侧趋势图、右侧双统计，可整体折叠以保留日志阅读区域。
-6. 自动刷新默认关闭，避免多人打开时持续扫描高流量日志。
-7. 所有级别颜色固定与 Grafana Explore 一致，不随序列顺序变化。
-8. JSON 是配置源，支持 Git 审计、回滚和自动校验。
+2. 不需要编辑 LogsQL，即可选择命名空间、微服务、Pod 和级别，并提供一键「排除 Debug / 仅看 Error/Warn / 全部级别」快捷按钮。
+3. 可以在顶部输入关键词快速词匹配，也可以在下方多条件面板动态组合「包含（模糊）/ 精确词（快）/ 不包含（模糊）/ 排除词（快）」，输入框支持按 `Enter` 直接应用。
+4. 多条件编辑期间不查询，只有按 `Enter` 或点击“应用过滤”才统一刷新；常用工具栏压缩至单行（`h: 4`）为日志正文留出最大首屏阅读高度。
+5. 日志概览和趋势合并为一行，左侧趋势图、右侧双统计，可整体折叠；新增默认折叠的 `报错服务 Top 10` 排行行，展开才查询，平时零负载。
+6. 顶部提供 `在 Explore 中深度分析` 快捷链接；数据源配置 `derivedFields` 自动提取日志正文中的 SkyWalking `[TID:...]` 并一键跳转 Explore 串联全链路。
+7. 自动刷新默认关闭，且可选刷新间隔最低从 `30s` 起步（移除 `5s` / `10s` 高压档位）。
+8. 所有级别颜色固定与 Grafana Explore 一致，不随序列顺序变化。
+9. JSON 与 Render 脚本是配置源，支持 Git 审计、回滚和自动校验。
 
 ## 3. 日志数据契约
 
@@ -84,23 +85,23 @@ curl -fsS http://127.0.0.1:9428/select/logsql/stream_field_values \
 | 显示名称 | 变量名 | 类型 | 默认值 | 数据来源 |
 | --- | --- | --- | --- | --- |
 | 集群或项目 | `cluster` | Custom | `生产 CCE` | 固定名称到流标签正则的映射 |
-| 命名空间 | `namespace` | Query/Multi | `jwxt-prod` | `namespace` 字段值 |
-| 服务 | `service` | Query/Multi | All | `container` 字段值 |
-| Pod | `pod` | Query/Multi | All | `pod` 字段值 |
-| 级别 | `level` | Query/Multi | All | `level` 字段值 |
-| message | `message` | Text box | `*` | 用户输入，通过 `_msg:$message` 搜索正文 |
+| 命名空间/类型 | `namespace` | Query/Multi | `jwxt-prod` | `{cluster=~"$cluster"}` 内 `namespace` 字段值 |
+| 服务 | `service` | Query/Multi | All | `{cluster=~"$cluster", namespace in($namespace)}` 内 `container` 字段值 |
+| Pod/主机 | `pod` | Query/Multi | All | `{cluster=~"$cluster", namespace in($namespace), container in($service)}` 内 `pod` 字段值 |
+| 级别 | `level` | Custom/Multi | All | 静态级别列表（`critical, error, warn, info, debug, trace, unknown`），`allValue: "*"` |
+| message | `message` | Text box | `*` | 顶部快捷词/短语搜索并高亮（英文/ID/异常名快 2~50 倍） |
 | Filters | `Filters` | Ad hoc | 空条件 | `victorialogs-ds` 字段，顶部常驻 |
 | message 多条件表达式 | `message_filter_expr` | 隐藏 Text box | `*` | Business Text 生成 |
 | message 表单状态 | `message_filter_state` | 隐藏 Text box | 空状态 | URL-safe JSON |
 
-后续变量依赖前面的变量：命名空间变化后，微服务列表会刷新；微服务变化后，Pod 和级别列表会刷新。
+`namespace -> service -> pod` 三个 Query 变量全部采用逐级缩窄的 Stream Filter（`in($var)` + `allValue: "*"`）；`level` 改为静态多选变量以减少一次后端 `field_values` 扫描，并确保即便近 15 分钟没有 `error` 也能先选定 `error` 再拉长时间窗。
 
 `message_filter_expr` 和 `message_filter_state` 不显示在变量栏。前者只保存经过引用和校验的 LogsQL，后者保存 AND/OR、条件行和高级表达式；两者随 URL 同步，因此刷新页面或复制完整链接后可恢复已应用状态。
 
-所有 Query/Multi 变量都显式设置 `allValue: "*"`。否则 Grafana 可能把 All 展开成全部服务和全部 Pod 的长列表，导致请求体膨胀并增加插件与 Grafana 的处理负担。正确展开结果应类似：
+所有多选筛选变量都显式设置 `allValue: "*"`（避免把 All 展开成长串，也避免把无通配正则的 `*` 包进双引号）。正确插值后的 Stream Filter 如下：
 
 ```logsql
-container:in(*) pod:in(*) level:in(*)
+{cluster=~"(^$)", namespace in("jwxt-prod"), container in(*), pod in(*), level in(*)}
 ```
 
 顶部固定保留 Grafana 原生 `Filters`（ad hoc）变量，绑定 `victorialogs-ds`，默认没有
@@ -127,17 +128,18 @@ Business Text 面板，使用浏览器 CSS Highlight API，不修改日志 DOM �
 ### 4.2 可折叠区域
 
 - `日志概览与趋势`：左侧包含按级别堆叠趋势图，右侧上下包含匹配日志数和错误/严重日志数。
-- `日志明细`：作为独立行边界，保护日志面板不被上一个折叠行一起隐藏。
+- `报错服务 Top 10（点击展开，默认不查询）`：默认折叠，内含水平柱状图 `barGauge`，按 `{level in("error","critical")}` 聚合最近报错最多的 10 个 `container`。
+- `日志明细`：作为独立行边界，保护日志面板不被前面两个折叠行一起隐藏。
 
-Grafana 的展开行会包含它后面的面板，直到遇到下一个 `row` 面板。因此不能删除 `日志明细` 行边界，否则折叠 `日志概览与趋势` 时可能连日志明细一起隐藏。
+Grafana 的展开行会包含它后面的面板，直到遇到下一个 `row` 面板。因此必须保留三个独立的 `row` 面板作为紧凑折叠边界。
 
 ### 4.3 紧凑布局
 
+- 多条件过滤面板压缩为 `h: 4` 单行工具栏（`.vvg-filter-rows:empty` 时不占垂直空间），把原本 `y: 17` 的日志明细前移且缩短首屏浪费约 `100px+`。
 - 左侧趋势图宽度为 `19/24`，高度为 8；右侧两个统计面板宽度为 `5/24`，高度各 4。
 - 趋势图复用 Explore `Logs volume` 的连续时间桶和底部图例；最多约 100 个桶，`barWidthFactor: 0.6` 让柱体占每个桶位宽度的 60%，在保持趋势连续性的同时留出清晰间隔。
-- 数字字号固定为 28。
-- 统计面板关闭小型背景趋势图。
-- 日志明细保留 20 个网格单位高度。
+- 数字字号固定为 28，统计面板关闭小型背景趋势图。
+- 日志明细保留 20 个网格单位高度；可选自动刷新仅保留 `30s`、`1m`、`5m`、`15m`。
 
 ### 4.4 Explore 级别颜色
 
@@ -153,38 +155,57 @@ Grafana 的展开行会包含它后面的面板，直到遇到下一个 `row` �
 
 生产日志的字段值是 `warn`，Dashboard 通过 field override 将图例显示为 `warning`。
 
+### 4.5 SkyWalking TraceID 全链路关联与字段裁剪
+
+- 数据源 [victorialogs.yaml](../docker-compose/grafana/datasources/victorialogs.yaml) 通过 `derivedFields` 使用正则 `\[TID:([0-9a-zA-Z.-]{8,})\]` 提取日志正文中的 SkyWalking `TID`（YAML provisioning 中使用 `$${__value.raw}` 转义保留字面 `${__value.raw}`），跳转 Grafana Explore 执行 `{cluster=~".*"} _msg:"${__value.raw}"` 一键关联跨微服务全链路日志，自动跳过 `[TID:N/A]`，且前端提取零后端查询开销。
+- 明细查询通过 `| delete kubernetes.node_labels.*, kubernetes.pod_annotations.*, kubernetes.container_image_id` 剥离 CCE 节点调度标签与注解等 30+ 冗余字段，使 50 行样例返回 JSON 从约 `196 KB` 降至 `110 KB`（减少约 `43.9%`），降低插件与浏览器内存占用。
+
 ## 5. LogsQL 查询
 
-所有面板复用以下基础条件：
+所有面板复用同一个前置 Stream Filter，先在流索引层裁剪块和流，再执行正文或级别过滤：
 
 ```logsql
-namespace:=$namespace container:=$service pod:=$pod level:=$level _msg:$message ${message_filter_expr:raw}
+{cluster=~"$cluster", namespace in($namespace), container in($service), pod in($pod), level in($level)}
+_msg:$message ${message_filter_expr:raw}
 ```
 
 ### 5.1 匹配日志数
 
 ```logsql
-namespace:=$namespace container:=$service pod:=$pod level:=$level
+{cluster=~"$cluster", namespace in($namespace), container in($service), pod in($pod), level in($level)}
 _msg:$message
 ${message_filter_expr:raw}
 | stats count() as matching_logs
 ```
 
-### 5.2 错误/严重日志数
+### 5.2 错误/严重日志数与报错服务 Top 10
 
 ```logsql
-namespace:=$namespace container:=$service pod:=$pod level:=$level level:in("error","critical")
+{cluster=~"$cluster", namespace in($namespace), container in($service), pod in($pod), level in($level)}
+{level in("error","critical")}
 _msg:$message
 ${message_filter_expr:raw}
 | stats count() as error_logs
 ```
+
+折叠行中的 `报错服务 Top 10` 同样先执行上述两段 Stream Filter，再按服务聚合：
+
+```logsql
+{cluster=~"$cluster", namespace in($namespace), container in($service), pod in($pod), level in($level)}
+{level in("error","critical")}
+_msg:$message
+${message_filter_expr:raw}
+| stats by (container) count() as error_logs | sort by (error_logs) desc | limit 10
+```
+
+实测表明保持独立的 `{level in("error","critical")}` 流筛选统计比合并 `count() if (...)` 在 7 天范围快约 3.9 倍。
 
 ### 5.3 按级别趋势
 
 趋势面板使用 VictoriaLogs datasource 的 `hits` / `logsVolume` 查询类型，并按 `level` 字段分组；这是 Grafana Explore `Logs volume` 使用的同一条数据路径。面板把最大数据点固定为 100，由 `$__interval` 随时间范围自动计算桶宽，并保留空桶为零，因此 15 分钟、3 小时或更长的可选范围都能显示清晰且连续的柱形。
 
 ```logsql
-namespace:=$namespace container:=$service pod:=$pod level:=$level
+{cluster=~"$cluster", namespace in($namespace), container in($service), pod in($pod), level in($level)}
 _msg:$message
 ${message_filter_expr:raw}
 ```
@@ -199,16 +220,18 @@ ${message_filter_expr:raw}
 
 ### 5.5 多条件 message 过滤器
 
-点击“添加条件”后，每行选择“包含”或“不包含”并输入内容；全局选择“全部满足（AND）”或“任一满足（OR）”。添加、删除和编辑只改变浏览器本地表单，不执行查询；点击“应用过滤”才生成表达式并更新 URL。对于 `now-15m` 到 `now` 等标准滑动窗口，应用前会把当前时间范围原地推进到最新时刻，再由筛选变量变化统一触发一轮查询，因此无需再点击顶部 Refresh；绝对时间范围保持原样，便于回看历史。零条件生成 `*`，普通条件软上限为 20。
+点击“添加条件”后，每行选择 `包含（模糊）`、`精确词（快）`、`不包含（模糊）` 或 `排除词（快）` 并输入内容；全局选择“全部满足（AND）”或“任一满足（OR）”，或直接使用工具栏中的 `排除 Debug` / `仅看 Error/Warn` / `全部级别` 快捷按钮。添加、删除和编辑只改变浏览器本地表单，不执行查询；在条件输入框按 `Enter`（高级框按 `Ctrl+Enter`）或点击“应用过滤”才生成表达式并更新 URL。对于 `now-15m` 到 `now` 等标准滑动窗口，应用前会把当前时间范围原地推进到最新时刻，再由筛选变量变化统一触发一轮查询，因此无需再点击顶部 Refresh；绝对时间范围保持原样，便于回看历史。零条件生成 `*`，普通条件软上限为 20。
 
 普通值会移除 NUL 和换行，转义反斜杠及双引号，并始终放入双引号。示例：
 
 ```logsql
-_msg:*"湖南非税"* -_msg:*"调试日志"*
-(_msg:*"退款申请"* OR -_msg:*"调试日志"*)
+_msg:*"湖南非税"* _msg:"NullPointerException" -_msg:*"调试日志"* -_msg:"heartbeat"
+(_msg:"error" OR -_msg:*"调试日志"*)
 ```
 
-多条件的“包含/不包含”使用官方 [substring filter](https://docs.victoriametrics.com/victorialogs/logsql/#substring-filter)，区分大小写，按字面文字匹配，不把 `.*`、括号或输入中的 `*` 当作正则或查询通配符。例如“海康”或“康门”均可命中“海康门闸入参”。旧词查询 `_msg:"海康"` 要求词边界，不能用来实现此处的“包含”。
+- `包含（模糊）/ 不包含（模糊）` 使用官方 [substring filter](https://docs.victoriametrics.com/victorialogs/logsql/#substring-filter)，区分大小写，按字面文字匹配，不把 `.*`、括号或输入中的 `*` 当作正则或查询通配符。例如“海康”或“康门”均可命中“海康门闸入参”。适合中文或局部片段检索。
+- `精确词（快）/ 排除词（快）` 生成全词过滤 `_msg:"..."` / `-_msg:"..."`，对英文方法名、TraceID、异常类名等按词边界切分的关键词可命中词级索引/布隆过滤器；在 24 小时全服务高频词样本中实测耗时约减半，对低频词可快 10~50 倍。
+- `word_include` 与 `include` 均由页面 CSS Highlight API 高亮匹配正文；`exclude`、`word_exclude` 不着色。
 
 当前插件没有为 substring filter 提供完整的原生高亮词，因此多条件中的已应用“包含”
 复用页面既有 CSS Highlight API。只有 URL 表单状态经同一个构造函数生成的表达式与
@@ -560,11 +583,12 @@ git diff --check
 - `jwxt-prod` 默认命名空间。
 - namespace/container/message 查询能力。
 - message 的 `*` 默认值和 word filter 查询。
-- Business Text `6.3.0`、两个隐藏变量和四条共享过滤表达式。
-- 表达式生成器的包含/不包含、AND/OR、转义、20 条边界和高级管道拒绝。
-- 四个 Query/Multi 变量的 `allValue: "*"`。
-- 两个紧凑折叠行边界。
-- 紧凑统计面板。
+- Business Text `6.3.0`、两个隐藏变量和共享 Stream Filter 表达式。
+- 表达式生成器的包含（模糊）/精确词/不包含（模糊）/排除词、AND/OR、Enter/Ctrl+Enter 提交、快捷级别、转义、20 条边界和高级管道拒绝。
+- 多选变量的 `allValue: "*"` 与静态 `level` 自定义列表。
+- 三个紧凑折叠行边界（含默认折叠的报错服务 Top 10）。
+- 紧凑单行过滤工具栏、Explore 链接、TID `derivedFields` 与明细字段裁剪。
+- 紧凑统计面板与安全自动刷新档位（最低 `30s`）。
 - Explore 固定颜色。
 
 完整运行时验证见 [Grafana/VictoriaLogs 查询性能与升级运行手册](grafana-victorialogs-query-performance-runbook.md)。
