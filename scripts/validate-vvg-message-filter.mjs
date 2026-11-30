@@ -2,6 +2,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import { parseNativeHighlightFilters, parseMessageHighlightFilters, installNativeFiltersHighlighter } from "./lib/native-filter-highlight.mjs";
+import {
+  normalizeTrendLegendLevel,
+  parseSelectedLevels,
+  computeNextLevelSelection,
+  formatActiveLevelChip,
+  installTrendLegendLevelSync,
+} from "./lib/trend-legend-level-sync.mjs";
 
 const dashboardPath = new URL(
   "../docker-compose/grafana/dashboards/vvg-log-search.json",
@@ -26,10 +33,14 @@ assert.match(panelTemplate.options.content, /data-action="reset"/);
 assert.match(panelTemplate.options.content, /data-level-preset="no-debug"/);
 assert.match(panelTemplate.options.content, /data-level-preset="error-warn"/);
 assert.match(panelTemplate.options.content, /data-level-preset="all"/);
+assert.match(panelTemplate.options.content, /data-action="clear-level"/);
+assert.match(panelTemplate.options.content, /class="vvg-level-chip"/);
 assert.match(panelTemplate.options.content, /vvg-filter-rows/);
 assert.match(panelTemplate.options.styles, /grid-template-columns/);
 assert.match(panelTemplate.options.styles, /grid-template-columns: 72px/);
+assert.match(panelTemplate.options.styles, /\.vvg-level-chip\[hidden\]/);
 assert.match(panelTemplate.options.styles, /max-width: 720px/);
+assert.doesNotThrow(() => new vm.Script(`(function(context) {\n${panelTemplate.options.afterRender}\n})`));
 assert.match(panelTemplate.options.afterRender, /row\.append\(remove, operator, input\)/);
 assert.match(panelTemplate.options.afterRender, /const handleKeydown = \(event\) =>/);
 assert.match(panelTemplate.options.afterRender, /event\.key !== "Enter"/);
@@ -151,7 +162,224 @@ assert.throws(
   /高级过滤只允许 LogsQL 过滤条件/,
 );
 
-assert.equal(dashboard.version, 22);
+assert.equal(dashboard.version, 23);
+assert.match(panelTemplate.options.afterRender, /installTrendLegendLevelSync/);
+assert.match(panelTemplate.options.afterRender, /disposeTrendLegendSync\(\)/);
+
+assert.equal(normalizeTrendLegendLevel("debug"), "debug");
+assert.equal(normalizeTrendLegendLevel("warning"), "warn");
+assert.equal(normalizeTrendLegendLevel(" ERROR "), "error");
+assert.equal(normalizeTrendLegendLevel("Total: 327 K"), null);
+assert.equal(normalizeTrendLegendLevel(""), null);
+
+assert.equal(parseSelectedLevels(undefined), null);
+assert.equal(parseSelectedLevels(""), null);
+assert.equal(parseSelectedLevels("$__all"), null);
+assert.equal(parseSelectedLevels(["$__all"]), null);
+assert.deepEqual(parseSelectedLevels("debug"), ["debug"]);
+assert.deepEqual(parseSelectedLevels(["error", "warning", "error"]), ["error", "warn"]);
+
+assert.equal(computeNextLevelSelection(null, "debug"), "debug");
+assert.equal(computeNextLevelSelection(["debug"], "debug"), "$__all");
+assert.equal(computeNextLevelSelection(["debug"], "error"), "error");
+assert.equal(computeNextLevelSelection(["error", "warn"], "warn"), "warn");
+assert.equal(computeNextLevelSelection(null, "warning"), "warn");
+assert.deepEqual(computeNextLevelSelection(null, "debug", true), [
+  "critical",
+  "error",
+  "warn",
+  "info",
+  "trace",
+  "unknown",
+]);
+assert.deepEqual(computeNextLevelSelection(["error"], "warn", true), ["error", "warn"]);
+assert.equal(computeNextLevelSelection(["error", "warn"], "warn", true), "error");
+assert.equal(computeNextLevelSelection(["error"], "error", true), "$__all");
+assert.equal(
+  computeNextLevelSelection(["critical", "error", "warn", "info", "trace", "unknown"], "debug", true),
+  "$__all",
+);
+
+const presetMap = {
+  "no-debug": ["critical", "error", "warn", "info", "unknown"],
+  "error-warn": ["critical", "error", "warn"],
+  all: "$__all",
+};
+assert.equal(formatActiveLevelChip(null, presetMap), "");
+assert.equal(formatActiveLevelChip(["critical", "error", "warn", "info", "unknown"], presetMap), "");
+assert.equal(formatActiveLevelChip(["critical", "error", "warn"], presetMap), "");
+assert.equal(formatActiveLevelChip(["debug"], presetMap), "当前: debug ×");
+assert.equal(formatActiveLevelChip(["error", "warn"], presetMap), "当前: error, warn ×");
+
+{
+  const makeNode = (tag, attrs = {}, textContent = "") => {
+    const node = {
+      tag: tag.toUpperCase(),
+      attrs,
+      textContent,
+      dataset: {},
+      title: "",
+      children: [],
+      parent: null,
+      append(...items) {
+        for (const item of items) {
+          item.parent = node;
+          node.children.push(item);
+        }
+      },
+      getAttribute(k) {
+        return k in node.attrs ? node.attrs[k] : null;
+      },
+      matches(selector) {
+        return selector.split(",").some((part) => {
+          const s = part.trim();
+          if (s.startsWith("[")) {
+            const prefix = s.match(/^\[([^=\^]+)\^="([^"]+)"\]$/);
+            if (prefix) return (node.getAttribute(prefix[1]) || "").startsWith(prefix[2]);
+            const exact = s.match(/^\[([^=]+)="([^"]+)"\]$/);
+            if (exact) return node.getAttribute(exact[1]) === exact[2];
+            return false;
+          }
+          return node.tag === s.toUpperCase();
+        });
+      },
+      closest(selector) {
+        for (let cur = node; cur; cur = cur.parent) {
+          if (cur.matches(selector)) return cur;
+        }
+        return null;
+      },
+      querySelector(selector) {
+        for (const child of node.children) {
+          if (child.matches(selector)) return child;
+          const found = child.querySelector(selector);
+          if (found) return found;
+        }
+        return null;
+      },
+      querySelectorAll(selector) {
+        const out = [];
+        const walk = (cur) => {
+          for (const child of cur.children) {
+            if (child.matches(selector)) out.push(child);
+            walk(child);
+          }
+        };
+        walk(node);
+        return out;
+      },
+    };
+    return node;
+  };
+
+  const docListeners = new Map();
+  const winListeners = new Map();
+  let searchObj = { "var-level": "$__all" };
+  let historyListener = null;
+
+  const win = {
+    location: { search: "?var-level=$__all" },
+    setTimeout,
+    clearTimeout,
+    addEventListener(type, fn) { winListeners.set(type, fn); },
+    removeEventListener(type, fn) { if (winListeners.get(type) === fn) winListeners.delete(type); },
+  };
+  const root = makeNode("main");
+  const panel3 = makeNode("section", { "data-testid": "timeseries-panel-3" });
+  const legend = makeNode("div", { "data-testid": "data-testid viz-layout-legend" });
+  const debugRow = makeNode("div", { "data-testid": "data-testid VizLegend series debug" });
+  const debugColorBtn = makeNode("button", { "aria-label": "Edit color for debug" });
+  const debugSeriesIcon = makeNode("div", { "data-testid": "series-icon" });
+  debugSeriesIcon.append(debugColorBtn);
+  const debugLabelBtn = makeNode("button", { "aria-label": "Only debug selected" }, "debug");
+  debugRow.append(debugSeriesIcon, debugLabelBtn);
+
+  const warnRow = makeNode("div", { "data-testid": "data-testid VizLegend series warning" });
+  const warnLabelBtn = makeNode("button", { "aria-label": "Only warning selected" }, "warning");
+  warnRow.append(warnLabelBtn);
+
+  const outsideBtn = makeNode("button", {}, "debug");
+  legend.append(debugRow, warnRow);
+  panel3.append(legend);
+  root.append(panel3, outsideBtn);
+
+  const doc = {
+    defaultView: win,
+    body: root,
+    querySelector(sel) { return sel === "main" ? root : root.querySelector(sel); },
+    addEventListener(type, fn, capture) { docListeners.set(`${type}:${Boolean(capture)}`, fn); },
+    removeEventListener(type, fn, capture) {
+      const k = `${type}:${Boolean(capture)}`;
+      if (docListeners.get(k) === fn) docListeners.delete(k);
+    },
+  };
+  const host = { ownerDocument: doc, isConnected: true };
+  const selectedCalls = [];
+  let urlSyncCount = 0;
+
+  const dispose = installTrendLegendLevelSync(
+    {
+      grafana: {
+        locationService: {
+          getSearchObject: () => searchObj,
+          getHistory: () => ({ listen: (fn) => { historyListener = fn; return () => { historyListener = null; }; } }),
+        },
+      },
+    },
+    host,
+    {
+      onSelectLevel: (next, meta) => selectedCalls.push({ next, meta }),
+      onUrlSync: () => { urlSyncCount += 1; },
+    },
+  );
+
+  assert.equal(debugLabelBtn.dataset.vvgLevelSync, "true");
+  assert.match(debugLabelBtn.title, /点击全页仅筛选 debug/);
+  assert.equal(warnLabelBtn.dataset.vvgLevelSync, "true");
+  assert.match(warnLabelBtn.title, /点击全页仅筛选 warning/);
+  assert.equal(debugColorBtn.dataset.vvgLevelSync, undefined);
+  assert.equal(urlSyncCount, 1);
+
+  const fireClick = (target, extra = {}) => {
+    let prevented = false;
+    let stopped = false;
+    let immediateStopped = false;
+    docListeners.get("click:true")?.({
+      button: 0,
+      target,
+      ctrlKey: false,
+      metaKey: false,
+      shiftKey: false,
+      ...extra,
+      preventDefault() { prevented = true; },
+      stopPropagation() { stopped = true; },
+      stopImmediatePropagation() { immediateStopped = true; },
+    });
+    return { prevented, stopped, immediateStopped };
+  };
+
+  assert.deepEqual(fireClick(debugLabelBtn), { prevented: true, stopped: true, immediateStopped: true });
+  assert.equal(selectedCalls.at(-1).next, "debug");
+
+  assert.deepEqual(fireClick(warnLabelBtn), { prevented: true, stopped: true, immediateStopped: true });
+  assert.equal(selectedCalls.at(-1).next, "warn");
+
+  assert.deepEqual(fireClick(debugColorBtn), { prevented: false, stopped: false, immediateStopped: false });
+  assert.deepEqual(fireClick(outsideBtn), { prevented: false, stopped: false, immediateStopped: false });
+  assert.equal(selectedCalls.length, 2);
+
+  searchObj = { "var-level": "debug" };
+  fireClick(debugLabelBtn);
+  assert.equal(selectedCalls.at(-1).next, "$__all");
+
+  fireClick(warnLabelBtn, { ctrlKey: true });
+  assert.deepEqual(selectedCalls.at(-1).next, ["warn", "debug"]);
+
+  dispose();
+  assert.equal(docListeners.has("click:true"), false);
+  assert.equal(winListeners.has("popstate"), false);
+  assert.equal(historyListener, null);
+}
 assert.deepEqual(parseNativeHighlightFilters(undefined), []);
 assert.deepEqual(parseNativeHighlightFilters(["", "broken", "|=|x", "file|!=|a", "file|=~|.*", "message|=|"]), []);
 assert.deepEqual(parseNativeHighlightFilters(["file|=|/logs/a.log", "file|=|/logs/a.log", "message|=|<script>|中文"]), [
@@ -207,6 +435,7 @@ assert.ok(errorTopRow.panels[0].targets[0].expr.includes("stats by (container) c
 
 const trendPanel = dashboard.panels.find(({ id }) => id === 3);
 const trendTarget = trendPanel.targets.find(({ refId }) => refId === "A");
+assert.match(trendPanel.description, /联动/);
 assert.equal(trendPanel.maxDataPoints, 100);
 assert.deepEqual(trendPanel.options.legend, {
   calcs: ["sum"],
