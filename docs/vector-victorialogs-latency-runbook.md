@@ -1,7 +1,7 @@
 # Vector -> VictoriaLogs 延迟、批量涌入与升级运行手册
 
-> 基线版本：Vector `0.58.0`、VictoriaLogs `v1.52.0`
-> 最后验证：2026-09-01
+> 基线版本：Vector `0.58.0`、VictoriaLogs `v1.55.0`
+> 最后验证：2026-11-30
 > 适用场景：Kubernetes `kubernetes_logs` -> Loki API -> VictoriaLogs 单节点
 
 本文来自一次真实的生产排查：Grafana 中某些服务几十秒到数分钟没有日志，随后一次出现大量旧日志。排查时必须把“源文件读取延迟”“Vector 转换/缓冲”“VictoriaLogs 写入”和“Grafana 查询展示”分层验证，不能只看最终柱状图。
@@ -156,8 +156,9 @@ curl -fsSG 'http://VICTORIALOGS_HOST:9428/select/logsql/query' \
 - Vector `0.55.0` 修复了 `0.50.0` 引入的 file/kubernetes_logs 高 CPU 回归。
 - Vector `0.57.0` 起默认禁止环境变量插值。本仓库只为 Downward API 节点名和非秘密 endpoint 显式启用 `VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION=true`。
 - Vector `0.58.0` 在 Pod 已删除时可从日志路径恢复基础 Kubernetes 元数据。
-- VictoriaLogs `v1.52.0` 使用 distroless 基础镜像，容器内没有 `sh`、`wget` 或 `curl`。不要使用容器内 `CMD-SHELL wget` 健康检查，应从宿主机、监控系统或独立探针访问 `/health`。
-- VictoriaLogs 单节点可从 `v1.50.0` 直接升级到 `v1.52.0`；集群版必须按官方更新说明处理 `v1.51.1` 中间步骤。
+- VictoriaLogs `v1.55.0` 使用 distroless 基础镜像，容器内没有 `sh`、`wget` 或 `curl`。不要使用容器内 `CMD-SHELL wget` 健康检查，应从宿主机、监控系统或独立探针访问 `/health`。
+- VictoriaLogs 单节点可跨版本升级到 `v1.55.0`；集群版从 `v1.50.0` 升级前必须按官方更新说明处理 `v1.51.1` 中间步骤。
+- 已在生产 CentOS 7（内核 `3.10.0`）与旧版 `docker-compose 1.29.2` 主机完成从 `v1.52.0` 到 `v1.55.0` 的实测验证：优雅停机耗时 `1.07s`、总停机窗口 `23.43s`，重建时必须保留 `--compatibility` 参数以保持 CPU/Memory 资源上限，且不得触发原有 Vector 消费容器重建。
 
 ## 6. 私有仓库镜像流程
 
@@ -165,7 +166,7 @@ curl -fsSG 'http://VICTORIALOGS_HOST:9428/select/logsql/query' \
 
 ```bash
 VECTOR_VERSION='0.58.0-alpine'
-VL_VERSION='v1.52.0'
+VL_VERSION='v1.55.0'
 PRIVATE_REGISTRY='registry.example.com/observability'
 
 docker pull "timberio/vector:${VECTOR_VERSION}"

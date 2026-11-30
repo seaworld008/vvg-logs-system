@@ -1,6 +1,6 @@
 # Grafana 日志查询服务部署
 
-当前验证基线：Grafana `13.2.0-ubuntu`、VictoriaLogs 数据源插件 `0.31.0`、Business Text 插件 `6.3.0`。
+当前验证基线：Grafana `13.2.0-ubuntu`、VictoriaLogs 数据源插件 `0.35.0`（官方签名 Release SHA-256 校验，需搭配 VictoriaLogs `v1.54.0+`）、Business Text 插件 `6.3.0`。
 
 Grafana 镜像和插件采用两个独立的固定版本。插件先发布到宿主机版本目录，再以只读方式挂载；生产容器启动时不会联网安装或更新插件，避免插件下载卡住后 Grafana 无法监听。
 
@@ -70,10 +70,13 @@ curl -fsS http://127.0.0.1:3000/api/health
 
 - 默认时间范围为最近 15 分钟，默认命名空间为 `jwxt-prod`。
 - 命名空间、服务（`container`）、Pod 和日志级别均为动态联动下拉框。
-- 顶部 `message` 使用 LogsQL word filter；`*` 表示全部，输入关键词或短语后，匹配内容会在日志明细中高亮。
-- `message 多条件过滤` 使用 Business Text 渲染紧凑的行式“包含/不包含”条件，并通过一个全局 AND/OR 组合。编辑过程不查询，只有点击“应用过滤”才更新隐藏变量并刷新四个面板；“重置”恢复零条件。
+- 顶部 `message` 使用快速词/短语匹配并高亮（英文、ID、异常名优先，比子串扫描快 2~50 倍）；`*` 表示全部。
+- `message 多条件过滤` 使用 Business Text 在单个紧凑工具栏（`h=4`）内提供 AND/OR、快捷级别预设（`排除 Debug`、`仅看 Error/Warn`、`全部级别`）和行式条件（`包含（模糊）` / `精确词（快）` / `不包含（模糊）` / `排除词（快）`）。编辑期间不触发查询，支持在条件输入框按 `Enter`（高级框按 `Ctrl+Enter`）或点击“应用过滤”统一刷新；“重置”恢复零条件。
 - 条件状态随 Dashboard URL 保存，刷新和复制链接后可恢复；普通条件最多 20 条。高级 LogsQL 仅允许过滤条件，不接受管道。
-- 页面包含匹配日志数、错误/严重日志数、按级别趋势和日志明细；自动刷新默认关闭。
+- 页面包含匹配日志数、错误/严重日志数、按级别趋势、默认折叠的 `报错服务 Top 10` 排行行和日志明细；自动刷新默认关闭且最小档位从 `30s` 起步。
+- 顶部提供 `在 Explore 中深度分析` 快捷链接；数据源配置 `derivedFields` 自动提取日志中的 SkyWalking `[TID:...]`，展开详情可一键在 Explore 串联跨服务链路。
+- 日志明细通过 `| delete kubernetes.node_labels.*, kubernetes.pod_annotations.*, kubernetes.container_image_id` 裁剪 30+ 冗余 k8s 调度注解后再 `| copy _msg as message`，降低传输载荷和浏览器渲染压力。
+- `级别` 采用静态多选自定义变量（覆盖 `critical/error/warn/info/debug/trace/unknown`，`allValue: "*"`），避免触发后端全量 `field_values` 扫描。
 - 日志概览与趋势共用一个折叠行：左侧 `19/24` 宽度显示趋势图，右侧 `5/24` 宽度上下放置两个统计数字。日志明细由单独的行边界保护，不会随概览和趋势一起折叠。
 - 趋势图固定使用 Explore 的日志级别颜色，`warn` 在图例中显示为 `warning`，不会因序列出现顺序改变颜色。
 - 当前数据没有 `cluster` 流字段，因此集群控件只显示 `生产 CCE`。多集群接入时应先由 Vector 写入稳定的 `cluster` 流字段，再把该变量改成动态查询，不能用节点名代替集群。

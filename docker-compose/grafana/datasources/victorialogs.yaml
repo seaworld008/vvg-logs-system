@@ -11,6 +11,13 @@ datasources:
     jsonData:
       maxLines: 500
       timeout: 60
+      derivedFields:
+        - name: TraceID
+          matcherType: regex
+          matcherRegex: '\[TID:([0-9a-zA-Z.-]{8,})\]'
+          url: '{cluster=~".*"} _msg:"$${__value.raw}"'
+          urlDisplayLabel: '追踪全链路日志 (Explore)'
+          datasourceUid: victorialogs-ds
 
 # VICTORIALOGS_URL 由 Compose 环境变量注入。
 # 跨主机部署使用可路由的内网地址，不要使用 Grafana 容器内的 localhost。

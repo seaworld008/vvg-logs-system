@@ -192,13 +192,15 @@ validate_static() {
     "Grafana Explore defaults to 15 minutes"
   require_literal "${grafana_env}" 'GRAFANA_VERSION=13.2.0-ubuntu' \
     "Grafana version is pinned"
-  require_literal "${grafana_env}" 'VICTORIALOGS_PLUGIN_VERSION=0.31.0' \
+  require_literal "${grafana_env}" 'VICTORIALOGS_PLUGIN_VERSION=0.35.0' \
     "VictoriaLogs Grafana plugin version is pinned"
+  require_literal "${grafana_env}" 'VICTORIALOGS_PLUGIN_SHA256=feac5315721788cb7985018c84e2d5ce777d354eac8697cbc76431e467760688' \
+    "VictoriaLogs Grafana plugin archive checksum is pinned"
   require_literal "${grafana_env}" 'BUSINESS_TEXT_PLUGIN_VERSION=6.3.0' \
     "Business Text plugin version is pinned"
   require_literal "${grafana_env}" 'GRAFANA_IMAGE=grafana/grafana:13.2.0-ubuntu' \
     "Grafana uses a pinned official image"
-  require_literal "${grafana_env}" 'GRAFANA_PLUGINS_DIR=/data/grafana/plugins/releases/grafana13.2.0-vl0.31.0-text6.3.0' \
+  require_literal "${grafana_env}" 'GRAFANA_PLUGINS_DIR=/data/grafana/plugins/releases/grafana13.2.0-vl0.35.0-text6.3.0' \
     "Grafana external plugin bundle path is versioned"
   require_literal "${grafana_compose}" '${GRAFANA_PLUGINS_DIR}:/var/lib/grafana-plugins:ro' \
     "Grafana mounts the external plugin bundle read-only"
@@ -240,6 +242,8 @@ validate_static() {
     "Grafana data source timeout is explicit"
   require_literal "${grafana_datasource}" 'editable: false' \
     "Provisioned Grafana data source is immutable"
+  require_literal "${grafana_datasource}" 'derivedFields:' \
+    "Provisioned Grafana data source configures SkyWalking TraceID derived fields"
   validate_json_file "${grafana_dashboard}" \
     "Grafana log search dashboard is valid JSON"
   require_literal "${grafana_dashboard}" '"uid": "vvg-log-search"' \
@@ -252,6 +256,8 @@ validate_static() {
     "Grafana log search dashboard filters by namespace"
   require_literal "${grafana_dashboard}" '"field": "container"' \
     "Grafana log search dashboard filters by service container"
+  require_literal "${grafana_dashboard}" '{cluster=~\"$cluster\"' \
+    "Grafana log search dashboard enforces progressive Stream Filter scoping"
   require_literal "${grafana_dashboard}" '_msg:$message' \
     "Grafana log search dashboard uses the highlight-aware word filter"
   require_literal "${grafana_dashboard}" '"type": "marcusolsson-dynamictext-panel"' \
@@ -287,10 +293,10 @@ validate_static() {
     "Grafana log search dashboard pins the Explore debug color"
   require_literal "${grafana_dashboard}" '"fixedColor": "#E24D42"' \
     "Grafana log search dashboard pins the Explore error color"
-  if [[ "$(grep -Fc '"type": "row"' "${grafana_dashboard}")" == "2" ]]; then
-    pass "Grafana log search dashboard has two compact collapse boundaries"
+  if [[ "$(grep -Fc '"type": "row"' "${grafana_dashboard}")" == "3" ]]; then
+    pass "Grafana log search dashboard has three compact collapse boundaries"
   else
-    fail "Grafana log search dashboard must have exactly two row panels"
+    fail "Grafana log search dashboard must have three row panels"
   fi
   if command -v node >/dev/null 2>&1; then
     node_command="node"
@@ -485,7 +491,7 @@ validate_runtime() {
     sed -i \
       "s/^GRAFANA_EXTRA_PLUGINS=.*/GRAFANA_EXTRA_PLUGINS=grafana-clickhouse-datasource@${gateway_plugin_version}/" \
       "${grafana_route_env}"
-    plugin_dir="${temp_dir}/plugins/releases/grafana13.2.0-vl0.31.0-text6.3.0-clickhouse4.5.1"
+    plugin_dir="${temp_dir}/plugins/releases/grafana13.2.0-vl0.35.0-text6.3.0-clickhouse4.5.1"
     bash scripts/install-grafana-plugins.sh \
       "${grafana_route_env}" \
       "${plugin_dir}"

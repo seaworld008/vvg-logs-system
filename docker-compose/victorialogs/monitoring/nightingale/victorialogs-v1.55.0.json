@@ -1,7 +1,7 @@
 {
-  "name": "VictoriaLogs 生产监控（官方 v1.52.0 单机版）",
-  "tags": "victorialogs production official v1.52.0",
-  "note": "VictoriaMetrics 官方随 VictoriaLogs v1.52.0 发布的单机监控大屏；73 个面板覆盖可用性、写入、查询、丢弃、存储、合并、CPU、内存、磁盘 I/O 与进程状态。仅将 Grafana table 面板转换为夜莺原生 barGauge。",
+  "name": "VictoriaLogs 生产监控（官方 v1.55.0 单机版）",
+  "tags": "victorialogs production official v1.55.0",
+  "note": "VictoriaMetrics 官方随 VictoriaLogs v1.55.0 发布的单机监控大屏；75 个面板覆盖可用性、写入、查询、丢弃、Fsync 耗时、压缩比、存储、合并、CPU、内存、磁盘 I/O 与进程状态。仅将 Grafana table 面板转换为夜莺原生 barGauge。",
   "ident": "victorialogs-production-monitoring",
   "uuid": 1788508003000001,
   "configs": {
@@ -2289,6 +2289,62 @@
             "maxPerRow": 4,
             "datasourceCate": "prometheus",
             "datasourceValue": "${DS_PROMETHEUS}"
+          },
+          {
+            "version": "3.4.0",
+            "id": "77166424-72f9-5e6b-aa02-11104e48c1ca",
+            "type": "timeseries",
+            "name": "Fsync avg duration ($instance)",
+            "description": "Average duration of fsync system calls. Spikes or consistently high values indicate slow storage writes and may reduce data ingestion performance.\n\nIf this value is high:\n- Check disk latency and utilization.\n- For cloud storage, check IOPS and throughput limits.\n- For NFS, check network latency and NFS server resource usage.\n- Check for known filesystem or kernel issues.",
+            "links": [],
+            "layout": {
+              "h": 8,
+              "w": 12,
+              "x": 0,
+              "y": 197,
+              "i": "77166424-72f9-5e6b-aa02-11104e48c1ca"
+            },
+            "targets": [
+              {
+                "refId": "A",
+                "expr": "rate(vm_filestream_fsync_duration_seconds_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]) / rate(vm_filestream_fsync_calls_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])",
+                "legend": "{{instance}}"
+              }
+            ],
+            "options": {
+              "valueMappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "style": "line",
+                "steps": [
+                  {
+                    "color": "#73BF69",
+                    "value": 0
+                  }
+                ]
+              },
+              "standardOptions": {
+                "unit": "seconds"
+              },
+              "legend": {
+                "displayMode": "list",
+                "placement": "bottom"
+              },
+              "tooltip": {
+                "mode": "all",
+                "sort": "none"
+              }
+            },
+            "custom": {
+              "version": "3.4.0",
+              "drawStyle": "lines",
+              "lineInterpolation": "linear",
+              "fillOpacity": 0,
+              "stack": "off"
+            },
+            "maxPerRow": 4,
+            "datasourceCate": "prometheus",
+            "datasourceValue": "${DS_PROMETHEUS}"
           }
         ]
       },
@@ -2741,6 +2797,62 @@
               {
                 "refId": "B",
                 "expr": "max(max_over_time(vl_storage_is_read_only{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) by (instance)",
+                "legend": "{{instance}}"
+              }
+            ],
+            "options": {
+              "valueMappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "style": "line",
+                "steps": [
+                  {
+                    "color": "#73BF69",
+                    "value": 0
+                  }
+                ]
+              },
+              "standardOptions": {
+                "unit": "none"
+              },
+              "legend": {
+                "displayMode": "list",
+                "placement": "bottom"
+              },
+              "tooltip": {
+                "mode": "all",
+                "sort": "none"
+              }
+            },
+            "custom": {
+              "version": "3.4.0",
+              "drawStyle": "lines",
+              "lineInterpolation": "linear",
+              "fillOpacity": 0,
+              "stack": "off"
+            },
+            "maxPerRow": 4,
+            "datasourceCate": "prometheus",
+            "datasourceValue": "${DS_PROMETHEUS}"
+          },
+          {
+            "version": "3.4.0",
+            "id": "6a20e1a5-3879-5287-809b-55451c166305",
+            "type": "timeseries",
+            "name": "Compression ratio ($instance)",
+            "description": "The ratio between the original size of the stored logs and their compressed size over time. The ratio excludes indexdb size.\n\nUse it for checking how changes such as new stream fields or log parsing at ingestion affect the disk space needed for the retention period. The ratio covers all the stored data, so the effect of such changes becomes fully visible only after the older data is removed by retention.\n\nThe ratio can go up or down as the system performs automatic maintenance and applies retention policies. For example:\n- Background merges: [Merges](https://docs.victoriametrics.com/victorialogs/#forced-merge) improve compression by combining data into larger, more efficiently compressed blocks\n- Retention policies: When old data is deleted due to retention settings, the ratio changes as different time periods have varying compression characteristics\n",
+            "links": [],
+            "layout": {
+              "h": 8,
+              "w": 12,
+              "x": 12,
+              "y": 126,
+              "i": "6a20e1a5-3879-5287-809b-55451c166305"
+            },
+            "targets": [
+              {
+                "refId": "A",
+                "expr": "sum(vl_uncompressed_data_size_bytes{job=~\"$job\", instance=~\"$instance\"}) by (instance)\n  /\nsum(vl_compressed_data_size_bytes{job=~\"$job\", instance=~\"$instance\"}) by (instance)",
                 "legend": "{{instance}}"
               }
             ],

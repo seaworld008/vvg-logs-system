@@ -54,7 +54,7 @@
 
 ```text
 /data/grafana/plugins/releases/
-  grafana13.2.0-vl0.31.0-text6.3.0/
+  grafana13.2.0-vl0.35.0-text6.3.0/
     victoriametrics-logs-datasource/
     marcusolsson-dynamictext-panel/
     BUNDLE-MANIFEST
@@ -130,7 +130,7 @@ node scripts/validate-vvg-message-filter.mjs
      -> 4 个 Dashboard 面板刷新
 ```
 
-多条件面板的包含生成 `_msg:*"value"*`，不包含生成 `-_msg:*"value"*`，按文字子串匹配。值仍先引用、转义，不把输入当正则或 LogsQL。AND 用空格连接；OR 用括号和 ` OR ` 连接。高级表达式只允许 LogsQL filter，禁止管道、换行和 NUL。顶部原生 `message` 变量保持 `_msg:$message` 的词/短语搜索语义。
+多条件面板的包含（模糊）生成 `_msg:*"value"*`、不包含（模糊）生成 `-_msg:*"value"*`，按文字子串匹配；精确词生成 `_msg:"value"`、排除词生成 `-_msg:"value"`，在 ID/英文场景可命中词索引。值仍先引用、转义，不把输入当正则或 LogsQL。AND 用空格连接；OR 用括号和 ` OR ` 连接；条件输入框支持按 `Enter` 直接应用。高级表达式只允许 LogsQL filter，禁止管道、换行和 NUL。快捷级别按钮通过 URL 更新静态 `level` 变量并在 `now-N` 滑动窗就地刷新。顶部原生 `message` 变量保持 `_msg:$message` 的词/短语搜索语义。
 
 ## 5. 变更前备份
 

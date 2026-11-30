@@ -16,7 +16,7 @@ Vector -> VictoriaLogs -> Grafana
 MCP Client -> mcp-victorialogs -> vmauth -> VictoriaLogs
 ```
 
-核心验证基线：Vector `0.58.0`、VictoriaLogs `v1.52.0`、Grafana `13.2.0-ubuntu`、VictoriaLogs datasource `0.31.0`、Business Text `6.3.0`、VictoriaLogs MCP `v1.9.0`、vmauth `v1.151.0`。Grafana 插件采用版本化宿主机 release 目录和只读挂载，与 Grafana 镜像解耦，正式启动不联网安装。
+核心验证基线：Vector `0.58.0`、VictoriaLogs `v1.55.0`、Grafana `13.2.0-ubuntu`、VictoriaLogs datasource `0.35.0`、Business Text `6.3.0`、VictoriaLogs MCP `v1.9.0`、vmauth `v1.151.0`。Grafana 插件采用版本化宿主机 release 目录和只读挂载，与 Grafana 镜像解耦，正式启动不联网安装。
 
 ## 项目背景
 
@@ -76,6 +76,7 @@ VVG 直写基线位于 `k8s-deployment/vector/vvg/direct-containerd.yaml`，Gate
 - [网大APP、老教务PHP迁移与原生 Filters 实践](docs/host-log-migration-lessons.md)
 - [ELK 退役与 VictoriaLogs 专用主机容量调整](docs/elk-retirement-and-victorialogs-capacity-runbook.md)
 - [Vector 内存、长日志与恢复基线（含 2026-11 现场复盘）](docs/vector-memory-and-recovery-runbook.md)
+- [v0.10.0 发布说明](docs/releases/v0.10.0.md)
 - [v0.9.0 发布说明](docs/releases/v0.9.0.md)
 - [v0.7.0 发布说明](docs/releases/v0.7.0.md)
 
@@ -473,7 +474,7 @@ Pull Request 和 `main` 分支会通过 GitHub Actions 重复执行完整校验�
 ## 附加方案：AutoMQ 与 VictoriaLogs 运行监控
 
 以下夜莺大屏是日志链路的运行监控补充，不替代 VVG 日志检索工作台。AutoMQ大屏覆盖
-集群、流量、积压、S3/WAL、KRaft和 JVM；VictoriaLogs大屏采用官方 `v1.52.0` 单机
+集群、流量、积压、S3/WAL、KRaft和 JVM；VictoriaLogs大屏采用官方 `v1.55.0` 单机
 模板，覆盖写入、查询、存储与资源状态。配置和导入说明见
 [AutoMQ监控资产](docker-compose/automq/monitoring/README.md) 与
 [VictoriaLogs监控资产](docker-compose/victorialogs/monitoring/README.md)。

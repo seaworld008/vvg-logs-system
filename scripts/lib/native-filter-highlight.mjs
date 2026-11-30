@@ -29,7 +29,7 @@ export function parseMessageHighlightFilters(encoded, expression, buildMessageFi
     if (state.v !== 1 || !Array.isArray(state.conditions)) return [];
     const generated = buildMessageFilter(state.logic, state.conditions, state.advanced);
     if (expression !== generated && expression !== "(" + generated + ")") return [];
-    return state.conditions.filter(({operator}) => operator === "include").map(({value}) => ({
+    return state.conditions.filter(({operator}) => operator === "include" || operator === "word_include").map(({value}) => ({
       key: "_msg", text: String(value ?? "").replace(/\0/g, "").replace(/\r?\n/g, " ").trim(),
     })).filter(({text}) => text.length > 0 && text.length <= 4096);
   } catch (_error) {

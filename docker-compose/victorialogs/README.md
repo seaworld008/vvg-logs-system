@@ -2,7 +2,7 @@
 
 VictoriaLogs 是高性能的日志存储和查询后端。
 
-当前基线版本为 `v1.52.0`。该版本使用 distroless 镜像，容器内没有 shell、`wget` 或 `curl`；健康检查必须从宿主机、监控系统或独立探针访问 `/health`，不能使用容器内 `CMD-SHELL wget`。
+当前基线版本为 `v1.55.0`。该版本使用 distroless 镜像，容器内没有 shell、`wget` 或 `curl`；健康检查必须从宿主机、监控系统或独立探针访问 `/health`，不能使用容器内 `CMD-SHELL wget`。`v1.55.0` 引入重型查询全局内存限制与排队/执行耗时分离诊断，支持数据源 `0.35.0` 的 `sort_direction` 双向 Top-N 优化，并修复 `v1.52.0` 重复流字段与子查询内存限制问题。
 
 ## 快速部署
 
@@ -103,10 +103,10 @@ VictoriaLogs 在 `/metrics` 暴露官方 Prometheus 指标。生产 vmagent 应�
 
 仓库提供两份固定版本的大屏：
 
-- `monitoring/grafana/victorialogs-v1.52.0.json`：VictoriaLogs `v1.52.0` 官方原始文件，
+- `monitoring/grafana/victorialogs-v1.55.0.json`：VictoriaLogs `v1.55.0` 官方原始文件，
   保留官方 SHA-256；
-- `monitoring/nightingale/victorialogs-v1.52.0.json`：夜莺 v9.1.1 原生版本，保留全部
-  73 个面板，并把唯一不支持的 Grafana table转换为 `barGauge`。
+- `monitoring/nightingale/victorialogs-v1.55.0.json`：夜莺 v9.1.1 原生版本，保留全部
+  75 个面板（含新增 `Fsync avg duration` 与 `Compression ratio`），并把唯一不支持的 Grafana table 转换为 `barGauge`。
 
 来源、校验和、导入方式和升级边界见 [监控资产说明](monitoring/README.md)。
 
@@ -130,7 +130,7 @@ POST http://localhost:9428/insert/loki/api/v1/push
 5. 验证 `/health=200`、写入计数增加、错误为零、历史日志可查询。
 6. 验证成功后删除临时 snapshot，避免长期占用磁盘。
 
-单节点 VictoriaLogs 可以按官方更新说明跳过多个版本升级；集群版从 `v1.38.0` 至 `v1.50.0` 升到 `v1.52.0` 时不能套用本段，必须先按官方要求处理 `v1.51.1` 中间步骤。
+单节点 VictoriaLogs 可以按官方更新说明跨版本直升级到 `v1.55.0`；集群版从 `v1.38.0` 至 `v1.50.0` 升到 `v1.55.0` 前必须先按官方要求处理 `v1.51.1` 中间步骤。
 
 ### 数据查询
 
