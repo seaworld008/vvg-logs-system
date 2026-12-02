@@ -442,6 +442,30 @@ extract_vector_config() {
   fi
 }
 
+ensure_docker_image() {
+  local image="$1"
+  local attempt
+  local wait_seconds
+
+  if docker image inspect "${image}" >/dev/null 2>&1; then
+    return 0
+  fi
+
+  for attempt in 1 2 3 4 5; do
+    if docker pull "${image}"; then
+      return 0
+    fi
+    if (( attempt == 5 )); then
+      printf 'Failed to pull Docker image %s after %d attempts\n' "${image}" "${attempt}" >&2
+      return 1
+    fi
+    wait_seconds=$((attempt * 5))
+    printf 'Transient pull failure for %s (attempt %d/5); retrying in %ds...\n' \
+      "${image}" "${attempt}" "${wait_seconds}" >&2
+    sleep "${wait_seconds}"
+  done
+}
+
 validate_vector_file() {
   local config_path="$1"
 
@@ -496,6 +520,7 @@ validate_runtime() {
     grafana_image="${grafana_image%$'\r'}"
     plugin_version="${plugin_version%$'\r'}"
     text_plugin_version="${text_plugin_version%$'\r'}"
+    ensure_docker_image "${grafana_image}"
     temp_dir="$(mktemp -d)"
     trap "chmod -R u+w -- '${temp_dir}' 2>/dev/null || true; rm -rf -- '${temp_dir}'" EXIT
     grafana_route_env="${temp_dir}/grafana-gateway.env"
@@ -541,6 +566,7 @@ validate_runtime() {
     fi
   fi
 
+  ensure_docker_image "timberio/vector:0.58.0-alpine"
   validate_vector_file "${repo_root}/docker-compose/vector/vector.yaml"
   pass "Docker Vector configuration validates"
 
