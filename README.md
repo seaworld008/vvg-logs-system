@@ -454,6 +454,7 @@ Pull Request 和 `main` 分支会通过 GitHub Actions 重复执行完整校验�
 - [生产日志检索大屏配置与导入指南](docs/grafana-victorialogs-log-search-dashboard-guide.md)
 - [Grafana/VictoriaLogs 查询性能与升级运行手册](docs/grafana-victorialogs-query-performance-runbook.md)
 - [Vector/VictoriaLogs 延迟排查与升级运行手册](docs/vector-victorialogs-latency-runbook.md)
+- [均衡负载与高性能调优手册](docs/performance-tuning-balanced-load-runbook.md)
 - [故障排查指南](docs/troubleshooting.md)
 - [AI Agent 配置、升级与验收指南](docs/ai-agent-operations-guide.md)
 
@@ -491,7 +492,7 @@ Gateway访问日志仍是独立的数据链路，但部署文件按服务归位�
 `docker-compose/clickhouse/`，Kubernetes Vector位于
 `k8s-deployment/vector/gateway/`，Grafana可选配置位于
 `docker-compose/grafana/routes/gateway-clickhouse/`。当前基线为 ClickHouse
-`26.8.2.7-alpine` 和 Grafana ClickHouse datasource `4.5.1`。
+`26.11.7.10-alpine` 和 Grafana ClickHouse datasource `4.5.1`。
 
 该模板不会携带现场地址或凭据，并通过 CI 阻止有限重试、无界 system log、非持久 buffer、`latest`、华为云下载链接和真实环境标识回流仓库。
 
@@ -500,7 +501,7 @@ flowchart TB
     GW[Gateway stdout<br/>超长多行 JSON] --> VECTOR[Vector 0.58<br/>完整读取 · 解析 · 脱敏 · GeoIP]
     GEO[(DB-IP City Lite<br/>固定版本与 SHA-256)] --> VECTOR
 
-    VECTOR -->|默认直写| CH[(ClickHouse 26.8 LTS<br/>月分区 · 紧凑主键 · 30 天 TTL)]
+    VECTOR -->|默认直写| CH[(ClickHouse 26.11<br/>月分区 · 紧凑主键 · 30 天 TTL)]
     VECTOR -. 中大规模可选 .-> MQ[AutoMQ 集群<br/>仅接收解析脱敏后的事件]
     MQ <--> OBJ[(S3 / OBS 对象存储)]
     MQ --> CONSUMER[Vector consumer<br/>offset 重放 · memory buffer]

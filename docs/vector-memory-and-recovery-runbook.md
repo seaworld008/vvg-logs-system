@@ -176,4 +176,5 @@ git diff --check
 参考：[Vector 正式版本](https://github.com/vectordotdev/vector/releases/tag/v0.58.0)、
 [Vector Reduce](https://vector.dev/docs/reference/configuration/transforms/reduce/)、
 [librdkafka 排队参数](https://github.com/confluentinc/librdkafka/blob/v2.10.1/CONFIGURATION.md)、
-[VictoriaLogs 单条大小限制](https://docs.victoriametrics.com/victorialogs/faq/#what-length-a-log-record-is-expected-to-have)。
+[VictoriaLogs 单条大小限制](https://docs.victoriametrics.com/victorialogs/faq/#what-length-a-log-record-is-expected-to-have)、
+[均衡负载与高性能调优手册](./performance-tuning-balanced-load-runbook.md)（含高吞吐批量合成与专用充裕内存主机队列扩展边界说明）。

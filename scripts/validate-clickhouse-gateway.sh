@@ -41,6 +41,8 @@ validate_static() {
     "docs/decisions/0001-vector-clickhouse-gateway.md" \
     "docs/decisions/0003-service-oriented-log-deployment-layout.md" \
     "docs/images/clickhouse-gateway-overview.png" \
+    "docker-compose/clickhouse/config/z-tuning.xml" \
+    "docker-compose/clickhouse/users/z-profile-tuning.example.xml" \
     "${compose}" "${retention}" "${schema}" "${vector_manifest}" \
     "${automq_manifest}" "${geoip_notice}" "${datasource}" "${dashboard}" \
     "${grafana_override}"; do
@@ -52,8 +54,8 @@ validate_static() {
   require_literal ".gitignore" 'k8s-deployment/vector/gateway/geoip/*.mmdb' \
     "Gateway GeoIP runtime data is ignored"
 
-  require_literal "${compose}" 'clickhouse-server:26.8.2.7-alpine' \
-    "ClickHouse image uses the validated LTS patch"
+  require_literal "${compose}" 'clickhouse-server:26.11.7.10-alpine' \
+    "ClickHouse image uses the validated stable release"
   require_literal "${compose}" 'pull_policy: never' \
     "ClickHouse startup cannot pull online"
   require_literal "${compose}" 'CHANGE_ME_BEFORE_DEPLOY' \
@@ -62,6 +64,8 @@ validate_static() {
     "ClickHouse has a graceful stop window"
   require_literal "${compose}" 'mem_limit: 8g' \
     "ClickHouse memory is bounded"
+  require_literal "${compose}" 'memswap_limit: 8g' \
+    "ClickHouse swap usage is disabled at container level"
   require_literal "${compose}" 'pids_limit: 4096' \
     "ClickHouse process count is bounded"
   require_literal "${compose}" '/etc/clickhouse-server/config.d:ro' \
@@ -71,12 +75,20 @@ validate_static() {
   forbid_regex "${compose}" '(^|[/:])latest([[:space:]@]|$)' \
     "ClickHouse image is not latest"
 
-  require_literal "${retention}" '<query_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></query_log>' \
-    "ClickHouse query log retention is bounded"
-  require_literal "${retention}" '<trace_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></trace_log>' \
-    "ClickHouse trace log retention is bounded"
-  require_literal "${retention}" '<part_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></part_log>' \
-    "ClickHouse part log retention is bounded"
+  require_literal "${retention}" '<query_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl><flush_interval_milliseconds>30000</flush_interval_milliseconds></query_log>' \
+    "ClickHouse query log retention and flush cadence are bounded"
+  require_literal "${retention}" '<trace_log remove="1"/>' \
+    "ClickHouse trace_log profiling write amplification is disabled"
+  require_literal "${retention}" '<processors_profile_log remove="1"/>' \
+    "ClickHouse processors_profile_log profiling write amplification is disabled"
+  require_literal "${retention}" '<part_log><ttl>event_date + INTERVAL 3 DAY DELETE</ttl><flush_interval_milliseconds>30000</flush_interval_milliseconds></part_log>' \
+    "ClickHouse part log retention and flush cadence are bounded"
+  require_literal "docker-compose/clickhouse/config/z-tuning.xml" '<background_pool_size>6</background_pool_size>' \
+    "ClickHouse z-tuning bounds background merge pool size"
+  require_literal "docker-compose/clickhouse/config/z-tuning.xml" '<number_of_free_entries_in_pool_to_execute_optimize_entire_partition>8</number_of_free_entries_in_pool_to_execute_optimize_entire_partition>' \
+    "ClickHouse z-tuning keeps MergeTree pool thresholds below background pool capacity"
+  require_literal "docker-compose/clickhouse/users/z-profile-tuning.example.xml" '<async_insert>1</async_insert>' \
+    "ClickHouse profile template enables async inserts"
 
   require_literal "${schema}" 'PARTITION BY toYYYYMM(timestamp)' \
     "Gateway table uses monthly partitions"

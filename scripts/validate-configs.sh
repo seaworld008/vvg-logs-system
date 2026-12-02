@@ -111,6 +111,8 @@ validate_static() {
     "Vector ClickHouse Gateway runbook exists"
   require_file "docs/log-pipeline-selection.md" \
     "Log pipeline selection guide exists"
+  require_file "docs/performance-tuning-balanced-load-runbook.md" \
+    "Balanced-load and high-performance tuning runbook exists"
   require_file "docs/decisions/0003-service-oriented-log-deployment-layout.md" \
     "Service-oriented repository layout ADR exists"
   require_literal ".github/workflows/validate.yml" \
@@ -318,10 +320,20 @@ validate_static() {
     fail "Grafana example must use GRAFANA_ADMIN_PASSWORD=CHANGE_ME_BEFORE_DEPLOY"
   fi
 
+  require_literal "${victorialogs_compose}" 'memswap_limit: ${VICTORIALOGS_MEMORY_LIMIT}' \
+    "VictoriaLogs swap usage is bounded equal to mem_limit"
+  require_literal "${victorialogs_compose}" 'GOGC=${VL_GOGC:-100}' \
+    "VictoriaLogs Go GC ratio is parameterized"
+  require_literal "${victorialogs_compose}" 'GOMEMLIMIT=${VL_GOMEMLIMIT:-3GiB}' \
+    "VictoriaLogs Go memory soft limit is parameterized"
   require_literal "${victorialogs_compose}" '--search.maxConcurrentRequests=${VL_SEARCH_MAX_CONCURRENT_REQUESTS}' \
     "VictoriaLogs query concurrency is parameterized"
   require_literal "${victorialogs_compose}" '--search.logSlowQueryDuration=${VL_SEARCH_SLOW_QUERY_DURATION}' \
     "VictoriaLogs slow-query logging is parameterized"
+  require_literal "${victorialogs_compose}" '--inmemoryDataFlushInterval=${VL_INMEMORY_DATA_FLUSH_INTERVAL:-5s}' \
+    "VictoriaLogs in-memory flush interval is parameterized"
+  require_literal "${victorialogs_compose}" '--memory.allowedPercent=${VL_MEMORY_ALLOWED_PERCENT:-60}' \
+    "VictoriaLogs internal memory budget is parameterized"
 
   require_literal "${vector_config}" 'glob_minimum_cooldown_ms: 1000' \
     "Docker Vector discovers files every second"

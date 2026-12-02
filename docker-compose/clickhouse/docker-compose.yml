@@ -1,6 +1,6 @@
 services:
   clickhouse:
-    image: registry.example.com/observability/clickhouse/clickhouse-server:26.8.2.7-alpine
+    image: registry.example.com/observability/clickhouse/clickhouse-server:26.11.7.10-alpine
     pull_policy: never
     container_name: gateway-clickhouse
     hostname: gateway-clickhouse

@@ -7,12 +7,15 @@ services:
     stop_grace_period: 2m
     cpus: ${VICTORIALOGS_CPUS}
     mem_limit: ${VICTORIALOGS_MEMORY_LIMIT}
+    memswap_limit: ${VICTORIALOGS_MEMORY_LIMIT}
     ports:
       - "${VICTORIALOGS_PORT}:9428"
     volumes:
       - ${VICTORIALOGS_DATA_DIR}:/victoria-logs-data
     environment:
       - TZ=${TIMEZONE}
+      - GOGC=${VL_GOGC:-100}
+      - GOMEMLIMIT=${VL_GOMEMLIMIT:-3GiB}
     command:
       - '--storageDataPath=/victoria-logs-data'
       - '--httpListenAddr=:9428'
@@ -24,6 +27,10 @@ services:
       - '--defaultParallelReaders=${VL_DEFAULT_PARALLEL_READERS}'
       - '--search.maxQueryDuration=${VL_SEARCH_MAX_QUERY_DURATION}'
       - '--search.logSlowQueryDuration=${VL_SEARCH_SLOW_QUERY_DURATION}'
+      - '--inmemoryDataFlushInterval=${VL_INMEMORY_DATA_FLUSH_INTERVAL:-5s}'
+      - '--blockcache.missesBeforeCaching=${VL_BLOCKCACHE_MISSES_BEFORE_CACHING:-2}'
+      - '--internStringCacheExpireDuration=${VL_INTERN_STRING_CACHE_EXPIRE_DURATION:-6m}'
+      - '--memory.allowedPercent=${VL_MEMORY_ALLOWED_PERCENT:-60}'
     networks:
       - vvg-monitoring
     logging:
