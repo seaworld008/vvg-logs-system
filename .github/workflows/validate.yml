@@ -28,6 +28,29 @@ jobs:
       - name: Run static configuration checks
         run: bash scripts/validate-configs.sh --static
 
+      - name: Pre-pull pinned runtime validation images
+        run: |
+          set -euo pipefail
+          grafana_image="$(sed -n 's/^GRAFANA_IMAGE=//p' docker-compose/grafana/env.example | tr -d '\r')"
+          vl_version="$(sed -n 's/^VICTORIALOGS_VERSION=//p' docker-compose/victorialogs/env.example | tr -d '\r')"
+          pull_with_retry() {
+            local image="$1"
+            local attempt
+            for attempt in 1 2 3 4 5; do
+              if docker pull "${image}"; then
+                return 0
+              fi
+              if (( attempt == 5 )); then
+                printf 'Failed to pull %s after %d attempts\n' "${image}" "${attempt}" >&2
+                return 1
+              fi
+              sleep "$((attempt * 5))"
+            done
+          }
+          pull_with_retry "${grafana_image}"
+          pull_with_retry "timberio/vector:0.58.0-alpine"
+          pull_with_retry "victoriametrics/victoria-logs:${vl_version}"
+
       - name: Run Compose and Vector validation
         run: bash scripts/validate-configs.sh --runtime
 
