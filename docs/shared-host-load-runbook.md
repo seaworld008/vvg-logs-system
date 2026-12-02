@@ -196,5 +196,6 @@ git diff --check
 参考：[华为云 Agent 指标](https://support.huaweicloud.com/usermanual-ecs/ecs_03_1003.html)、
 [Kafka TopicCommand](https://github.com/apache/kafka/blob/3.9.1/tools/src/main/java/org/apache/kafka/tools/TopicCommand.java)、
 [Kafka consumer group 协议回退](https://github.com/apache/kafka/blob/3.9.1/clients/src/main/java/org/apache/kafka/clients/admin/internals/DescribeConsumerGroupsHandler.java)、
-[Vector Prometheus exporter](https://vector.dev/docs/reference/configuration/sinks/prometheus_exporter/)。
+[Vector Prometheus exporter](https://vector.dev/docs/reference/configuration/sinks/prometheus_exporter/)、
+[均衡负载与高性能调优手册](./performance-tuning-balanced-load-runbook.md)。
 producer 内存队列语义见 [librdkafka 配置](https://github.com/confluentinc/librdkafka/blob/v2.10.1/CONFIGURATION.md)。

@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<clickhouse>
+    <!--
+      Sorted after config.xml (critical when config.xml uses <clickhouse replace="true">).
+      Memory & concurrency baseline for an 8 GiB / 3.0 CPU container on a shared 4C 16 GiB host with NO swap.
+    -->
+    <max_server_memory_usage_to_ram_ratio>0.75</max_server_memory_usage_to_ram_ratio>
+    <mark_cache_size>1073741824</mark_cache_size>
+    <uncompressed_cache_size>536870912</uncompressed_cache_size>
+
+    <!-- Bound concurrency and background thread pools so background merges do not starve co-located services. -->
+    <max_concurrent_queries>100</max_concurrent_queries>
+    <background_pool_size>6</background_pool_size>
+    <background_merges_mutations_concurrency_ratio>2</background_merges_mutations_concurrency_ratio>
+    <background_common_pool_size>4</background_common_pool_size>
+    <background_schedule_pool_size>16</background_schedule_pool_size>
+    <background_fetches_pool_size>2</background_fetches_pool_size>
+    <background_move_pool_size>2</background_move_pool_size>
+
+    <!--
+      MergeTree pool sanityCheck requires:
+        number_of_free_entries_in_pool_* < background_pool_size * background_merges_mutations_concurrency_ratio (6 * 2 = 12).
+    -->
+    <merge_tree>
+        <max_bytes_to_merge_at_max_space_in_pool>10737418240</max_bytes_to_merge_at_max_space_in_pool>
+        <number_of_free_entries_in_pool_to_lower_max_size_of_merge>4</number_of_free_entries_in_pool_to_lower_max_size_of_merge>
+        <number_of_free_entries_in_pool_to_execute_mutation>6</number_of_free_entries_in_pool_to_execute_mutation>
+        <number_of_free_entries_in_pool_to_execute_optimize_entire_partition>8</number_of_free_entries_in_pool_to_execute_optimize_entire_partition>
+    </merge_tree>
+</clickhouse>

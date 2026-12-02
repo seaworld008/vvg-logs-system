@@ -103,4 +103,6 @@ VL_DEFAULT_PARALLEL_READERS=2
 失败与恢复后的持续错误分别统计，不能把累计历史值当作本次故障。
 
 最后保存实际 Compose 与维护 README、容量及退役结果，后续升级必须读取这一
-现场配置。较早文档的 5 GiB 参考值不能覆盖已经验证并批准的专用主机配置。
+现场配置。较早文档的 5 GiB 参考值不能覆盖已经验证并批准的专用主机配置；专用
+4C 16 GiB 无 swap 主机的 `GOGC=off`、`GOMEMLIMIT=5GiB` 与缓存/批处理进一步优化基线
+另见 [均衡负载与高性能调优手册](./performance-tuning-balanced-load-runbook.md)。

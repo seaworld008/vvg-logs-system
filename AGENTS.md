@@ -12,7 +12,8 @@
 6. ClickHouse 网关链路任务再读 `docs/vector-clickhouse-gateway-runbook.md`
 7. AutoMQ 日志缓冲任务再读 `docs/automq-log-buffer-runbook.md`
 8. MCP 任务再读 `docker-compose/mcp-victorialogs/README.md`
-9. 即将修改的 Compose、环境变量示例、Dashboard 生成器和校验脚本
+9. 性能调优、GC/Page Cache 与写放大治理任务再读 `docs/performance-tuning-balanced-load-runbook.md`
+10. 即将修改的 Compose、环境变量示例、Dashboard 生成器和校验脚本
 
 ## 不可破坏的基线
 

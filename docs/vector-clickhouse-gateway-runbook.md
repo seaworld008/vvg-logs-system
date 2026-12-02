@@ -1,6 +1,6 @@
 # Vector -> ClickHouse -> Grafana 网关日志运行手册
 
-> 验证基线：Vector `0.58.0`、ClickHouse `26.8.2.7-alpine`、Grafana ClickHouse datasource `4.5.1`
+> 验证基线：Vector `0.58.0`、ClickHouse `26.11.7.10-alpine`、Grafana ClickHouse datasource `4.5.1`（历史 `26.8` LTS 基线已完成 `26.11.7.10-alpine` 副本隔离验证；更多宿主均衡调优见 [均衡负载与高性能调优手册](./performance-tuning-balanced-load-runbook.md)）
 >
 > 适用场景：Kubernetes/containerd Gateway stdout -> Vector DaemonSet -> 单节点 ClickHouse -> 现有 Grafana
 
@@ -109,10 +109,12 @@ docker run --rm --name clickhouse-upgrade-test \
 - 容器健康检查执行认证后的 `SELECT 1`；
 - `stop_grace_period: 2m`；
 - 配置目录只读，data/logs 可写；
-- 根据共享宿主机余量设置 CPU、memory、memory-swap 和 PID 上限；
-- 单查询 `max_memory_usage` 必须低于容器上限；
+- 根据共享宿主机余量设置 CPU、memory、memory-swap 和 PID 上限（无 swap 主机保持 `mem_limit == memswap_limit`）；
+- 若宿主机 `config.d/config.xml` 使用 `<clickhouse replace="true">`，调优配置必须按字母序排在其后（见仓库 `config/z-tuning.xml`），否则调优项会被全量替换静默覆盖；
+- 下调 `background_pool_size` 时（如 `6` × `background_merges_mutations_concurrency_ratio=2` = `12`）必须同步下调 `<merge_tree>` 中的 `number_of_free_entries_in_pool_to_lower_max_size_of_merge=4`、`number_of_free_entries_in_pool_to_execute_mutation=6`、`number_of_free_entries_in_pool_to_execute_optimize_entire_partition=8`，否则启动时 `MergeTreeSettingsImpl::sanityCheck` 会报 `Code: 36` 失败；
+- 单查询 `max_memory_usage` 必须低于容器上限（`8 GiB` 容器建议 `max_memory_usage=3000000000`、`max_threads=2`，见 `users/z-profile-tuning.example.xml`）；
 - Docker stdout 日志有大小和文件数上限；
-- system log 表默认 7 天 TTL；
+- `query_log`/`error_log` 保持 7 天 TTL，其余 system log 缩短至 3 天 TTL，所有保留 system log 统一设置 `flush_interval_milliseconds=30000`，并用 `<trace_log remove="1"/>` 与 `<processors_profile_log remove="1"/>` 关闭高频剖析写放大；
 - 业务表保留期写入 DDL，本模板为 30 天；
 - 不定期执行 `OPTIMIZE TABLE ... FINAL`；让后台 merge 自主管理。
 
@@ -125,13 +127,13 @@ Gateway 原始 JSON 可能跨数千行或包含很长的单行 body。`file` sou
 `max_read_bytes` 仅用于多个文件间的读取公平性，不限制聚合后事件大小。解析和脱敏必须
 先完成，再决定写入 ClickHouse 或 AutoMQ；不得通过解析前截断来规避大事件。
 
-ClickHouse `async_insert=1` 与 `wait_for_async_insert=1` 可合并小批次，并且只在成功落盘后确认。Vector 的 request timeout 必须大于 ClickHouse `wait_for_async_insert_timeout`。已验证基线：
+ClickHouse `async_insert=1` 与 `wait_for_async_insert=1` 可合并小批次（共享 4 核宿主建议 `async_insert_busy_timeout_min_ms=1000`、`async_insert_busy_timeout_max_ms=5000`、`async_insert_max_data_size=10485760`），并且只在成功落盘后确认。Vector 的 request timeout 必须大于 ClickHouse `wait_for_async_insert_timeout`。已验证基线（AutoMQ 消费者配合 `max_bytes: 5242880` / `max_events: 10000` / `timeout_secs: 10` 可显著降低 `NewPart` 与 `MergeParts` 写放大）：
 
 ```yaml
 batch:
-  max_bytes: 1048576
-  max_events: 1000
-  timeout_secs: 5
+  max_bytes: 5242880
+  max_events: 10000
+  timeout_secs: 10
 request:
   timeout_secs: 180
   retry_initial_backoff_secs: 1
@@ -190,10 +192,11 @@ docker compose -f docker-compose.yml up -d --no-deps clickhouse
 
 ## 10. 观察与回滚
 
-至少连续观察 15 分钟，每分钟记录：
+至少连续观察 15–25 分钟，每分钟记录：
 
 - ClickHouse health、版本、重启/OOM；
-- `count()` 增量和 `dateDiff('second', max(createdtime), now())`；
+- `count()` 增量与 `dateDiff('second', max(createdtime), now())`（注意：带 TTL 淘汰或 `AggregatingMergeTree` 物化视图的表在升级维护窗口内总行数自然略降属正常生命周期行为，需结合 `system.part_log` 的 `TTLDeleteMerge` / `RegularMerge` 与 `system.detached_parts=0` 核验完整性）；
+- `system.part_log` 10 分钟窗口的 `NewPart`、`MergeParts` 耗时，以及 `AsyncInsertFlush` 均行合并率；
 - async insert 失败增量和 active parts；
 - Vector Ready/Restart、request error、retry exhausted、buffer drop；
 - Grafana datasource health 和代表性 Dashboard 查询。

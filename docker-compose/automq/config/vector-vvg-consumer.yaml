@@ -83,9 +83,9 @@ sinks:
     encoding:
       codec: json
     batch:
-      max_bytes: 524288
-      max_events: 500
-      timeout_secs: 1
+      max_bytes: 4194304
+      max_events: 5000
+      timeout_secs: 3
     buffer:
       type: memory
       max_events: 64

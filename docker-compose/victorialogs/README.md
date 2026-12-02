@@ -25,7 +25,10 @@ sudo chmod 755 /data/victorialogs/victoria-logs-data
 
 4. **启动服务**
 ```bash
-docker-compose up -d
+# Compose v2：
+docker compose up -d
+# 若宿主机仍使用旧版 docker-compose v1（如 1.29.2），务必保留 --compatibility 以强制生效 cpus/mem_limit/memswap_limit：
+docker-compose --compatibility -f docker-compose.yml up -d
 ```
 
 5. **验证部署**
@@ -62,7 +65,7 @@ VictoriaLogs 升级或重建前需要优雅停止并等待存储刷盘。不要�
 
 ### 性能调优
 
-Compose 默认使用已验证的查询控制基线：
+Compose 默认使用已验证的通用保守查询与内存基线（`memswap_limit` 强制等于 `mem_limit`，禁止依赖 swap）：
 
 ```dotenv
 VICTORIALOGS_CPUS=3.0
@@ -72,14 +75,22 @@ VL_SEARCH_MAX_QUEUE_DURATION=1m
 VL_DEFAULT_PARALLEL_READERS=1
 VL_SEARCH_MAX_QUERY_DURATION=2m
 VL_SEARCH_SLOW_QUERY_DURATION=8s
+VL_GOGC=100
+VL_GOMEMLIMIT=3GiB
+VL_MEMORY_ALLOWED_PERCENT=60
+VL_INMEMORY_DATA_FLUSH_INTERVAL=5s
+VL_BLOCKCACHE_MISSES_BEFORE_CACHING=2
+VL_INTERN_STRING_CACHE_EXPIRE_DURATION=6m
 ```
 
-该参考规格来自 4 核主机上的单节点部署。查询并发 4 已覆盖 Grafana 同时发出的日志列表和日志量请求；并发上限并不是越大越快，超过 CPU 能力会增加上下文切换和尾延迟。
+该参考规格来自通用 4 核主机上的安全基线。查询并发 4 已覆盖 Grafana 同时发出的日志列表和日志量请求；并发上限并不是越大越快，超过 CPU 能力会增加上下文切换和尾延迟。
 
-旧 ELK 已退役、16 GiB 主机改为 VictoriaLogs 与消费者专用时，另见
-[ELK 退役与专用主机容量手册](../../docs/elk-retirement-and-victorialogs-capacity-runbook.md)。
-其中的 8 GiB、2 路读取是经过容量核算和 A/B 验证的可选配置，不改变本目录的通用
-默认值；后续升级需保留现场已经批准的参数，不能直接用旧示例覆盖。
+旧 ELK 已退役、16 GiB 主机改为 VictoriaLogs 与消费者专用（且禁用 swap）时，可切换至 `env.example` 中注释的 **专用 4C 16 GiB 高性能档位**（`12g` 限额、`GOGC=off`、`GOMEMLIMIT=5GiB`、`VL_MEMORY_ALLOWED_PERCENT=40`、`VL_SEARCH_MAX_CONCURRENT_REQUESTS=8`、`VL_DEFAULT_PARALLEL_READERS=4`、`VL_INMEMORY_DATA_FLUSH_INTERVAL=15s`、`VL_BLOCKCACHE_MISSES_BEFORE_CACHING=1`、`VL_INTERN_STRING_CACHE_EXPIRE_DURATION=30m`），详见：
+
+- [ELK 退役与专用主机容量手册](../../docs/elk-retirement-and-victorialogs-capacity-runbook.md)
+- [均衡负载与高性能调优手册](../../docs/performance-tuning-balanced-load-runbook.md)
+
+> **关于 `free -h` 内存占用的说明**：VictoriaLogs 通过 `mmap` 依赖 Linux Page Cache 缓存磁盘索引与块。若观测到宿主 `used` 仅约 20% 而 `Cached` 达十余 GiB，通常是默认 `GOGC=100` 把 Go 堆长期压低在数百 MiB、迫使频繁 GC 导致的假低占用；切到 `GOGC=off` + `GOMEMLIMIT=5GiB` 后可基本消除频繁 GC 停顿并按需提升有效驻留缓存，同时必须为内核 Page Cache 留出安全余量，切勿用无效大内存占位或关闭 swap 防护。
 
 先观察以下指标：
 
