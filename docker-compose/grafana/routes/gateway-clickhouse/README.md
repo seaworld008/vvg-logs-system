@@ -23,7 +23,7 @@ routes/gateway-clickhouse/
 复制 `.env` 后设置一个新的版本化插件目录，并启用精确额外插件：
 
 ```dotenv
-GRAFANA_PLUGINS_DIR=/data/grafana/plugins/releases/grafana13.2.0-vl0.35.0-text6.3.0-clickhouse4.5.1
+GRAFANA_PLUGINS_DIR=/data/grafana/plugins/releases/grafana13.3.2-vl0.35.0-text6.3.0-clickhouse4.5.1
 GRAFANA_EXTRA_PLUGINS=grafana-clickhouse-datasource@4.5.1
 CLICKHOUSE_GRAFANA_PASSWORD=REPLACE_WITH_READ_ONLY_PASSWORD
 ```

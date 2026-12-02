@@ -16,7 +16,7 @@ Vector -> VictoriaLogs -> Grafana
 MCP Client -> mcp-victorialogs -> vmauth -> VictoriaLogs
 ```
 
-核心验证基线：Vector `0.58.0`、VictoriaLogs `v1.55.0`、Grafana `13.2.0-ubuntu`、VictoriaLogs datasource `0.35.0`、Business Text `6.3.0`、VictoriaLogs MCP `v1.9.0`、vmauth `v1.151.0`。Grafana 插件采用版本化宿主机 release 目录和只读挂载，与 Grafana 镜像解耦，正式启动不联网安装。
+核心验证基线：Vector `0.58.0`、VictoriaLogs `v1.55.0`、Grafana `13.3.2-ubuntu`、VictoriaLogs datasource `0.35.0`、Business Text `6.3.0`、VictoriaLogs MCP `v1.9.0`、vmauth `v1.151.0`。Grafana 插件采用版本化宿主机 release 目录和只读挂载，与 Grafana 镜像解耦，正式启动不联网安装。
 
 ## 项目背景
 

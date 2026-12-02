@@ -4,7 +4,7 @@
 
 ## 1. 适用范围
 
-- Grafana `13.2.0`。
+- Grafana `13.3.2`。
 - VictoriaLogs Grafana 数据源插件 `0.35.0`（需 VictoriaLogs `v1.54.0+`；当前配合 `v1.55.0`）。
 - Business Text 面板插件 `6.3.0`。
 - 数据源类型 `victoriametrics-logs-datasource`。
@@ -410,7 +410,7 @@ jq -n \
 9. 展开概览与趋势，级别颜色与第 4.4 节一致。
 10. Grafana 容器保持 `running/healthy`，`RestartCount=0`。
 
-当前单轮刷新兼容矩阵：Grafana 12.4.4 / 13.2.0，Business Text 6.3.0。两套环境在标准最近 15 分钟范围中连续 Apply 均为每次 4 个请求，URL 保持 `from=now-15m&to=now`。版本升级后此项必须作为阻断性回归测试，而不是只检查页面能否打开。
+当前单轮刷新兼容矩阵：Grafana 12.4.4 / 13.2.0 / 13.3.2，Business Text 6.3.0。各已验证环境在标准最近 15 分钟范围中连续 Apply 均为每次 4 个请求，URL 保持 `from=now-15m&to=now`。版本升级后此项必须作为阻断性回归测试，而不是只检查页面能否打开。
 
 ### 10.3 直接验证 LogsQL
 

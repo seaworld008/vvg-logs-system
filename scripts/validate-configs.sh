@@ -190,7 +190,7 @@ validate_static() {
 
   require_literal "${grafana_compose}" 'GF_EXPLORE_DEFAULTTIMEOFFSET=15m' \
     "Grafana Explore defaults to 15 minutes"
-  require_literal "${grafana_env}" 'GRAFANA_VERSION=13.2.0-ubuntu' \
+  require_literal "${grafana_env}" 'GRAFANA_VERSION=13.3.2-ubuntu' \
     "Grafana version is pinned"
   require_literal "${grafana_env}" 'VICTORIALOGS_PLUGIN_VERSION=0.35.0' \
     "VictoriaLogs Grafana plugin version is pinned"
@@ -198,9 +198,9 @@ validate_static() {
     "VictoriaLogs Grafana plugin archive checksum is pinned"
   require_literal "${grafana_env}" 'BUSINESS_TEXT_PLUGIN_VERSION=6.3.0' \
     "Business Text plugin version is pinned"
-  require_literal "${grafana_env}" 'GRAFANA_IMAGE=grafana/grafana:13.2.0-ubuntu' \
+  require_literal "${grafana_env}" 'GRAFANA_IMAGE=grafana/grafana:13.3.2-ubuntu' \
     "Grafana uses a pinned official image"
-  require_literal "${grafana_env}" 'GRAFANA_PLUGINS_DIR=/data/grafana/plugins/releases/grafana13.2.0-vl0.35.0-text6.3.0' \
+  require_literal "${grafana_env}" 'GRAFANA_PLUGINS_DIR=/data/grafana/plugins/releases/grafana13.3.2-vl0.35.0-text6.3.0' \
     "Grafana external plugin bundle path is versioned"
   require_literal "${grafana_compose}" '${GRAFANA_PLUGINS_DIR}:/var/lib/grafana-plugins:ro' \
     "Grafana mounts the external plugin bundle read-only"
@@ -491,7 +491,7 @@ validate_runtime() {
     sed -i \
       "s/^GRAFANA_EXTRA_PLUGINS=.*/GRAFANA_EXTRA_PLUGINS=grafana-clickhouse-datasource@${gateway_plugin_version}/" \
       "${grafana_route_env}"
-    plugin_dir="${temp_dir}/plugins/releases/grafana13.2.0-vl0.35.0-text6.3.0-clickhouse4.5.1"
+    plugin_dir="${temp_dir}/plugins/releases/grafana13.3.2-vl0.35.0-text6.3.0-clickhouse4.5.1"
     bash scripts/install-grafana-plugins.sh \
       "${grafana_route_env}" \
       "${plugin_dir}"
