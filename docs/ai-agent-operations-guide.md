@@ -54,7 +54,7 @@
 
 ```text
 /data/grafana/plugins/releases/
-  grafana13.2.0-vl0.35.0-text6.3.0/
+  grafana13.3.2-vl0.35.0-text6.3.0/
     victoriametrics-logs-datasource/
     marcusolsson-dynamictext-panel/
     BUNDLE-MANIFEST
@@ -115,7 +115,7 @@ node scripts/validate-vvg-message-filter.mjs
 
 当前 message 过滤器使用 Business Text 6.3.0。Business Forms 6.3.5 已实测不适合该交互，因为每个表单元素固定占一个 `InlineFieldRow`，无法实现操作符、输入框和删除按钮同一行。
 
-“应用过滤时刷新到最新相对时间”的单轮查询实现已在 Grafana 12.4.4 和 13.2.0、Business Text 6.3.0 上通过浏览器请求级验证。兼容结论仅覆盖这组版本；升级任一组件后，必须重新验证标准 `now-N` 到 `now` 范围每次 Apply/Reset 恰好产生 4 个 `/api/ds/query` 请求，且第二次 Apply 的 `to` 大于第一次。
+“应用过滤时刷新到最新相对时间”的单轮查询实现已在 Grafana 12.4.4、13.2.0 和 13.3.2、Business Text 6.3.0 上通过浏览器请求级验证。兼容结论仅覆盖这组版本；升级任一组件后，必须重新验证标准 `now-N` 到 `now` 范围每次 Apply/Reset 恰好产生 4 个 `/api/ds/query` 请求，且第二次 Apply 的 `to` 大于第一次。
 
 ### 多条件数据流
 

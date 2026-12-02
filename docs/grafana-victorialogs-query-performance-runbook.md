@@ -1,6 +1,6 @@
 # Grafana/VictoriaLogs 查询性能与升级运行手册
 
-> 验证基线：Grafana `13.2.0-ubuntu`、VictoriaLogs 数据源插件 `0.35.0`、Business Text `6.3.0`、VictoriaLogs `v1.55.0`
+> 验证基线：Grafana `13.3.2-ubuntu`、VictoriaLogs 数据源插件 `0.35.0`、Business Text `6.3.0`、VictoriaLogs `v1.55.0`
 > 最后验证：2026-11-30
 > 适用场景：Grafana Explore -> VictoriaLogs 单节点
 
@@ -221,7 +221,7 @@ _msg:~”value“
 执行时解析当前稳定版，记录精确 Grafana tag、插件版本和镜像摘要。本次验证组合：
 
 ```text
-grafana/grafana:13.2.0-ubuntu
+grafana/grafana:13.3.2-ubuntu
 victoriametrics-logs-datasource: 0.35.0
 marcusolsson-dynamictext-panel: 6.3.0
 ```
@@ -271,7 +271,7 @@ docker run -d --name grafana-upgrade-test \
   -v "$PWD/datasources:/etc/grafana/provisioning/datasources:ro" \
   -e VICTORIALOGS_URL=http://VICTORIALOGS_HOST:9428 \
   -e GF_EXPLORE_DEFAULTTIMEOFFSET=15m \
-  grafana/grafana:13.2.0-ubuntu
+  grafana/grafana:13.3.2-ubuntu
 ```
 
 必须确认：数据库 migration 完成、插件签名有效、数据源注册、`/api/health` 正常、没有 panic/fatal/migration failed。
