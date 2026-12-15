@@ -44,6 +44,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (work/'logs').mkdir()
     for language in ('java','php','text','nginx'):(work/'logs'/language).mkdir()
     inventory={'hostname':'test-node','files':[{'id':'java','service':'api','format':'java','legacy_index':'java_api',
+        'checksum_include':['/work/logs/java/input.log'],
         'include':['/work/logs/java/*.log'],'mounts':['/work/logs']},
         {'id':'php','service':'portal','format':'php','legacy_index':'php_portal_log',
          'include':['/work/logs/php/**/*.log'],'mounts':['/work/logs']},

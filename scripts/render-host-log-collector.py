@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Render an explicit host file inventory into the shared Vector/AutoMQ route."""
 import argparse
+import copy
 import hashlib
 import json
 from pathlib import Path
@@ -55,7 +56,7 @@ def render(spec, initial=False):
     mounts = set()
     for item in spec['files']:
         sid = item['id']
-        if not re.fullmatch(r'[a-z][a-z0-9_]*', sid) or sid in known:
+        if not re.fullmatch(r'[a-z][a-z0-9_]*', sid) or sid in cfg['sources']:
             raise ValueError('Source IDs must be unique, stable lowercase identifiers')
         known.add(sid)
         if item['format'] not in ('java', 'php', 'text', 'nginx'):
@@ -69,16 +70,37 @@ def render(spec, initial=False):
         for path in item['include']:
             if not any(path.startswith(m.rstrip('/') + '/') for m in item['mounts']):
                 raise ValueError('Every include must be covered by an explicit mount')
+        strategy = item.get('fingerprint_strategy', 'device_and_inode')
+        if strategy not in ('device_and_inode', 'checksum'):
+            raise ValueError('Unsupported file fingerprint strategy')
+        if initial and strategy == 'checksum':
+            raise ValueError('The initial tail checkpoint tool only supports device_and_inode')
         src = {'type':'file', 'include':item['include'], 'exclude':['**/*.gz','**/*.tmp'],
                'read_from':'end' if initial else 'beginning', 'ignore_checkpoints':False,
                'glob_minimum_cooldown_ms':1000, 'oldest_first':False, 'max_read_bytes':65536,
                'max_line_bytes':16777216, 'rotate_wait_secs':300,
-               'fingerprint':{'strategy':'device_and_inode'}, 'offset_key':'source_offset'}
+               'fingerprint':{'strategy':strategy}, 'offset_key':'source_offset'}
         if item['format'] in ('java', 'php'):
             pattern = item.get('header', JAVA_HEADER if item['format'] == 'java' else PHP_HEADER)
             boundary = f'(?:{pattern}|{SEPARATOR})' if item['format']=='php' else pattern
             src['multiline'] = {'start_pattern':pattern,'condition_pattern':boundary,'mode':'halt_before','timeout_ms':3000}
         cfg['sources'][sid] = src
+        inputs = [sid]
+        rotating = item.get('checksum_include')
+        if rotating is not None:
+            if (initial or strategy != 'device_and_inode' or not isinstance(rotating, list)
+                    or not rotating or any(not isinstance(p, str) or '..' in Path(p).parts or
+                        not any(p.startswith(m.rstrip('/') + '/') for m in item['mounts'])
+                        for p in rotating)):
+                raise ValueError('Use explicit mounted checksum paths after checkpoint migration')
+            child = sid + '_rotating'
+            if child in cfg['sources']:
+                raise ValueError('Rotating source ID already exists')
+            split = copy.deepcopy(src)
+            split.update(include=rotating, fingerprint={'strategy':'checksum'})
+            src['exclude'].extend(rotating)
+            cfg['sources'][child] = split
+            inputs.append(child)
         project = route['project']
         # nginx access/error lines are single-line events parsed by the shared normalize block.
         language=item.get('language','text' if item['format']=='nginx' else item['format'])
@@ -96,7 +118,7 @@ def render(spec, initial=False):
                   'log_type':item.get('log_type','access' if item['format']=='nginx' else 'application'),'namespace':namespace,
                   'container':service,'pod':spec['hostname'],
                   'log_format':item['format'],'legacy_index':item.get('legacy_index',''), 'source_id':sid}
-        cfg['transforms']['identify_'+sid] = {'type':'remap','inputs':[sid],
+        cfg['transforms']['identify_'+sid] = {'type':'remap','inputs':inputs,
             'source':'\n'.join('.'+key+' = '+json.dumps(val,ensure_ascii=False) for key,val in fields.items())+'\n'}
     if not known:
         raise ValueError('At least one log source is required')
@@ -152,7 +174,7 @@ def main():
     else:
         spec=yaml.safe_load(args.inventory.read_text(encoding='utf-8'))
         cfg,compose=render(spec,args.initial_tail)
-        count=len(spec['files'])
+        count=sum(s.get('type') == 'file' for s in cfg['sources'].values())
     args.output.mkdir(parents=True,exist_ok=True)
     for name,data in [('vector.yaml',cfg),('compose.yaml',compose)]:
         (args.output/name).write_text(yaml.dump(data,Dumper=Dumper,allow_unicode=True,sort_keys=False),encoding='utf-8',newline='\n')
