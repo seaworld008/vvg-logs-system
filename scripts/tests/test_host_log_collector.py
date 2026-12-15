@@ -9,6 +9,42 @@ spec.loader.exec_module(renderer)
 
 
 class HostCollectorTest(unittest.TestCase):
+    def test_checksum_subset_preserves_identity(self):
+        mask = '/data/site/**/*_queue_cli.log'
+        item = {'id':'site','format':'php','service':'site','include':['/data/site/**/*.log'],
+                'mounts':['/data/site'],'checksum_include':[mask]}
+        host = {'project':'example','hostname':'node','files':[item]}
+        cfg,_ = renderer.render(host)
+        source = cfg['sources']['site']
+        child = cfg['sources']['site_rotating']
+        self.assertIn(mask, source['exclude'])
+        self.assertNotIn(mask, child['exclude'])
+        self.assertEqual(child['include'], [mask])
+        self.assertEqual(child['multiline'], source['multiline'])
+        self.assertEqual(child['fingerprint']['strategy'], 'checksum')
+        self.assertEqual(cfg['transforms']['identify_site']['inputs'], ['site','site_rotating'])
+        self.assertEqual(cfg['transforms']['normalize']['inputs'], ['identify_site'])
+        with self.assertRaises(ValueError):
+            renderer.render(host, initial=True)
+        item['checksum_include'] = ['/data/site/../other/*.log']
+        with self.assertRaises(ValueError):
+            renderer.render(host)
+
+    def test_checksum_opt_in_for_rotating_files(self):
+        item = {'id':'gateway', 'service':'gateway', 'format':'java',
+                'include':['/data/gateway/*.log'], 'mounts':['/data/gateway'],
+                'fingerprint_strategy':'checksum'}
+        host = {'project':'example', 'hostname':'node', 'files':[item]}
+        source = renderer.render(host)[0]['sources']['gateway']
+        self.assertEqual(source['fingerprint'], {'strategy':'checksum'})
+        self.assertFalse(source['ignore_checkpoints'])
+        self.assertEqual(source['read_from'], 'beginning')
+        with self.assertRaises(ValueError):
+            renderer.render(host, initial=True)
+        item['fingerprint_strategy'] = 'invalid'
+        with self.assertRaises(ValueError):
+            renderer.render(host)
+
     def test_project_boundary_is_exact(self):
         for name in ('jxgl-ptlndx-2026.09.07','php_jxgl_log-2026.09.07'):
             self.assertEqual(renderer.project_for_index(name),'legacy-php')
