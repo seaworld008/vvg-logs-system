@@ -1,0 +1,65 @@
+# Loopback lab only. Each named volume has one owner. No shared data disk.
+x-node: &node
+  image: victoriametrics/victoria-logs:v1.56.0@sha256:66f069eca6c23ac2480e4344df62e70875834d90659d54897ab8ab46380ab673
+  cpus: 0.5
+  mem_limit: 384m
+  memswap_limit: 384m
+  stop_grace_period: 45s
+  security_opt: [no-new-privileges:true]
+x-storage: &storage
+  <<: *node
+  command: [-storageDataPath=/storage, -retentionPeriod=7d, -inmemoryDataFlushInterval=1s]
+services:
+  a1:
+    <<: *storage
+    volumes: [a1:/storage]
+  a2:
+    <<: *storage
+    volumes: [a2:/storage]
+  b1:
+    <<: *storage
+    volumes: [b1:/storage]
+  b2:
+    <<: *storage
+    volumes: [b2:/storage]
+  insert-a:
+    <<: *node
+    command: ["-storageNode=a1:9428,a2:9428", -select.disable]
+  insert-b:
+    <<: *node
+    command: ["-storageNode=b1:9428,b2:9428", -select.disable]
+  select-a:
+    <<: *node
+    command: ["-storageNode=a1:9428,a2:9428", -insert.disable]
+    ports: ["127.0.0.1::9428"]
+  canary-a:
+    <<: *node
+    command: ["-storageNode=a1:9428,a2:9428", -insert.disable]
+    ports: ["127.0.0.1::9428"]
+  select-b:
+    <<: *node
+    command: ["-storageNode=b1:9428,b2:9428", -insert.disable]
+    ports: ["127.0.0.1::9428"]
+  fanout:
+    <<: *node
+    image: victoriametrics/vlagent:v1.56.0@sha256:e23adaea225dfbccb1c7667779e48389225b398570485b43d587e00c46312063
+    command:
+      - -httpListenAddr=:9428
+      - -remoteWrite.url=http://insert-a:9428/insert/native
+      - -remoteWrite.url=http://insert-b:9428/insert/native
+      - -remoteWrite.tmpDataPath=/queue
+      - -remoteWrite.maxDiskUsagePerURL=1GB,1GB
+    volumes: [queue:/queue]
+    ports: ["127.0.0.1::9428"]
+  read:
+    <<: *node
+    image: victoriametrics/vmauth:v1.158.0@sha256:40858d99ad669061db5ef48863f78d13e02edce45c53dcad0e4101ca8a7b3661
+    command: [-auth.config=/config/routes.yml, -httpListenAddr=:8427]
+    ports: ["127.0.0.1::8427"]
+    volumes: ["./routes.yml:/config/routes.yml:ro"]
+volumes:
+  a1: {}
+  a2: {}
+  b1: {}
+  b2: {}
+  queue: {}

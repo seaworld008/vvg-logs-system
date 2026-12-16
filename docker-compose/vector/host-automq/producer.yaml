@@ -22,8 +22,8 @@ transforms:
       if parse_error == null && is_object(parsed) {
         .parse_status = "json"
         if is_string(parsed.message) && parsed.message != "" { msg = string!(parsed.message) }
-        .level = downcase(to_string(parsed.level) ?? to_string(parsed.log_level) ?? "unknown")
-        ts = to_string(parsed.timestamp) ?? to_string(parsed."@timestamp") ?? to_string(parsed.time) ?? ""
+        .level = downcase(string(parsed.level) ?? string(parsed.log_level) ?? "unknown")
+        ts = string(parsed.timestamp) ?? string(parsed."@timestamp") ?? string(parsed.time) ?? ""
         parsed_time, time_error = parse_timestamp(ts, "%+")
         if time_error == null {
           .timestamp = parsed_time

@@ -1,0 +1,78 @@
+groups:
+- name: vvg-access
+  rules:
+  - alert: VVG-Store-ConsumerDown
+    expr: (up{job="vector-access-analytics"} == 0) or absent(up{job="vector-access-analytics"})
+    for: 2m
+    labels: {severity: warning}
+    annotations: {summary: 商城示例网关分析消费者连续两分钟不可达}
+  - alert: VVG-Store-AccessLag
+    expr: sum(vector_kafka_consumer_lag{job="vector-access-analytics",topic_id="access.prod.storefront.v1",partition_id!="-1"}) > 3000
+    for: 5m
+    labels: {severity: warning}
+    annotations: {summary: 商城示例结构化网关持续积压超过三千条}
+  - alert: VVG-Store-ParseRejected
+    expr: sum(increase(vector_component_received_events_total{job=~"vector-access-analytics|vector-host-logs",component_id=~"rejected|access_rejected"}[5m])) > 0
+    for: 1m
+    labels: {severity: warning}
+    annotations: {summary: 商城示例网关出现解析拒绝或消费失败}
+  - alert: VVG-SaaS-ParseRejected
+    expr: sum(increase(vector_component_sent_events_total{job="automq-vector-producers",component_id="dropped_diagnostics"}[5m])) > 0
+    for: 1m
+    labels: {severity: warning}
+    annotations: {summary: SaaS 示例网关存在解析拒绝}
+  - alert: VVG-Access-WriteErrors
+    expr: sum by(job,component_id) (increase(vector_component_errors_total{job=~"vector-access-analytics|vector-host-logs|automq-vector-consumers|automq-vector-producers",component_id=~"access_queue|access_vl|gateway_victorialogs|clickhouse|geo|structured"}[5m])) > 0
+    for: 1m
+    labels: {severity: warning}
+    annotations: {summary: 网关结构化或原文链路报错}
+  - alert: VVG-Store-ClickHouseStalled
+    expr: (sum(increase(vector_component_sent_events_total{job="vector-host-logs",component_id="access_queue"}[5m])) > 0) and ((sum(increase(vector_component_sent_events_total{job="vector-access-analytics",component_id="clickhouse"}[5m])) or vector(0)) == 0)
+    for: 1m
+    labels: {severity: warning}
+    annotations: {summary: 商城示例网关有流量但连续五分钟无分析写入}
+  - alert: VVG-SaaS-ClickHouseStalled
+    expr: (sum(increase(vector_component_sent_events_total{job="automq-vector-producers",component_id="gateway_victorialogs"}[5m])) > 0) and ((sum(increase(vector_component_sent_events_total{job="automq-vector-consumers",component_id="clickhouse"}[5m])) or vector(0)) == 0)
+    for: 1m
+    labels: {severity: warning}
+    annotations: {summary: SaaS 示例有网关原文但连续五分钟无分析写入}
+  - alert: VVG-Store-AccessMembers
+    expr: (count(vector_kafka_consumer_lag{job="vector-access-analytics",topic_id="access.prod.storefront.v1",partition_id!="-1"}) or vector(0)) < 6
+    for: 3m
+    labels: {severity: warning}
+    annotations: {summary: 商城示例网关消费分区指标不全}
+  - alert: VVG-Access-InsertFailures
+    expr: vvg_access_insert_failures_5m > 0
+    for: 1m
+    labels: {severity: warning}
+    annotations: {summary: 网关 ClickHouse 异步写入出现失败}
+  - alert: VVG-Access-Delayed
+    expr: (vvg_access_age_seconds{project="store"} > 60 and on() sum(increase(vector_component_sent_events_total{job="vector-host-logs",component_id="access_queue"}[5m])) > 0) or (vvg_access_age_seconds{project="saas"} > 60 and on() sum(increase(vector_component_sent_events_total{job="automq-vector-producers",component_id="gateway_victorialogs"}[5m])) > 0)
+    for: 5m
+    labels: {severity: warning}
+    annotations: {summary: 网关有流量但持续五分钟入库延迟超过一分钟}
+  - alert: VVG-Access-HealthCheckMissing
+    expr: (time() - vvg_access_check_time_seconds > 240) or absent_over_time(vvg_access_check_time_seconds[5m])
+    for: 2m
+    labels: {severity: warning}
+    annotations: {summary: 网关分析健康指标采集异常}
+  - alert: VVG-Access-ClickHouseDisk
+    expr: vvg_access_disk_free_ratio < 0.20
+    for: 10m
+    labels: {severity: warning}
+    annotations: {summary: ClickHouse 共享磁盘可用空间低于两成}
+  - alert: VVG-Access-SlowQueries
+    expr: vvg_access_query_p95_ms > 2000
+    for: 5m
+    labels: {severity: warning}
+    annotations: {summary: 网关大屏数据库查询 P95 持续高于两秒}
+  - alert: VVG-Access-PartsGrowth
+    expr: vvg_access_parts > 1200
+    for: 15m
+    labels: {severity: warning}
+    annotations: {summary: 网关明细表活动数据块持续超过 1200}
+  - alert: VVG-Logs-StorageGrowth
+    expr: deriv(vl_data_size_bytes{job="victorialogs",type="storage"}[7d]) * 86400 > 8589934592
+    for: 1h
+    labels: {severity: warning}
+    annotations: {summary: 原始日志近七日净增长趋势超过每日 8 GiB}

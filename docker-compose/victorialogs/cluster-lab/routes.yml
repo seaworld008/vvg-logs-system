@@ -1,0 +1,8 @@
+# Ephemeral demonstration, no credentials. The port is published only on loopback.
+unauthorized_user:
+  url_map:
+    - src_paths: ["/select/logsql/query"]
+      url_prefix: ["http://select-a:9428", "http://select-b:9428"]
+      load_balancing_policy: first_available
+      retry_status_codes: [502, 503, 504]
+      headers: ["AccountID: 0", "ProjectID: 0"]

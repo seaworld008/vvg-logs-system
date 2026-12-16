@@ -1,5 +1,7 @@
 # Compose 主机日志 -> AutoMQ -> VictoriaLogs
 
+[访问分析扩展](../access-analytics/README.md)基于本目录实际生产者生成，选定服务走凭据遮蔽后的直写和结构化 Topic 两路。其他服务保留原链路。
+
 [PHP 部署前检查、分段配置与验收](../../../docs/php-runtime-preflight.md)
 
 本目录是传统 Java/PHP 文件日志的独立采集路线。现有 Kubernetes VVG/Gateway 清单、

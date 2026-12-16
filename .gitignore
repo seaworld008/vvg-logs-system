@@ -33,3 +33,10 @@ docker-compose/vector/host-automq/image-lock.json
 
 # Local PR drafting artifact
 PR_BODY.md
+
+# Local analytics deployments and rendered manifests
+.access-build/
+docker-compose/vector/access-analytics/config/
+docker-compose/vector/access-analytics/secrets/
+docker-compose/vector/access-analytics/state/
+docker-compose/vector/access-analytics/backups/

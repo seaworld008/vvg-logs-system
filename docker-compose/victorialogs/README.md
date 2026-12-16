@@ -1,5 +1,7 @@
 # VictoriaLogs 日志存储服务部署
 
+这里部署单机。分片、跨区复制、代理和故障恢复另见[集群手册](../../docs/cluster-ha.md)和[可运行实验](cluster-lab/README.md)。首次在本机验证请使用[直写回放](../../docs/getting-started.md)。
+
 VictoriaLogs 是高性能的日志存储和查询后端。
 
 当前基线版本为 `v1.55.0`。该版本使用 distroless 镜像，容器内没有 shell、`wget` 或 `curl`；健康检查必须从宿主机、监控系统或独立探针访问 `/health`，不能使用容器内 `CMD-SHELL wget`。`v1.55.0` 引入重型查询全局内存限制与排队/执行耗时分离诊断，支持数据源 `0.35.0` 的 `sort_direction` 双向 Top-N 优化，并修复 `v1.52.0` 重复流字段与子查询内存限制问题。
@@ -165,7 +167,8 @@ curl -X POST "http://localhost:9428/select/logsql/query" \
 ```bash
 # 检查数据目录权限
 ls -la /data/victorialogs/
-sudo chown -R 1000:1000 /data/victorialogs/victoria-logs-data/
+docker inspect victorialogs --format '{{.Config.User}} {{range .Mounts}}{{.Destination}} {{end}}'
+# 按实际运行用户核对目录属主、可写权限和安全标签
 ```
 
 2. **磁盘空间**

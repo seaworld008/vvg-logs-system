@@ -1,0 +1,7 @@
+- job_name: vector-access-analytics
+  static_configs:
+    - targets: ["vector-access-analytics:9599"]
+      labels:
+        project: storefront
+        environment: prod
+        pipeline: gateway

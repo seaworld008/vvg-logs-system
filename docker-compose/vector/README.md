@@ -1,5 +1,7 @@
 # Vector 日志收集器部署
 
+本目录是主机直写入口。多项目 Java/PHP/NGINX 走[主机缓冲](host-automq/README.md)。同一来源还需 ClickHouse 分析时，使用[单次采集与分流](access-analytics/README.md)，禁止为同一文件再启动一个重复读取者。
+
 Vector 负责收集应用服务器上的日志文件并发送到 VictoriaLogs。
 
 ## 快速部署
@@ -24,13 +26,13 @@ sudo chmod 755 /data/vector-docker/vector_data
 
 4. **启动服务**
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 5. **查看状态**
 ```bash
-docker-compose ps
-docker-compose logs -f vector
+docker compose ps
+docker compose logs -f vector
 ```
 
 ## 配置说明
@@ -46,7 +48,7 @@ docker-compose logs -f vector
 
 - **批处理优化**: 1MB字节限制 + 500事件限制，双重限制机制
 - **gzip压缩传输**: 大幅减少网络带宽占用
-- **磁盘缓冲**: 10GB磁盘缓冲，防止数据丢失
+- **磁盘缓冲**: 10 GiB 磁盘缓冲，满后反压。核对源文件轮转窗口
 - **低延迟发现**: 普通文件源每 1 秒发现新文件，并显式排除 `.gz/.tmp`
 - **公平读取**: 每次读取 64 KiB，避免单个积压文件长期阻塞其他活跃日志
 - **多行日志支持**: Java异常堆栈自动合并（3秒超时）
@@ -71,8 +73,8 @@ Vector `file` source 默认会一直持有已打开的轮转文件直到读完�
 1. **日志文件权限问题**
 ```bash
 # 确保 Vector 容器可以读取日志文件
-sudo chmod +r /var/log/nginx/*.log
-sudo chmod +r /var/log/java/*/*.log
+docker inspect vector --format '{{.Config.User}} {{range .Mounts}}{{.Destination}} {{end}}'
+# 确认实际挂载后按专用日志组授予只读权限
 ```
 
 2. **网络连接问题**
@@ -87,7 +89,7 @@ curl -I http://VICTORIALOGS_HOST:9428/health
 curl http://localhost:8686/health
 
 # 查看 Vector 日志
-docker-compose logs vector
+docker compose logs vector
 ```
 
 ### 临时查看事件流

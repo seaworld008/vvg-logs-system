@@ -1,5 +1,7 @@
 # Gateway Vector Kubernetes 配置
 
+只需要分析时选择本页的专用路径。若通用采集器也读取同一容器，先核对文件、位点和原文归属，再按[接管步骤](../../../docker-compose/vector/access-analytics/README.md)分阶段切换。
+
 本目录集中管理 Gateway 日志的全部 Kubernetes Vector production清单。两条路线共享
 同一解析、GeoIP、字段、checkpoint和 DaemonSet身份，只改变结构化事件的发送目标。
 

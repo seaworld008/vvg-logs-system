@@ -1,5 +1,7 @@
 # AutoMQ + S3 日志缓冲层
 
+[集中缓冲决策](../../docs/log-pipeline-selection.md) · [故障域与仲裁](../../docs/cluster-ha.md) · [消费恢复预算](../../docs/capacity-planning.md)。此目录的单节点示例和生产多节点规划分别验收。
+
 本目录提供单节点 AutoMQ、两个独立 Vector 消费者和 vmagent 的受控
 Docker Compose 部署。目标链路为：
 

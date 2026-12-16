@@ -1,5 +1,7 @@
 # Grafana 日志查询服务部署
 
+[首次部署](../../docs/getting-started.md) · [访问分析](routes/gateway-clickhouse/README.md) · [双实例与共享数据库](../../docs/cluster-ha.md) · [服务目录](service-catalog/README.md)
+
 当前验证基线：Grafana `13.3.2-ubuntu`、VictoriaLogs 数据源插件 `0.35.0`（官方签名 Release SHA-256 校验，需搭配 VictoriaLogs `v1.54.0+`）、Business Text 插件 `6.3.0`。
 
 Grafana 镜像和插件采用两个独立的固定版本。插件先发布到宿主机版本目录，再以只读方式挂载；生产容器启动时不会联网安装或更新插件，避免插件下载卡住后 Grafana 无法监听。

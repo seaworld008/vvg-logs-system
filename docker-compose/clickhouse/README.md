@@ -1,5 +1,7 @@
 # ClickHouse Docker Compose
 
+`initdb/001-gateway-schema.sql` 保持原始 30 天明细契约。增强版独立的 `initdb-access.sql.example` 由[访问生成器](../vector/access-analytics/README.md)渲染，默认 180 天，不会自动改动已有表。视图、回填和阈值切换见[分析手册](../../docs/access-analytics.md)。
+
 本目录是仓库中唯一的 ClickHouse 服务部署入口。当前 schema用于 Gateway 结构化访问
 日志；Vector采集和 Grafana展示配置分别归入统一的 Kubernetes Vector 与 Grafana
 服务目录，不在这里复制部署文件。

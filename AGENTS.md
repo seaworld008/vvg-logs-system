@@ -1,5 +1,7 @@
 # VVG Repository Agent Guide
 
+访问路由任务另读 `docs/access-analytics.md` 和 `docker-compose/vector/access-analytics/README.md`。集群任务另读 `docs/cluster-ha.md`。原 65 面板由 Node 脚本清洗，增强版由 `scripts/render-access.py` 派生。修改后运行 `python3 scripts/check-docs.py`、访问回放和双集群故障演练，不要提交实际渲染配置。
+
 本文件适用于整个仓库。AI Agent 或自动化修改本项目时，必须先读取本文件，再读取任务对应的运行手册。
 
 ## 必读顺序

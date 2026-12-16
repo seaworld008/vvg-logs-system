@@ -1,5 +1,9 @@
 # 日志链路选型与 Kubernetes 快速启用指南
 
+## 先选数据用途，再选缓冲方式
+
+下表只列 Kubernetes 生产清单。主机文件另走[直写](../docker-compose/vector/README.md)或[按项目缓冲](../docker-compose/vector/host-automq/README.md)。要同时保留排障原文和结构化统计，先按[访问分析](access-analytics.md)确认同一文件只有一个读取者。需要扩容先做[容量估算](capacity-planning.md)，要求单区失效后仍能完整查询时看[高可用拓扑](cluster-ha.md)。这几项决策相互独立。
+
 本仓库同时维护直写和 AutoMQ 缓冲两类生产方案。Git 保留所有经过校验的通用配置，
 目标服务器只保留当前启用链路的主文件；旧现场文件进入权限受限、带 SHA-256 的归档。
 
