@@ -4329,11 +4329,11 @@
           },
           "pluginVersion": "4.5.1",
           "queryType": "timeseries",
-          "rawSql": "SELECT toStartOfMinute(timestamp) AS time, top_path\r\n\t, countIf(responsetime > 0.5) AS slow_requests\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\nGROUP BY time, top_path\r\nHAVING slow_requests > 0\r\nORDER BY time",
+          "rawSql": "SELECT toStartOfMinute(timestamp) AS time, top_path\r\n\t, countIf(responsetime > 1) AS slow_requests\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\nGROUP BY time, top_path\r\nHAVING slow_requests > 0\r\nORDER BY time",
           "refId": "A"
         }
       ],
-      "title": "TOP_Path每分钟耗时大于500ms的请求数",
+      "title": "TOP_Path每分钟耗时大于1000 ms的请求数",
       "transformations": [
         {
           "id": "renameByRegex",
@@ -4454,7 +4454,7 @@
           },
           "pluginVersion": "4.5.1",
           "queryType": "timeseries",
-          "rawSql": "SELECT toStartOfMinute(timestamp) AS time, top_path\r\n\t, countIf(responsetime > 0.5) AS slow_requests\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\nGROUP BY time, top_path\r\nHAVING slow_requests > 0\r\nORDER BY time",
+          "rawSql": "SELECT toStartOfMinute(timestamp) AS time, top_path\r\n\t, countIf(responsetime > 1) AS slow_requests\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\nGROUP BY time, top_path\r\nHAVING slow_requests > 0\r\nORDER BY time",
           "refId": "A"
         },
         {
@@ -4477,7 +4477,7 @@
           },
           "pluginVersion": "4.5.1",
           "queryType": "timeseries",
-          "rawSql": "SELECT toStartOfMinute(timestamp) AS time, countIf(responsetime > 0.5) AS slow_requests\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\nGROUP BY time\r\nORDER BY time",
+          "rawSql": "SELECT toStartOfMinute(timestamp) AS time, countIf(responsetime > 1) AS slow_requests\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\nGROUP BY time\r\nORDER BY time",
           "refId": "B"
         },
         {
@@ -4491,7 +4491,7 @@
           "type": "math"
         }
       ],
-      "title": "TOP_Path大于500ms请求，占整体大于500ms请求的比例",
+      "title": "TOP_Path大于1000 ms请求，占整体大于1000 ms请求的比例",
       "transformations": [
         {
           "id": "renameByRegex",

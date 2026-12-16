@@ -1,0 +1,105 @@
+msg = string!(.message)
+# Redaction can invalidate the JSON envelope. Only read two-space top-level fields.
+gateway = {}
+for_each(parse_regex_all!(msg, r'(?m)^  "(?P<key>traceId|routeId|schema|requestUrl|requestMethod|userIp|httpStatus|endTime|duration|requestHeaders)"\s*:\s*(?P<val>[^\r\n]+?)\s*,?\r?$')) -> |_, field| {
+  val = parse_json(string!(field.val)) ?? null
+  gateway = set!(gateway, [string!(field.key)], val)
+}
+assert!(is_string(gateway.requestUrl) && starts_with(string!(gateway.requestUrl), "/"))
+assert!(is_string(gateway.duration) && is_string(gateway.httpStatus))
+body = parse_regex(msg, r'(?ms)^  "responseBody"\s*:\s*(?P<text>.*?)^  "responseHeaders"\s*:') ?? {}
+response = string(body.text) ?? ""
+code = parse_regex(response, r'(?m)^    "code"\s*:\s*"?(?P<num>-?\d{1,10})\b') ?? {}
+business = to_int(string(code.num) ?? "") ?? null
+origin = if is_null(business) { "unknown" } else { "code" }
+if is_null(business) && .service == "activity-gateway" {
+  result = parse_regex(response, r'(?m)^    "status"\s*:\s*"?(?P<num>-?\d{1,9})"?\s*[,}]?\s*$') ?? {}
+  business = to_int(string(result.num) ?? "") ?? null
+  if !is_null(business) { origin = "status" }
+}
+if is_integer(business) && (int!(business) > 2147483647 || int!(business) < -2147483648) { business = null; origin = "unknown" }
+req = parse_regex(msg, r'(?ms)^  "requestBody"\s*:\s*(?P<text>.*?)^  "requestHeaders"\s*:') ?? {}
+request_headers_text = string(gateway.requestHeaders) ?? "{}"
+request_headers = parse_json(request_headers_text) ?? {}
+host = string(request_headers.Host) ?? string(request_headers.host) ?? "-"
+forwarded_for = string(request_headers."X-Forwarded-For") ?? string(request_headers."x-forwarded-for") ?? ""
+user_agent = string(request_headers."User-Agent") ?? string(request_headers."user-agent") ?? "-"
+referer = string(request_headers.Referer) ?? string(request_headers.referer) ?? "-"
+protocol = string(request_headers."X-Forwarded-Proto") ?? string(request_headers."x-forwarded-proto") ?? string(gateway.schema) ?? "http"
+method = string(gateway.requestMethod) ?? "unknown"
+
+status_text = downcase(string(gateway.httpStatus) ?? "")
+status = 0
+if status_text == "ok" { status = 200 }
+if status_text == "created" { status = 201 }
+if status_text == "accepted" { status = 202 }
+if status_text == "no_content" { status = 204 }
+if status_text == "moved_permanently" { status = 301 }
+if status_text == "found" { status = 302 }
+if status_text == "not_modified" { status = 304 }
+if status_text == "bad_request" { status = 400 }
+if status_text == "unauthorized" { status = 401 }
+if status_text == "forbidden" { status = 403 }
+if status_text == "not_found" { status = 404 }
+if status_text == "method_not_allowed" { status = 405 }
+if status_text == "conflict" { status = 409 }
+if status_text == "too_many_requests" { status = 429 }
+if status_text == "internal_server_error" { status = 500 }
+if status_text == "bad_gateway" { status = 502 }
+if status_text == "service_unavailable" { status = 503 }
+if status_text == "gateway_timeout" { status = 504 }
+if status == 0 { status = to_int(string!(gateway.httpStatus)) ?? 0 }
+if status < 100 || status > 599 { status = 0 }
+response_time = to_float!(replace(string!(gateway.duration), r'\s*ms$', "")) / 1000.0
+event_time = parse_timestamp(string!(gateway.endTime), "%F %T%.3f") ?? parse_timestamp!(string!(._automq_event_timestamp), "%+")
+remote_ip = string(gateway.userIp) ?? "-"
+xff = if forwarded_for == "" { remote_ip } else { forwarded_for }
+xff_items = split(xff, ",", limit: 2)
+client_ip = strip_whitespace(string(xff_items[0]) ?? remote_ip)
+url = string(gateway.requestUrl) ?? "/"
+url_items = split(url, "?", limit: 2)
+path = string(url_items[0]) ?? "/"
+path = replace(path, r'(?:[;#].*)$', "")
+path = replace(path, r'/(?:[0-9]{11,}|[A-Za-z0-9_=-]{40,})(?:/|$)', "/_/")
+path_items = split(path, "/", limit: 3)
+top_path = if length(path_items) > 1 { "/" + (string(path_items[1]) ?? "") } else { "/" }
+
+browser_family = "unknown"
+browser_major = "unknown"
+os_family = "unknown"
+os_major = "unknown"
+device_brand = "unknown"
+device_model = "unknown"
+if user_agent != "-" {
+  parsed_ua = parse_user_agent(user_agent, mode: "enriched")
+  browser_family = string(parsed_ua.browser.family) ?? "unknown"
+  browser_major = string(parsed_ua.browser.major) ?? "unknown"
+  os_family = string(parsed_ua.os.family) ?? "unknown"
+  os_major = string(parsed_ua.os.major) ?? "unknown"
+  device_brand = string(parsed_ua.device.brand) ?? "unknown"
+  device_model = string(parsed_ua.device.model) ?? "unknown"
+}
+
+ref = parse_regex(referer, r'^(?P<origin>https?://[A-Za-z0-9.:-]+)') ?? {}
+if !match(host, r'^[a-zA-Z0-9.:-]{1,255}$') { host = "-" }
+if !match(client_ip, r'^[0-9A-Fa-f:.]{2,45}$') { client_ip = "-" }
+trace = string(gateway.traceId) ?? ""
+if !match(trace, r'^[\w.-]{1,180}$') { trace = "" }
+version = string(request_headers."app-version") ?? string(request_headers.version) ?? "-"
+if !match(version, r'^[a-zA-Z0-9._-]{1,32}$') { version = "-" }
+. = {
+  "access_time": format_timestamp!(event_time, "%+"),
+  "createdtime": format_timestamp!(now(), "%+"),
+  "server_ip": string!(.service), "domain": host, "request_method": method,
+  "status": status, "business_code": business, "business_code_source": origin, "top_path": top_path, "path": path,
+  "protocol": protocol, "referer": string(ref.origin) ?? "-",
+  "upstreamhost": string(gateway.routeId) ?? "-",
+  "responsetime": response_time, "upstreamtime": response_time, "duration": response_time,
+  "request_length": length(string(req.text) ?? "") + length(request_headers_text),
+  "response_length": length(response), "client_ip": client_ip,
+  "http_user_agent": browser_family, "client_browser_family": browser_family,
+  "client_browser_major": browser_major, "client_os_family": os_family,
+  "client_os_major": os_major, "client_device_brand": device_brand, "client_device_model": device_model,
+  "trace_id": trace, "version": version,
+  "_automq_partition_key": ._automq_partition_key
+}

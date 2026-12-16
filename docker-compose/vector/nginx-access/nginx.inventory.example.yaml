@@ -1,0 +1,17 @@
+project: website
+environment: prod
+hostname: example-edge
+files:
+  - id: web
+    service: nginx-web
+    format: nginx
+    namespace: web
+    include: [/var/log/example-web/access.json]
+    mounts: [/var/log/example-web]
+  - id: web_error
+    service: nginx-web-error
+    format: nginx
+    namespace: web
+    log_type: error
+    include: [/var/log/example-web/error.log]
+    mounts: [/var/log/example-web]

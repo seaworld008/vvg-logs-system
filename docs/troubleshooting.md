@@ -1,5 +1,7 @@
 # VVG 日志收集系统 - 故障排查
 
+[服务缺失](service-coverage.md) · [历史聚合不一致](access-analytics.md) · [严格查询 502 与副本延迟](cluster-ha.md) · [容量](capacity-planning.md)
+
 本文档提供 VVG 日志收集系统的通用故障排查方法。具体服务的详细故障排查请参考各服务目录下的 README.md 文件。
 
 日志出现“长时间没有、随后批量涌入”时，不要先调大 VictoriaLogs 或日志轮转文件。请直接使用 [Vector -> VictoriaLogs 延迟、批量涌入与升级运行手册](vector-victorialogs-latency-runbook.md)，按源文件、Vector、VictoriaLogs、Grafana 四层定位。
@@ -137,15 +139,10 @@ telnet TARGET_IP PORT
 ### 权限问题
 
 ```bash
-# VictoriaLogs 数据目录
-sudo chown -R 1000:1000 /data/victorialogs/victoria-logs-data/
-
-# Grafana 数据目录
-sudo chown -R 472:472 /data/grafana/grafana-data/
-
-# Vector 日志文件
-sudo chmod +r /var/log/nginx/*.log
-sudo chmod +r /var/log/java/*/*.log
+# 先确定实际运行用户和挂载，避免递归改变已有数据归属。
+docker inspect --format '{{.Config.User}} {{range .Mounts}}{{.Destination}} {{end}}' victorialogs grafana vector
+stat /data/victorialogs/victoria-logs-data /data/grafana/grafana-data
+# 按实际用户和只读日志组授权，检查父目录通行权限与 SELinux 标签。
 ```
 
 ## 📊 性能问题
@@ -168,10 +165,10 @@ du -sh /data/*
 
 1. **增加内存限制**
 ```yaml
-deploy:
-  resources:
-    limits:
-      memory: 4G
+services:
+  vector:
+    mem_limit: 1g
+    memswap_limit: 1g
 ```
 
 2. **调整批处理与可靠缓冲**

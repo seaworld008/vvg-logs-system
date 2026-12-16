@@ -1,0 +1,14 @@
+project: storefront
+environment: prod
+hostname: example-edge
+files:
+  - id: app_gateway
+    service: gateway
+    format: java
+    include: [/var/log/example-gateway/app.log]
+    mounts: [/var/log/example-gateway]
+  - id: jobs
+    service: jobs
+    format: text
+    include: [/var/log/example-jobs/jobs.log]
+    mounts: [/var/log/example-jobs]

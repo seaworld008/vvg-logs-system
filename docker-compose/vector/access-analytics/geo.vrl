@@ -1,0 +1,39 @@
+client_ip = string!(.client_ip)
+client_city = "unknown"
+client_region = "unknown"
+client_country = "unknown"
+client_latitude = null
+client_longitude = null
+if client_ip != "" && client_ip != "-" {
+  geoip = get_enrichment_table_record("geoip_table", {"ip": client_ip}) ?? {}
+  city_names = object(geoip.city.names) ?? {}
+  country_names = object(geoip.country.names) ?? {}
+  subdivisions = array(geoip.subdivisions) ?? []
+  region_names = {}
+  if length(subdivisions) > 0 {
+    region = object(subdivisions[0]) ?? {}
+    region_names = object(region.names) ?? {}
+  }
+  client_city = string(city_names."zh-CN") ?? string(city_names.en) ?? "unknown"
+  client_region = string(region_names."zh-CN") ?? string(region_names.en) ?? "unknown"
+  client_country = string(country_names."zh-CN") ?? string(country_names.en) ?? "unknown"
+  client_latitude = if is_float(geoip.location.latitude) { geoip.location.latitude } else { null }
+  client_longitude = if is_float(geoip.location.longitude) { geoip.location.longitude } else { null }
+}
+
+
+.client_latitude = client_latitude
+.client_longitude = client_longitude
+.client_region = client_region
+.client_city = client_city
+.client_country = client_country
+.source_topic = string!(del(._automq_topic))
+.source_partition = to_int!(del(._automq_partition))
+.source_offset = to_int!(del(._automq_offset))
+.createdtime = format_timestamp!(now(), "%+")
+del(._automq_partition_key)
+del(._automq_message_key)
+del(._automq_headers)
+del(.source_type)
+
+.timestamp = string!(del(.access_time))

@@ -1,0 +1,34 @@
+services:
+  consumer:
+    image: ${VECTOR_IMAGE:?pinned Vector image required}
+    pull_policy: never
+    container_name: vector-access-analytics
+    restart: unless-stopped
+    stop_grace_period: 2m
+    read_only: true
+    command: ["--config", "/etc/vector/vector.yaml"]
+    environment:
+      VECTOR_THREADS: "2"
+      VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION: "true"
+      AUTOMQ_BOOTSTRAP_SERVERS: automq:19092
+      CLICKHOUSE_URL: ${CLICKHOUSE_URL:?required}
+      CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:?required}
+    networks: [automq]
+    volumes:
+      - ./config:/etc/vector:ro
+      - ./secrets/kafka:/run/secrets/kafka:ro
+      - ./secrets/clickhouse:/run/secrets/clickhouse:ro
+      - ./state:/var/lib/vector
+    ports: ["127.0.0.1:19625:9599"]
+    cpus: 1.0
+    mem_limit: 768m
+    memswap_limit: 768m
+    pids_limit: 256
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+networks:
+  automq:
+    external: true

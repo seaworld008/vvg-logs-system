@@ -1,0 +1,115 @@
+data_dir: /var/lib/vector
+secret:
+  kafka_auth:
+    type: directory
+    path: /run/secrets/kafka
+  clickhouse_auth:
+    type: directory
+    path: /run/secrets/clickhouse
+timezone: Asia/Shanghai
+enrichment_tables:
+  geoip_table:
+    type: mmdb
+    path: /etc/vector/dbip-city-lite-2026-09.mmdb
+sources:
+  internal_metrics:
+    type: internal_metrics
+  structured:
+    type: kafka
+    bootstrap_servers: ${AUTOMQ_BOOTSTRAP_SERVERS}
+    group_id: clickhouse.prod.storefront.access.v1
+    topics:
+    - access.prod.storefront.v1
+    auto_offset_reset: earliest
+    commit_interval_ms: 1000
+    fetch_wait_max_ms: 100
+    session_timeout_ms: 120000
+    drain_timeout_ms: 30000
+    socket_timeout_ms: 60000
+    key_field: _automq_message_key
+    offset_key: _automq_offset
+    partition_key: _automq_partition
+    topic_key: _automq_topic
+    headers_key: _automq_headers
+    decoding:
+      codec: json
+    sasl:
+      enabled: true
+      mechanism: SCRAM-SHA-512
+      username: store-access-consumer
+      password: SECRET[kafka_auth.access]
+    metrics:
+      topic_lag_metric: true
+    librdkafka_options:
+      fetch.message.max.bytes: '5242880'
+      fetch.max.bytes: '6291456'
+      receive.message.max.bytes: '16777216'
+      queued.max.messages.kbytes: '4096'
+      fetch.queue.backoff.ms: '100'
+      metadata.max.age.ms: '60000'
+      metadata.recovery.strategy: rebootstrap
+      metadata.recovery.rebootstrap.trigger.ms: '30000'
+      topic.metadata.refresh.interval.ms: '30000'
+      topic.metadata.refresh.fast.interval.ms: '250'
+      topic.metadata.refresh.sparse: 'false'
+      reconnect.backoff.ms: '250'
+      reconnect.backoff.max.ms: '5000'
+      socket.keepalive.enable: 'true'
+transforms:
+  reject:
+    type: remap
+    inputs:
+    - geo.dropped
+    source: '. = {"service": .service, "reason": "invalid_access_event"}
+
+      '
+  geo:
+    type: remap
+    inputs:
+    - structured
+    drop_on_error: true
+    drop_on_abort: true
+    reroute_dropped: true
+sinks:
+  rejected:
+    type: blackhole
+    inputs:
+    - reject
+  clickhouse:
+    type: clickhouse
+    inputs:
+    - geo
+    endpoint: ${CLICKHOUSE_URL}
+    database: ${CLICKHOUSE_DATABASE}
+    table: store_gateway_access
+    format: json_each_row
+    auth:
+      strategy: basic
+      user: SECRET[clickhouse_auth.username]
+      password: SECRET[clickhouse_auth.password]
+    compression: gzip
+    acknowledgements:
+      enabled: true
+    batch:
+      max_bytes: 2097152
+      max_events: 2000
+      timeout_secs: 5
+    buffer:
+      type: memory
+      max_events: 16
+      when_full: block
+    query_settings:
+      async_insert_settings:
+        enabled: true
+        wait_for_processing: true
+        wait_for_processing_timeout: 120
+    request:
+      concurrency: 2
+      timeout_secs: 180
+      retry_initial_backoff_secs: 1
+      retry_max_duration_secs: 30
+  metrics:
+    type: prometheus_exporter
+    inputs:
+    - internal_metrics
+    address: 0.0.0.0:9599

@@ -63,6 +63,19 @@ function sanitize(value) {
 }
 
 const normalized = sanitize(dashboard);
+// Keep the standalone dashboard on the same strict threshold as the optional rollups.
+function normalizeSlowPanels(panels) {
+  for (const panel of panels ?? []) {
+    if ([94, 112].includes(panel.id)) {
+      panel.title = panel.title.replace(/500\s*ms/g, "1000 ms");
+      for (const target of panel.targets ?? []) {
+        if (target.rawSql) target.rawSql = target.rawSql.replace(/responsetime > 0\.5\b/g, "responsetime > 1");
+      }
+    }
+    normalizeSlowPanels(panel.panels);
+  }
+}
+normalizeSlowPanels(normalized.panels);
 normalized.id = null;
 normalized.uid = dashboardUid;
 normalized.title = "Gateway 请求日志分析";

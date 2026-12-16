@@ -124,3 +124,14 @@ check_pipeline vector-gateway-production gateway-clickhouse-production-v1 \
   vector-gateway-shadow GATEWAY_CONSUMER_GROUP
 check_pipeline vector-vvg-production vvg-victorialogs-production-v1 \
   vector-vvg-shadow VVG_CONSUMER_GROUP
+
+# Optional host consumer. Resolve only this exact Compose owner and running container.
+if [[ -f "${automq_dir}/runtime/watchdog/access-analytics.enabled" ]]; then
+  gateway_ids="$(timeout 10 docker ps --filter label=com.docker.compose.project=vector-access-analytics \
+    --filter label=com.docker.compose.service=consumer --filter name='^/vector-access-analytics$' --format '{{.ID}}' || true)"
+  if [[ "${gateway_ids}" =~ ^[a-f0-9]{12,64}$ ]]; then
+    check_group access-analytics clickhouse.prod.storefront.access.v1 "${gateway_ids}"
+  else
+    rm -f "${state_dir}/access-analytics.failures"
+  fi
+fi

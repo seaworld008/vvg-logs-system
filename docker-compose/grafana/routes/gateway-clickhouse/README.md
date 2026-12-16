@@ -1,5 +1,7 @@
 # Grafana Gateway ClickHouse 可选路线
 
+此处保留原有 65 面板模板。需要多选网关、请求结果、严格大于 1000 ms 的慢请求和三级汇总时，见[增强大屏](../../../../docs/access-analytics.md)。`saas` 和本模板复用同一个 UID，同一实例只启用一个定义。
+
 本目录是唯一 Grafana服务中的可选 Gateway配置，不是第二套 Grafana部署。默认
 `docker-compose/grafana/docker-compose.yml` 只启用 VVG；需要 Gateway Dashboard时叠加
 本目录的 Compose override。

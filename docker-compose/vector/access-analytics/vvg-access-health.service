@@ -1,0 +1,11 @@
+[Unit]
+Description=Collect VVG access freshness and ClickHouse health
+After=docker.service
+[Service]
+Type=oneshot
+ExecStart=/data/vector-access-analytics/collect-health.sh
+TimeoutStartSec=50
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
