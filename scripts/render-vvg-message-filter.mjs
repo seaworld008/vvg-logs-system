@@ -1,3 +1,4 @@
+import { enableCatalog } from "./lib/vvg-service-catalog.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -788,7 +789,13 @@ dashboard.links = [
 ];
 dashboard.version = 23;
 
-await mkdir(dirname(panelPath), { recursive: true });
-await writeFile(panelPath, `${JSON.stringify(panel, null, 2)}\n`, "utf8");
-await writeFile(dashboardPath, `${JSON.stringify(dashboard, null, 2)}\n`, "utf8");
-console.log("Rendered Business Text message filter and VVG log search dashboard version 23");
+const flag = process.argv.indexOf("--catalog-dir");
+const output = flag === -1 ? null : process.argv[flag+1];
+if (flag !== -1 && !output) throw Error("--catalog-dir requires an output directory");
+if (output) enableCatalog(dashboard);
+const targetPanel = output ? resolve(output,"vvg-message-filter-panel.json") : panelPath;
+const targetDashboard = output ? resolve(output,"vvg-log-search.json") : dashboardPath;
+await mkdir(dirname(targetPanel), { recursive: true });
+await writeFile(targetPanel, JSON.stringify(panel,null,2) + "\n", "utf8");
+await writeFile(targetDashboard, JSON.stringify(dashboard,null,2) + "\n", "utf8");
+console.log("Rendered VVG version", dashboard.version);

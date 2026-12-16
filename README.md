@@ -73,6 +73,8 @@ VVG 直写基线位于 `k8s-deployment/vector/vvg/direct-containerd.yaml`，Gate
 - [日志链路选型与 Kubernetes 快速启用指南](docs/log-pipeline-selection.md)
 - [Compose 主机 Java/PHP 日志迁移与 AutoMQ 采集](docker-compose/vector/host-automq/README.md)
 - [多项目 Topic 命名、标签与权限规范](docs/log-project-naming-and-labels.md)
+- [Grafana 服务目录与刷新部署](docker-compose/grafana/service-catalog/README.md)
+- [服务覆盖与直写排查](docs/service-coverage.md) · [仓库技能](.agents/skills/vvg-service-coverage/SKILL.md)
 - [PHP 部署前检查、分段配置与验收](docs/php-runtime-preflight.md)
 - [主机日志轮转漏读排查、指纹迁移与补采验收](docs/host-log-rotation-recovery.md)
 - [网大APP、老教务PHP迁移与原生 Filters 实践](docs/host-log-migration-lessons.md)

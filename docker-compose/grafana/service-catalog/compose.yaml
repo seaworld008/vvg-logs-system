@@ -1,0 +1,36 @@
+services:
+  catalog:
+    image: ${GRAFANA_IMAGE:?use the local pinned Grafana image digest}
+    pull_policy: never
+    entrypoint: ["/app/catalog"]
+    command: []
+    user: "472:472"
+    read_only: true
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 0.50
+    mem_limit: 96m
+    memswap_limit: 96m
+    pids_limit: 48
+    environment:
+      GOMAXPROCS: 1
+      GOMEMLIMIT: 64MiB
+      VL_RETENTION_DAYS: ${VL_RETENTION_DAYS:-180}
+      VL_REFRESH_FULL: ${VL_REFRESH_FULL:-false}
+      VL_SCOPE: ${VL_SCOPE:?use project scopes from the dashboard}
+      VL_URL: ${VL_URL:?VictoriaLogs endpoint}
+    volumes:
+      - ./catalog:/app/catalog:ro
+      - ./cache:/cache
+    networks:
+      grafana:
+        aliases: [vvg-catalog]
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "2"
+networks:
+  grafana:
+    external: true
+    name: ${GRAFANA_NETWORK:?set Grafana network}

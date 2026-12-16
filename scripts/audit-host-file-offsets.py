@@ -48,6 +48,15 @@ def compare(first, second):
     return rows
 
 
+def descriptor_budget(proc):
+    """Count all FDs, including sockets and state files outside the log roots."""
+    used = sum(1 for entry in (proc / 'fd').iterdir() if entry.name.isdigit())
+    line = next(line for line in (proc / 'limits').read_text().splitlines()
+                if line.startswith('Max open files'))
+    soft = line.split()[3]
+    return used, None if soft == 'unlimited' else int(soft)
+
+
 def run():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('pid', type=int, help='Host PID of the collector')
@@ -68,7 +77,11 @@ def run():
         parser.error('Collector changed during sampling')
     matched = first.keys() & second.keys()
     rows = compare(first, second)
-    print(json.dumps(dict(stable_descriptors=len(matched), issues=rows)))
+    used, soft = descriptor_budget(proc)
+    if soft is not None and used * 10 >= soft * 9:
+        rows.append(dict(issue='fd_pressure', used=used, soft_limit=soft))
+    print(json.dumps(dict(stable_descriptors=len(matched), fd_used=used,
+                          fd_soft_limit=soft, issues=rows)))
     return 2 if not matched else int(bool(rows))
 
 

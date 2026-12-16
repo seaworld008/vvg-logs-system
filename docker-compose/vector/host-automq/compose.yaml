@@ -2,6 +2,10 @@ services:
   vector:
     image: ${VECTOR_IMAGE}
     container_name: ${VECTOR_CONTAINER_NAME:-vector-host-logs}
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     restart: unless-stopped
     stop_grace_period: 2m
     user: "0:0"
