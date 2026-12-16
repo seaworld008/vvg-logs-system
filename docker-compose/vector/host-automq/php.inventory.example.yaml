@@ -1,0 +1,43 @@
+hostname: example-node
+project: example
+environment: test
+files:
+  - id: portal
+    service: portal
+    format: php
+    php_profile: mixed
+    mounts: [/data/example/runtime/log]
+    include:
+      - /data/example/runtime/log/**/*.log
+      - /data/example/runtime/log/**/*.jsonl
+      - /data/example/runtime/log/**/*.ndjson
+    php_groups:
+      - id: portal_requests
+        profile: timestamp
+        lines: 2
+        include:
+          - '/data/example/runtime/log/20????/[0-9][0-9].log'
+          - '/data/example/runtime/log/20????/[0-9]*-[0-9][0-9].log'
+        glob_minimum_cooldown_ms: 30000
+        max_read_bytes: 131072
+      - id: portal_commands
+        profile: timestamp
+        lines: 1
+        include:
+          - '/data/example/runtime/log/20????/[0-9][0-9]_cli.log'
+          - '/data/example/runtime/log/20????/[0-9]*-[0-9][0-9]_cli.log'
+        glob_minimum_cooldown_ms: 60000
+        max_read_bytes: 524288
+      - id: portal_wechatpay
+        profile: timestamp
+        lines: 2
+        include:
+          - '/data/example/runtime/log/20????/*_wechatpay.log'
+        glob_minimum_cooldown_ms: 10000
+      - id: portal_queue
+        profile: timestamp
+        lines: 1
+        include:
+          - '/data/example/runtime/log/20????/*_queue_cli.log'
+          - '/data/example/runtime/log/20????/*_wechatpay_cli.log'
+        glob_minimum_cooldown_ms: 15000

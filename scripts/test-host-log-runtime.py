@@ -47,6 +47,9 @@ with tempfile.TemporaryDirectory() as tmp:
         'checksum_include':['/work/logs/java/input.log'],
         'include':['/work/logs/java/*.log'],'mounts':['/work/logs']},
         {'id':'php','service':'portal','format':'php','legacy_index':'php_portal_log',
+         'php_profile':'mixed','php_groups':[
+             {'id':'requests','profile':'timestamp','lines':2,'include':['/work/logs/php/web.log']},
+             {'id':'commands','profile':'timestamp','lines':1,'include':['/work/logs/php/job.log']}],
          'include':['/work/logs/php/**/*.log'],'mounts':['/work/logs']},
         {'id':'text','service':'worker','format':'text','legacy_index':'php_worker_log',
          'include':['/work/logs/text/*.log'],'mounts':['/work/logs']},
@@ -88,11 +91,21 @@ with tempfile.TemporaryDirectory() as tmp:
     nginx_error='2026/09/07 00:00:00 [crit] 22#22: *1 synthetic upstream failure'
     (work/'logs/nginx/access_log').write_text(combined+'\n'+nginx_json+'\n',encoding='utf-8')
     (work/'logs/nginx/error_log').write_text(nginx_error+'\n',encoding='utf-8')
+    divider='-'*64+'\n'
+    web=work/'logs/php/web.log'
+    job=work/'logs/php/job.log'
+    request="[ 2026-09-07T01:00:00+08:00 ] POST /example\n[ sql ] example\n<xml>\n<ok/>\n</xml>\narray (\n)"
+    command="[ 2026-09-07T01:01:00+08:00 ][ error ] job\n'continued'\n   at example"
+    callback="[ info ][callback]array (\n  'ok' => 1,\n)"
+    scan="Array\n(\n    [state] => ok\n)"
+    web.write_text(divider+request+'\n',encoding='utf-8')
+    job.write_text(command+'\n',encoding='utf-8')
+    (work/'logs/php/callback.log').write_text(callback+'\n'+scan+'\n',encoding='utf-8')
     try:
         docker('run','-d','--name',name,'--network','none','--memory','512m','--memory-swap','512m',
             '--cpus','1','--user',f'{os.getuid()}:{os.getgid()}','-v',f'{work}:/work',image,'--config','/work/vector.yaml')
-        result=wait_rows(13)
-        assert sorted(row['_msg'] for row in result)==sorted([long,php,'plain CLI body','JSON body',legacy,stack,nested,xml,legacy+'\n'+outside,deep,combined,nginx_json,nginx_error])
+        result=wait_rows(17)
+        assert sorted(row['_msg'] for row in result)==sorted([request,command,callback,scan,long,php,'plain CLI body','JSON body',legacy,stack,nested,xml,legacy+'\n'+outside,deep,combined,nginx_json,nginx_error])
         assert all('message' not in row for row in result), 'Do not store the log body twice'
         assert all(row['cluster']=='wangda-app' for row in result)
         assert next(row for row in result if row['_msg']==php)['level']=='error'
@@ -104,12 +117,24 @@ with tempfile.TemporaryDirectory() as tmp:
         assert (nginx[nginx_error]['level'],nginx[nginx_error]['log_type'])==('critical','error')
         (work/'logs/java/input.log').rename(work/'logs/java/input.log.1')
         (work/'logs/java/input.log').write_text('2026-09-07 00:01:00 INFO rotated password=synthetic phone=13800138000\n',encoding='utf-8')
-        result=wait_rows(14)
+        result=wait_rows(18)
         assert 'synthetic' not in result[-1]['_msg'] and '13800138000' not in result[-1]['_msg']
         docker('stop','-t','30',name)
+        # Replace the contents with shorter files without changing either inode.
+        before = (web.stat().st_ino, job.stat().st_ino)
+        next_web = '[ 2026-09-07T02:00:00+08:00 ] GET /next'
+        next_job = '[ 2026-09-07T02:00:01+08:00 ][ info ] next'
+        web.write_text(divider+next_web+'\n',encoding='utf-8')
+        job.write_text(next_job+'\n',encoding='utf-8')
+        assert before == (web.stat().st_ino, job.stat().st_ino)
         docker('start',name)
-        time.sleep(4)
-        assert len(rows())==14, 'Committed source file was reread after restart'
+        recovered = wait_rows(20)
+        assert sorted(row['_msg'] for row in recovered[18:]) == sorted([next_web,next_job])
+        assert all(row['service']=='php_portal' for row in recovered[18:])
+        docker('stop','-t','30',name)
+        docker('start',name)
+        time.sleep(5)
+        assert len(rows())==20, 'Committed source file was reread after restart'
         print('PASS: Java/JSON/PHP/CLI/nginx message mapping, 9000-line event, rotation, redaction and checkpoint')
     finally:
         subprocess.run(['docker','rm','-f',name],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=False)
