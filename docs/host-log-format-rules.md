@@ -1,5 +1,7 @@
 # 网大APP与老教务PHP的文件格式规则
 
+[PHP 部署前检查、分段配置与验收](php-runtime-preflight.md)
+
 本规则只用于 Compose 主机采集，不修改 CCE 的采集配置。规则位于
 `scripts/render-host-log-collector.py` 和 `docker-compose/vector/host-automq/producer.yaml`。
 

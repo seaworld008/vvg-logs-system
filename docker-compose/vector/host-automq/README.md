@@ -1,5 +1,7 @@
 # Compose 主机日志 -> AutoMQ -> VictoriaLogs
 
+[PHP 部署前检查、分段配置与验收](../../../docs/php-runtime-preflight.md)
+
 本目录是传统 Java/PHP 文件日志的独立采集路线。现有 Kubernetes VVG/Gateway 清单、
 AutoMQ Broker 和原消费者不由本路线覆盖。所有新增组件使用 Vector `0.58.0-alpine`。
 主机之间只共享版本与配置生成逻辑，不共享 checkpoint 或 buffer。

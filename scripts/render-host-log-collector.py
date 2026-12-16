@@ -17,6 +17,71 @@ PROJECT_NAMES = {scope['id']:scope['name'] for scope in json.loads(
     (ROOT / 'docker-compose/grafana/project-scopes.json').read_text(encoding='utf-8')) if scope['kind']=='project'}
 
 
+PHP_TIME = r'^(?:[ \t]*\[[ \t]*)?\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}'
+PHP_ARRAY = r'^Array[ \t]*\r?$'
+PHP_DUMP = (r"^(?:<xml(?:>|[ \t])|(?:array|Array)[ \t]*\(|'[^\s']|"
+            r"\[[ \t]*(?:info|error|debug|warn)[ \t]*\][ \t]*\[[^\]\r\n]+\](?:array|Array)[ \t]*\()")
+PHP_PROFILES = {
+    'timestamp': PHP_TIME,
+    'mixed': rf'(?:{PHP_TIME}|{PHP_ARRAY}|{PHP_DUMP})',
+    'scan': rf'(?:{PHP_TIME}|{PHP_ARRAY})',
+}
+
+
+def php_multiline(profile):
+    if not isinstance(profile, str) or profile not in PHP_PROFILES:
+        raise ValueError('Unknown PHP profile')
+    start = PHP_PROFILES[profile]
+    return {'start_pattern': start,
+            'condition_pattern': rf'(?:{start}|^[ \t]*[-=]{{5,}}[ \t]*\r?$)',
+            'mode': 'halt_before', 'timeout_ms': 3000}
+
+
+def add_php_groups(item, src, sources, inputs, initial):
+    """Keep one business identity across file sources with separate checkpoints."""
+    if 'php_profile' not in item and 'php_groups' not in item:
+        return
+    if item['format'] != 'php' or 'header' in item:
+        raise ValueError('PHP profiles require format php and no custom header')
+    if 'php_profile' in item:
+        src['multiline'] = php_multiline(item['php_profile'])
+    if 'php_groups' not in item:
+        return
+    groups = item['php_groups']
+    if not isinstance(groups, list) or not groups or initial or 'checksum_include' in item:
+        raise ValueError('Use explicit PHP groups on a steady inventory after checkpoint review')
+    allowed = {'id', 'include', 'profile', 'lines', 'glob_minimum_cooldown_ms', 'max_read_bytes'}
+    for group in groups:
+        if not isinstance(group, dict) or set(group) - allowed:
+            raise ValueError('Unexpected PHP group options')
+        child = group.get('id')
+        if not isinstance(child, str) or not re.fullmatch('[a-z][a-z0-9_]*', child) or child in sources:
+            raise ValueError('PHP group IDs must be unique file source IDs')
+        paths = group.get('include')
+        if not isinstance(paths, list) or not paths:
+            raise ValueError('PHP groups require explicit include paths')
+        for path in paths:
+            if (not isinstance(path, str) or '..' in Path(path).parts or
+                    any(c in path for c in '\n\r$') or path in src['exclude'] or
+                    not any(path.startswith(m.rstrip('/') + '/') for m in item['mounts'])):
+                raise ValueError('PHP group path must be distinct and inside a log mount')
+            src['exclude'].append(path)
+        lines = group.get('lines')
+        cooldown = group.get('glob_minimum_cooldown_ms', src['glob_minimum_cooldown_ms'])
+        read = group.get('max_read_bytes', src['max_read_bytes'])
+        if (type(lines) is not int or lines not in (1, 2) or
+                type(cooldown) is not int or not 0 < cooldown < src['rotate_wait_secs'] * 1000 or
+                type(read) is not int or not 0 < read <= src['max_line_bytes']):
+            raise ValueError('Invalid PHP fingerprint lines, discovery interval or read budget')
+        split = copy.deepcopy(src)
+        split.update(include=paths, exclude=['**/*.gz', '**/*.tmp'],
+                     fingerprint={'strategy':'checksum', 'lines':lines},
+                     multiline=php_multiline(group.get('profile')),
+                     glob_minimum_cooldown_ms=cooldown, max_read_bytes=read)
+        sources[child] = split
+        inputs.append(child)
+
+
 def project_for_index(index):
     if index.startswith(('jxgl-ptlndx', 'php_jxgl_log')):
         return 'legacy-php'
@@ -68,7 +133,7 @@ def render(spec, initial=False):
                 raise ValueError('Mount only explicit log directories')
             mounts.add(mount)
         for path in item['include']:
-            if not any(path.startswith(m.rstrip('/') + '/') for m in item['mounts']):
+            if '..' in Path(path).parts or not any(path.startswith(m.rstrip('/') + '/') for m in item['mounts']):
                 raise ValueError('Every include must be covered by an explicit mount')
         strategy = item.get('fingerprint_strategy', 'device_and_inode')
         if strategy not in ('device_and_inode', 'checksum'):
@@ -86,6 +151,7 @@ def render(spec, initial=False):
             src['multiline'] = {'start_pattern':pattern,'condition_pattern':boundary,'mode':'halt_before','timeout_ms':3000}
         cfg['sources'][sid] = src
         inputs = [sid]
+        add_php_groups(item, src, cfg['sources'], inputs, initial)
         rotating = item.get('checksum_include')
         if rotating is not None:
             if (initial or strategy != 'device_and_inode' or not isinstance(rotating, list)

@@ -56,7 +56,7 @@ jobs:
 
       - name: Validate host log migration and file recovery
         run: |
-          python -m unittest discover -s scripts/tests -p test_host_log_collector.py -v
+          python -m unittest discover -s scripts/tests -p 'test_host*.py' -v
           python scripts/test-host-log-runtime.py
           python scripts/test-host-log-backfill.py
           python scripts/test-host-consumer-labels.py

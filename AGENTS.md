@@ -80,6 +80,8 @@ Vector位于 `k8s-deployment/vector/gateway/`，Grafana可选配置位于
 
 ## 主机 Java/PHP 迁移专区
 
+PHP 接入和分段变更先读 `docs/php-runtime-preflight.md`。在目标机对真实日志根目录和候选配置做只读预检，用隔离样本核实边界和指纹唯一性。不得直接用新指纹覆盖旧位点。
+
 任务先读 `docker-compose/vector/host-automq/README.md`、`docs/host-log-format-rules.md`、
 `docs/log-project-naming-and-labels.md` 和 `docs/host-log-migration-lessons.md`。
 
