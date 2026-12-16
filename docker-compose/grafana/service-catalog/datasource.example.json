@@ -1,0 +1,12 @@
+{
+  "uid": "vvg-service-catalog",
+  "name": "VVG 服务目录（仅下拉变量）",
+  "type": "victoriametrics-logs-datasource",
+  "access": "proxy",
+  "url": "http://vvg-catalog:9429",
+  "isDefault": false,
+  "jsonData": {
+    "timeout": "5",
+    "maxLines": 500
+  }
+}

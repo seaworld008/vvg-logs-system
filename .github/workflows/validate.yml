@@ -25,6 +25,11 @@ jobs:
       - name: Check generated Nightingale AutoMQ dashboard
         run: node scripts/render-automq-nightingale-dashboard.mjs --check
 
+      - name: Validate service catalog and dashboard refresh
+        run: |
+          go test -race docker-compose/grafana/service-catalog/main.go docker-compose/grafana/service-catalog/main_test.go
+          node scripts/test-service-catalog.mjs
+
       - name: Run static configuration checks
         run: bash scripts/validate-configs.sh --static
 

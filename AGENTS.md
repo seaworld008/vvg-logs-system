@@ -92,6 +92,10 @@ PHP 接入和分段变更先读 `docs/php-runtime-preflight.md`。在目标机�
 - 首次 EOF 初始化只在采集器停止且明确接受丢失的迁移窗口执行；日常升级保留 source ID、fingerprint 和 state，禁止重置 checkpoint。
 - 本路线不修改 CCE 采集，不顺带退役旧 ELK、Redis 和历史数据。主机 Nginx access/error 文件按 `format: nginx` 接入同一采集端和项目 Topic：单行事件、共享 normalize 解析，`namespace` 显式写成所属业务（例如老教务为 `php`），服务名 `nginx-<业务>`。
 
+## 服务发现与采集覆盖
+
+服务缺失时使用 [.agents/skills/vvg-service-coverage/SKILL.md](.agents/skills/vvg-service-coverage/SKILL.md)，先区分直写与缓冲，再对照源、入库及目录。独立目录模式用 `node scripts/render-vvg-message-filter.mjs --catalog-dir OUTPUT`，保留环境映射，并运行 `node scripts/test-service-catalog.mjs`。默认面板数据源和原生 Filters 不变。
+
 ## Dashboard 修改
 
 `scripts/render-vvg-message-filter.mjs` 是 message 多条件面板和紧凑布局的源。不要分别手改面板模板与 Dashboard：

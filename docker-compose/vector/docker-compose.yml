@@ -2,6 +2,10 @@ services:
   vector:
     image: ${DOCKER_REGISTRY}/timberio/vector:${VECTOR_VERSION}
     container_name: vector
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     restart: unless-stopped
     stop_grace_period: 30s
     user: root

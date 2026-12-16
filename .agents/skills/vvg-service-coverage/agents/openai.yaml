@@ -1,0 +1,4 @@
+interface:
+  display_name: "VVG 服务采集与目录验收"
+  short_description: "核对直写和缓冲链路的真实日志覆盖，排查服务下拉缺失和位点异常"
+  default_prompt: "使用 $vvg-service-coverage 检查采集覆盖和 Grafana 服务目录。"
