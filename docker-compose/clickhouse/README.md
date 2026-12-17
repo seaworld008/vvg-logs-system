@@ -6,7 +6,7 @@
 日志；Vector采集和 Grafana展示配置分别归入统一的 Kubernetes Vector 与 Grafana
 服务目录，不在这里复制部署文件。
 
-验证基线：ClickHouse `26.11.7.10-alpine`（最新已验证稳定版；若需长期 LTS 分支可保留 `26.8` LTS）。生产操作前阅读
+验证基线：ClickHouse `26.11.22.26-alpine`（最新已验证稳定版；若需长期 LTS 分支可保留 `26.8` LTS）。生产操作前阅读
 [Vector/ClickHouse/Grafana 运行手册](../../docs/vector-clickhouse-gateway-runbook.md) 及
 [均衡负载与高性能调优手册](../../docs/performance-tuning-balanced-load-runbook.md)。
 
@@ -43,14 +43,14 @@ docker-compose/clickhouse/
 在受控机器拉取精确已验证稳定版本、记录 RepoDigest 并推入私库。生产启动禁止在线拉取：
 
 ```bash
-docker pull clickhouse/clickhouse-server:26.11.7.10-alpine
-docker image inspect clickhouse/clickhouse-server:26.11.7.10-alpine \
+docker pull clickhouse/clickhouse-server:26.11.22.26-alpine
+docker image inspect clickhouse/clickhouse-server:26.11.22.26-alpine \
   --format 'id={{.Id}} digests={{json .RepoDigests}} size={{.Size}}'
 
-docker tag clickhouse/clickhouse-server:26.11.7.10-alpine \
-  registry.example.com/observability/clickhouse/clickhouse-server:26.11.7.10-alpine
+docker tag clickhouse/clickhouse-server:26.11.22.26-alpine \
+  registry.example.com/observability/clickhouse/clickhouse-server:26.11.22.26-alpine
 docker push \
-  registry.example.com/observability/clickhouse/clickhouse-server:26.11.7.10-alpine
+  registry.example.com/observability/clickhouse/clickhouse-server:26.11.22.26-alpine
 ```
 
 无法出网时使用 `docker save | gzip`、SHA-256、内网传输和 `docker load`；私库确认

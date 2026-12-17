@@ -12,6 +12,8 @@ const panelText = JSON.stringify(dashboard.panels ?? []);
 const ipv4Addresses = text.match(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g) ?? [];
 const safeExampleIp = /^(?:192\.0\.2|198\.51\.100|203\.0\.113)\./;
 const datasourceUids = new Set();
+const dataPanels = dashboard.panels.flatMap((panel) => [panel, ...(panel.panels ?? [])])
+  .filter((panel) => panel.type !== "row");
 
 function collectDatasourceUids(value) {
   if (Array.isArray(value)) {
@@ -24,11 +26,16 @@ function collectDatasourceUids(value) {
 }
 
 collectDatasourceUids(dashboard.panels);
+const clickhouseTargets = dataPanels.flatMap((panel) => panel.targets ?? [])
+  .filter((target) => target.datasource?.type === "grafana-clickhouse-datasource");
 const variables = new Map(
   (dashboard.templating?.list ?? []).map((variable) => [variable.name, variable]),
 );
 
 const checks = [
+  [dataPanels.every((panel) => panel.pluginVersion === "13.4.0"), "Grafana panel version"],
+  [clickhouseTargets.length > 0 && clickhouseTargets.every((target) => target.pluginVersion === "4.25.0"),
+    "ClickHouse query plugin version"],
   [dashboard.uid === "vvg-clickhouse-gateway", "stable Dashboard UID"],
   [dashboard.title === "Gateway 请求日志分析", "default KubeDoor Gateway title"],
   [dashboard.time?.from === "now-15m", "15 minute default range"],

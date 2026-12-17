@@ -42,3 +42,7 @@ docker-compose/vector/access-analytics/config/
 docker-compose/vector/access-analytics/secrets/
 docker-compose/vector/access-analytics/state/
 docker-compose/vector/access-analytics/backups/
+
+# Temporary operations lock and local evidence
+ops/lessons.lock
+ops/private/

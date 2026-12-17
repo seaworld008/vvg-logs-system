@@ -537,7 +537,7 @@ const panel = {
     styles,
     wrap: false,
   },
-  pluginVersion: "6.3.0",
+  pluginVersion: "6.3.1",
   targets: [{ datasource: { type: "datasource", uid: "grafana" }, refId: "A" }],
   title: "message 多条件过滤（中文模糊 / 精确词 / 快捷级别）",
   type: "marcusolsson-dynamictext-panel",
@@ -546,6 +546,7 @@ const panel = {
 const streamScope = 'cluster=~"$cluster"';
 const streamFilter = `{${streamScope}, namespace in($namespace), container in($service), pod in($pod), level in($level)}`;
 
+const grafanaVersion = "13.4.0";
 const errorTopPanel = {
   datasource: { type: "victoriametrics-logs-datasource", uid: "victorialogs-ds" },
   fieldConfig: {
@@ -576,7 +577,7 @@ const errorTopPanel = {
     sizing: "auto",
     valueMode: "color",
   },
-  pluginVersion: "13.2.0",
+  pluginVersion: grafanaVersion,
   targets: [
     {
       datasource: { type: "victoriametrics-logs-datasource", uid: "victorialogs-ds" },
@@ -615,6 +616,7 @@ const compactLayout = new Map([
 ]);
 dashboard.panels = dashboard.panels.map((item) => ({
   ...item,
+  ...([1, 2, 3, 4].includes(item.id) ? { pluginVersion: grafanaVersion } : {}),
   gridPos: compactLayout.get(item.id) ?? item.gridPos,
   title: item.id === 5 ? "日志概览与趋势" : item.title,
 }));

@@ -4,6 +4,10 @@
 
 [Vector 0.64 升级与队列对账](vector-064-upgrade.md) · [NGINX 源地址透传验收](nginx-access.md#共享型-elb-与-ingress-源地址)
 
+## Agent 维护入口
+
+[按任务导航](../AGENTS.md) · [组件与故障索引](operations/lessons.md) · [手动巡检和升级](operations/upgrade.md) · [夜莺部署](../docker-compose/nightingale/README.md) · [指标与告警](operations/monitoring.md)
+
 ## 选择路径
 
 | 要解决的问题 | 入口 | 交付边界 |
@@ -34,6 +38,6 @@
 | `scripts/tests/` | 不依赖生产端点的回归样本和配置断言 |
 | `docs/decisions/` | [分析存储](decisions/0001-vector-clickhouse-gateway.md) · [集中缓冲](decisions/0002-automq-object-storage-log-buffer.md) · [目录规则](decisions/0003-service-oriented-log-deployment-layout.md) · [扩容与副本](decisions/0004-access-and-ha.md) |
 | `docs/archive/plans/` | 早期设计留档，当前操作以服务目录及运行手册为准 |
-| `docs/releases/` | [本次变更](releases/v0.17.0.md) · [上一版本](releases/v0.16.0.md) · [全部版本](https://github.com/seaworld008/vvg-logs-system/releases) |
+| `docs/releases/` | [本次变更](releases/v0.18.0.md) · [上一版本](releases/v0.17.0.md) · [全部版本](https://github.com/seaworld008/vvg-logs-system/releases) |
 
-单机默认 VictoriaLogs `v1.55.0`，MCP 配置中的 vmauth `v1.151.0` 保持独立。集群实验对照 2026-12-16 官方文档锁定 `v1.56.0` 与 `v1.158.0`。升级前按版本差异核验内部路由、告警标签和慢查询字段。不能把隔离实验结果直接当作真实区域切换、合规或 SLA 验收。
+单机默认 VictoriaLogs `v1.56.0`，MCP 配置中的 vmauth `v1.158.0` 保持独立。集群实验对照 2026-12-16 官方文档锁定 `v1.56.0` 与 `v1.158.0`。升级前按版本差异核验内部路由、告警标签和慢查询字段。不能把隔离实验结果直接当作真实区域切换、合规或 SLA 验收。

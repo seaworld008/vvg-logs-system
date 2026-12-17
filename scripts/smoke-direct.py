@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib import parse, request
 
 VECTOR = "timberio/vector:0.64.0-alpine"
-VL = "victoriametrics/victoria-logs:v1.55.0"
+VL = "victoriametrics/victoria-logs:v1.56.0"
 
 
 def docker(*args, data=None):

@@ -2,14 +2,20 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-const version = "v1.55.0";
-const expectedSha256 = "a55b8f6910d6fd25bc8975980efb27285aaa96e79a4ce3fc24b4dc772917202c";
+const version = "v1.56.0";
+const expectedSha256 = "c8a6cd53a7f84c197cb51285b521759864a3ed0d292483389fe08b9dedf54291";
 const upstream = `https://raw.githubusercontent.com/VictoriaMetrics/VictoriaLogs/${version}/dashboards/victorialogs.json`;
 const root = resolve(import.meta.dirname, "..");
+// 保留原文件名以兼容既有导入路径，内容版本由 version 和 SHA-256 标识。
 const output = resolve(root, "docker-compose/victorialogs/monitoring/grafana/victorialogs-v1.55.0.json");
 const nightingaleOutput = resolve(root, "docker-compose/victorialogs/monitoring/nightingale/victorialogs-v1.55.0.json");
 
 const sha256 = (content) => createHash("sha256").update(content).digest("hex");
+
+const rpcQueries = (panels) => panels.flatMap((panel) => panel.targets ?? [])
+  .map((target) => target.expr)
+  .filter((expr) => expr?.includes("^/(internal/(rpc/)?)?"))
+  .sort();
 
 const validate = (content) => {
   const actualSha256 = sha256(content);
@@ -39,11 +45,12 @@ const validate = (content) => {
   if (!allPanels.some((panel) => panel.title === "Query duration p99")) {
     throw new Error("VictoriaLogs query latency panel is missing");
   }
+  return rpcQueries(allPanels);
 };
 
-const validateNightingale = () => {
+const validateNightingale = (expectedQueries) => {
   const dashboard = JSON.parse(readFileSync(nightingaleOutput, "utf8"));
-  if (dashboard.name !== "VictoriaLogs 生产监控（官方 v1.55.0 单机版）") {
+  if (dashboard.name !== `VictoriaLogs 生产监控（官方 ${version} 单机版）`) {
     throw new Error("Unexpected Nightingale VictoriaLogs dashboard name");
   }
   if (dashboard.ident !== "victorialogs-production-monitoring") {
@@ -60,6 +67,10 @@ const validateNightingale = () => {
   visit(dashboard.configs.panels);
   if (panels.length !== 75 || panels.some((panel) => panel.type === "unknown")) {
     throw new Error("Nightingale must preserve all 75 supported VictoriaLogs panels");
+  }
+  const queries = rpcQueries(panels);
+  if (queries.length !== 5 || queries.some((expr, index) => expr !== expectedQueries[index])) {
+    throw new Error("Nightingale must cover both legacy and RPC paths in all five HTTP queries");
   }
   const flags = panels.find((panel) => panel.name === "Non-default flags（非默认启动参数）");
   if (flags?.type !== "barGauge") {
@@ -159,12 +170,13 @@ const normalizeNightingale = () => {
 };
 
 if (process.argv.includes("--normalize-nightingale")) {
+  const queries = validate(readFileSync(output));
   normalizeNightingale();
-  validateNightingale();
+  validateNightingale(queries);
   console.log(`Normalized VictoriaLogs ${version} Nightingale dashboard units and targets`);
 } else if (process.argv.includes("--check")) {
-  validate(readFileSync(output));
-  validateNightingale();
+  const queries = validate(readFileSync(output));
+  validateNightingale(queries);
   console.log(`Verified VictoriaLogs ${version} Grafana and Nightingale dashboards (${expectedSha256})`);
 } else {
   const response = await fetch(upstream);

@@ -192,17 +192,17 @@ validate_static() {
 
   require_literal "${grafana_compose}" 'GF_EXPLORE_DEFAULTTIMEOFFSET=15m' \
     "Grafana Explore defaults to 15 minutes"
-  require_literal "${grafana_env}" 'GRAFANA_VERSION=13.3.2-ubuntu' \
+  require_literal "${grafana_env}" 'GRAFANA_VERSION=13.4.0-ubuntu' \
     "Grafana version is pinned"
-  require_literal "${grafana_env}" 'VICTORIALOGS_PLUGIN_VERSION=0.35.0' \
+  require_literal "${grafana_env}" 'VICTORIALOGS_PLUGIN_VERSION=0.36.1' \
     "VictoriaLogs Grafana plugin version is pinned"
-  require_literal "${grafana_env}" 'VICTORIALOGS_PLUGIN_SHA256=feac5315721788cb7985018c84e2d5ce777d354eac8697cbc76431e467760688' \
+  require_literal "${grafana_env}" 'VICTORIALOGS_PLUGIN_SHA256=f2eb7cc22d034009448ea6a97e715391dabcbd54b146ebf110d3ba2322396bfa' \
     "VictoriaLogs Grafana plugin archive checksum is pinned"
-  require_literal "${grafana_env}" 'BUSINESS_TEXT_PLUGIN_VERSION=6.3.0' \
+  require_literal "${grafana_env}" 'BUSINESS_TEXT_PLUGIN_VERSION=6.3.1' \
     "Business Text plugin version is pinned"
-  require_literal "${grafana_env}" 'GRAFANA_IMAGE=grafana/grafana:13.3.2-ubuntu' \
+  require_literal "${grafana_env}" 'GRAFANA_IMAGE=grafana/grafana:13.4.0-ubuntu' \
     "Grafana uses a pinned official image"
-  require_literal "${grafana_env}" 'GRAFANA_PLUGINS_DIR=/data/grafana/plugins/releases/grafana13.3.2-vl0.35.0-text6.3.0' \
+  require_literal "${grafana_env}" 'GRAFANA_PLUGINS_DIR=/data/grafana/plugins/releases/grafana13.4.0-vl0.36.1-text6.3.1' \
     "Grafana external plugin bundle path is versioned"
   require_literal "${grafana_compose}" '${GRAFANA_PLUGINS_DIR}:/var/lib/grafana-plugins:ro' \
     "Grafana mounts the external plugin bundle read-only"
@@ -219,10 +219,10 @@ validate_static() {
   require_literal "scripts/install-grafana-plugins.sh" 'GRAFANA_EXTRA_PLUGINS' \
     "Plugin bundle installer supports route-specific pinned plugins"
   require_literal "scripts/install-grafana-plugins.sh" \
-    'grafana-clickhouse-datasource@4.5.1' \
+    'grafana-clickhouse-datasource@4.25.0' \
     "Plugin bundle installer allowlists the exact Gateway ClickHouse plugin"
   require_literal "docker-compose/grafana/env.example" \
-    'GRAFANA_EXTRA_PLUGINS=grafana-clickhouse-datasource@4.5.1' \
+    'GRAFANA_EXTRA_PLUGINS=grafana-clickhouse-datasource@4.25.0' \
     "Grafana documents the pinned Gateway ClickHouse plugin"
   require_literal "scripts/install-grafana-plugins.sh" 'mktemp -d' \
     "Plugin bundle installer stages changes atomically"
@@ -320,6 +320,8 @@ validate_static() {
     fail "Grafana example must use GRAFANA_ADMIN_PASSWORD=CHANGE_ME_BEFORE_DEPLOY"
   fi
 
+  require_literal "docker-compose/victorialogs/env.example" 'VICTORIALOGS_VERSION=v1.56.0' \
+    "VictoriaLogs single-node version is pinned"
   require_literal "${victorialogs_compose}" 'memswap_limit: ${VICTORIALOGS_MEMORY_LIMIT}' \
     "VictoriaLogs swap usage is bounded equal to mem_limit"
   require_literal "${victorialogs_compose}" 'GOGC=${VL_GOGC:-100}' \
@@ -358,9 +360,9 @@ validate_static() {
 
   require_literal "${mcp_compose}" 'version: "2.4"' \
     "VictoriaLogs MCP Compose stays compatible with the validated legacy host"
-  require_literal "${mcp_env}" 'mcp-victorialogs:v1.9.0@sha256:af6afb6e36f3678e9d5096d155372a33b8c3e45e9a5de756129c6e5628dbff9d' \
+  require_literal "${mcp_env}" 'mcp-victorialogs:v1.11.0@sha256:791037905b41baf4721f10cdabea63cde45f0deac382ca0321cfe32467ff200e' \
     "VictoriaLogs MCP image uses a pinned release and digest"
-  require_literal "${mcp_env}" 'vmauth:v1.151.0@sha256:047f7bdccff16df457db488e0e1fbc5b3fd15470c5b5ff5fa38a85d4d6bd71df' \
+  require_literal "${mcp_env}" 'vmauth:v1.158.0@sha256:4cf0e36128159a09207e3377ec58d71c197822e10421555f2042f18ae06bf9ce' \
     "vmauth image uses a pinned release and digest"
   require_literal "${mcp_compose}" 'MCP_SERVER_MODE: http' \
     "VictoriaLogs MCP uses streamable HTTP mode"
@@ -487,7 +489,7 @@ validate_runtime() {
   local plugin_dir
   local plugin_version
   local text_plugin_version
-  local gateway_plugin_version="4.5.1"
+  local gateway_plugin_version="4.25.0"
   local plugin_list
   local grafana_route_env
 
@@ -528,7 +530,7 @@ validate_runtime() {
     sed -i \
       "s/^GRAFANA_EXTRA_PLUGINS=.*/GRAFANA_EXTRA_PLUGINS=grafana-clickhouse-datasource@${gateway_plugin_version}/" \
       "${grafana_route_env}"
-    plugin_dir="${temp_dir}/plugins/releases/grafana13.3.2-vl0.35.0-text6.3.0-clickhouse4.5.1"
+    plugin_dir="${temp_dir}/plugins/releases/grafana13.4.0-vl0.36.1-text6.3.1-clickhouse4.25.0"
     bash scripts/install-grafana-plugins.sh \
       "${grafana_route_env}" \
       "${plugin_dir}"
@@ -540,6 +542,7 @@ validate_runtime() {
       --entrypoint grafana \
       "${grafana_image}" \
       cli --pluginsDir /var/lib/grafana-plugins plugins ls)"
+    bash scripts/test-grafana-provisioning.sh "${grafana_route_env}" "${plugin_dir}"
     chmod -R u+w -- "${temp_dir}"
     rm -rf "${temp_dir}"
     trap - EXIT

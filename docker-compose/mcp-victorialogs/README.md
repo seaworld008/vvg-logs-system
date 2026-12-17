@@ -19,7 +19,7 @@ mcp-victorialogs --> VictoriaLogs /select/logsql/*
 
 ## 2. 固定版本与目录
 
-`env.example` 固定官方 Linux AMD64 镜像：`mcp-victorialogs v1.9.0`、`vmauth v1.151.0`。生产应先复制到受控私库，再在 `.env` 中保留 digest；禁止 `latest` 或运行时在线拉取。
+`env.example` 固定官方 Linux AMD64 镜像：`mcp-victorialogs v1.11.0`、`vmauth v1.158.0`。生产应先复制到受控私库，再在 `.env` 中保留 digest；禁止 `latest` 或运行时在线拉取。
 
 建议目标机目录（凭据不入 Git）：
 
@@ -83,8 +83,8 @@ chmod 600 .env vmauth/auth.yml
 ```dotenv
 MCP_BIND_ADDRESS=10.0.0.10
 MCP_PORT=8081
-MCP_VICTORIALOGS_IMAGE=registry.example.com/observability/mcp-victorialogs:v1.9.0@sha256:...
-VMAUTH_IMAGE=registry.example.com/observability/vmauth:v1.151.0@sha256:...
+MCP_VICTORIALOGS_IMAGE=registry.example.com/observability/mcp-victorialogs:v1.11.0@sha256:...
+VMAUTH_IMAGE=registry.example.com/observability/vmauth:v1.158.0@sha256:...
 VL_PROXY_BEARER_TOKEN=内部Token
 VL_DEFAULT_TENANT_ID=0:0
 ```

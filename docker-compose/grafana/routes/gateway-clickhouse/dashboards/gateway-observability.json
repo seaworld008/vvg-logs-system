@@ -219,7 +219,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -238,7 +238,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,avg(responsetime) as \"平均\",domain\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip}\r\nGROUP BY time,domain\r\nORDER BY time",
           "refId": "C"
@@ -378,7 +378,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -397,7 +397,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, count() / ${cal_interval} AS avgqps, domain\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip}\r\n\tGROUP BY time,domain\r\n  order by time",
           "refId": "A"
@@ -471,7 +471,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -490,7 +490,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n    domain,\r\n    COUNT()\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip}\r\n\tGROUP BY domain\r\n  order by COUNT() DESC",
           "refId": "A"
@@ -555,7 +555,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -574,7 +574,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n    domain,\r\n    COUNT(DISTINCT client_ip)\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and  ${server_ip}\r\n\tGROUP BY domain\r\n  order by COUNT() DESC",
           "refId": "A"
@@ -689,7 +689,7 @@
         "textMode": "value_and_name",
         "wideLayout": true
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -709,7 +709,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, sum(request_length) * 8 / ${cal_interval} as \"今日最大请求量\"\r\nFROM ${project}\r\nPREWHERE toDate(timestamp) = today() and ${server_ip} and ${domain}\r\nGROUP BY time\r\n",
           "refId": "D"
@@ -732,7 +732,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, sum(response_length) * 8 / ${cal_interval} as \"今日最大返回量\"\r\n\tFROM ${project}\r\n\tPREWHERE toDate(timestamp) = today() and ${server_ip} and ${domain}\r\nGROUP BY time\r\n",
           "refId": "E"
@@ -755,7 +755,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, count() / ${cal_interval} AS \"今日最大QPS\"\r\n\tFROM ${project}\r\n\tPREWHERE toDate(timestamp) = today() and ${server_ip} and ${domain}\r\n\tGROUP BY time\r\n",
           "refId": "F"
@@ -910,7 +910,7 @@
         "textMode": "value_and_name",
         "wideLayout": true
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -930,7 +930,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,countIf(status<400)/count() *100 as \"请求成功率\"\r\nFROM ${project} \r\nPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\ngroup by time\r\norder by time\r\n",
           "refId": "A"
@@ -953,7 +953,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, count()/${cal_interval} AS \"当前QPS\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\n\tGROUP BY time\r\n  order by time",
           "refId": "B"
@@ -976,7 +976,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,avg(responsetime) as \"整体响应时间\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\nGROUP BY time\r\nORDER BY time",
           "refId": "C"
@@ -1074,7 +1074,7 @@
         "textMode": "value_and_name",
         "wideLayout": true
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -1093,7 +1093,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "SELECT count()/10000 as \"今日总PV(万)\"\r\nFROM ${project}\r\n\tPREWHERE toDate(timestamp) = today() and ${server_ip} and ${domain}",
           "refId": "B"
@@ -1116,7 +1116,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT COUNT(DISTINCT client_ip) AS \"今日总UV\"\r\n\tFROM ${project}\r\n\tPREWHERE toDate(timestamp) = today() and ${server_ip} and ${domain}\r\n",
           "refId": "C"
@@ -1183,7 +1183,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -1203,7 +1203,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "SELECT \r\n    CASE\r\n        WHEN status >= 100 AND status < 200 THEN '1XX'     \r\n        WHEN status >= 200 AND status < 300 THEN '2XX'\r\n        WHEN status >= 300 AND status < 400 THEN '3XX'\r\n        WHEN status >= 400 AND status < 500 THEN '4XX'\r\n        WHEN status >= 500 AND status < 600 THEN '5XX'\r\n        ELSE 'Other'\r\n    END AS status_category,\r\n    COUNT(*) AS count\r\nFROM ${project}\r\nPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\nGROUP BY \r\n    status_category\r\norder BY\r\n    status_category",
           "refId": "B"
@@ -1332,7 +1332,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -1351,7 +1351,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL 60 SECOND) AS time, COUNT(DISTINCT client_ip) AS \"每分钟UV\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY time\r\n  order by time",
           "refId": "B"
@@ -1374,7 +1374,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, count() / ${cal_interval} AS \"QPS\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY time\r\n  order by time",
           "refId": "A"
@@ -1580,7 +1580,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -1600,7 +1600,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.99)(responsetime) as P99\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
           "refId": "A"
@@ -1623,7 +1623,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\r\nSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.90)(responsetime) as P90\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
           "refId": "B"
@@ -1646,7 +1646,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\r\nSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.50)(responsetime) as P50\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
           "refId": "D"
@@ -1669,7 +1669,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\r\nSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.75)(responsetime) as P75\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
           "refId": "E"
@@ -1692,7 +1692,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\r\nSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.95)(responsetime) as P95\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
           "refId": "F"
@@ -1714,7 +1714,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,avg(responsetime) as \"平均\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time\r\nORDER BY time",
           "refId": "C"
@@ -1955,7 +1955,7 @@
           }
         ]
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -1974,7 +1974,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  `top_path` as TOP_Path, COUNT() AS PV, COUNT(DISTINCT client_ip) as \"UV\",avg(response_length) as \"平均返回\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\n\tGROUP BY `top_path`\r\n  order by COUNT() DESC\r\n",
           "refId": "A"
@@ -1997,7 +1997,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  `top_path` as TOP_Path,avg(responsetime) as \"指定状态响应时间\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY `top_path`",
           "refId": "B"
@@ -2020,7 +2020,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "SELECT `top_path` as TOP_Path,\r\ncountIf(status >=400 and status < 500) as 4XX,\r\ncountIf(status>=500) as 5XX\r\nFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\nGROUP BY \r\n    `top_path`",
           "refId": "D"
@@ -2152,7 +2152,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -2172,7 +2172,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, upstreamhost, count() / ${cal_interval} AS avgqps\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY time,upstreamhost\r\n  order by time",
           "refId": "A"
@@ -2195,7 +2195,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, count() / ${cal_interval} AS avgqps\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY time\r\n  order by time",
           "refId": "B"
@@ -2351,7 +2351,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -2370,7 +2370,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, count() / ${cal_interval} AS avgqps, upstreamhost\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY time,upstreamhost\r\n  order by time",
           "refId": "A"
@@ -2393,7 +2393,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, count() / ${cal_interval} AS avgqps, '整体'\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY time\r\n  order by time",
           "refId": "B"
@@ -2532,7 +2532,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -2552,7 +2552,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,avg(responsetime) as rt,'整体'\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time\r\nORDER BY time",
           "refId": "A"
@@ -2574,7 +2574,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,upstreamhost,avg(responsetime) as rt\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time,upstreamhost\r\nORDER BY time",
           "refId": "B"
@@ -2654,7 +2654,7 @@
           "unit": "ms"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -2673,7 +2673,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n    CASE\r\n        WHEN responsetime >= 0 AND responsetime <= 0.01 THEN '0-10'\r\n        WHEN responsetime > 0.01 AND responsetime <= 0.025 THEN '0-25'\r\n        WHEN responsetime > 0.025 AND responsetime <= 0.05 THEN '1-50'\r\n        WHEN responsetime > 0.05 AND responsetime <= 0.1 THEN '2-100'\r\n        WHEN responsetime > 0.1 AND responsetime <= 0.15 THEN '3-150'\r\n        WHEN responsetime > 0.15 AND responsetime <= 0.2 THEN '4-200'\r\n        WHEN responsetime > 0.2 AND responsetime <= 0.3 THEN '5-300'\r\n        WHEN responsetime > 0.3 AND responsetime <= 0.5 THEN '6-500'\r\n        WHEN responsetime > 0.5 AND responsetime <= 1 THEN '7-1000'\r\n        ELSE 'N-MAX'\r\n    END AS status_category,\r\n    COUNT() AS count\r\nFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY \r\n    time,status_category\r\norder BY\r\n    time,status_category",
           "refId": "A"
@@ -2748,7 +2748,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -2767,7 +2767,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  request_method, \r\n    COUNT()\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY request_method\r\n  order by COUNT() DESC",
           "refId": "A"
@@ -2863,7 +2863,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -2883,7 +2883,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, server_ip, count() / ${cal_interval} AS avgqps\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY time,server_ip\r\n  order by time",
           "refId": "A"
@@ -2906,7 +2906,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, count() / ${cal_interval} AS avgqps\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY time\r\n  order by time",
           "refId": "B"
@@ -3053,7 +3053,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -3073,7 +3073,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, server_ip, count() / ${cal_interval} AS avgqps\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY time,server_ip\r\n  order by time",
           "refId": "A"
@@ -3096,7 +3096,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, count() / ${cal_interval} AS avgqps,'整体'\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY time\r\n  order by time",
           "refId": "B"
@@ -3221,7 +3221,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -3241,7 +3241,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,avg(responsetime) as rt, '整体'\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time\r\nORDER BY time",
           "refId": "A"
@@ -3263,7 +3263,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,server_ip,avg(responsetime) as rt\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time,server_ip\r\nORDER BY time",
           "refId": "B"
@@ -3414,7 +3414,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -3433,7 +3433,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfHour(timestamp) AS time, count() AS \"每小时PV\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY time\r\n  order by time",
           "refId": "A"
@@ -3456,7 +3456,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfHour(timestamp) AS time, COUNT(DISTINCT client_ip) AS \"每小时UV\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY time\r\n  order by time",
           "refId": "B"
@@ -3558,7 +3558,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -3578,7 +3578,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, sum(request_length) * 8 / ${cal_interval} as \"每秒请求量\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time\r\nORDER BY time",
           "refId": "A"
@@ -3601,7 +3601,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, sum(response_length) * 8 / ${cal_interval} as \"每秒返回量\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time\r\nORDER BY time",
           "refId": "B"
@@ -3760,7 +3760,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -3779,7 +3779,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT\r\n  toStartOfMinute(timestamp) as time,\r\n  count() as value,top_path,toString(status) as \"状态\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and status >= 500\r\nGROUP BY time,status,top_path\r\nORDER BY time\r\n",
           "refId": "A"
@@ -3925,7 +3925,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -3944,7 +3944,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT\r\n  toStartOfMinute(timestamp) as time,\r\n  count() as count,path\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and status >= 500\r\nGROUP BY time,path\r\nhaving count >= 10\r\nORDER BY time\r\n",
           "refId": "A"
@@ -4045,7 +4045,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -4065,7 +4065,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL 60 SECOND) AS time,toString(status), count(status)  AS HTTP\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and status != 200\r\n\tGROUP BY time,status\r\n  order by time",
           "refId": "整体"
@@ -4166,7 +4166,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -4186,7 +4186,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL 10 MINUTE) AS time, COUNT() as \"应用\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and (http_user_agent like '%Java%' OR http_user_agent like '%python%')\r\n\tGROUP BY time\r\n  order by time",
           "refId": "B"
@@ -4208,7 +4208,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL 10 MINUTE) AS time, COUNT() as \"爬虫\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and (http_user_agent like '%spider%' OR http_user_agent like '%bot%')\r\n\tGROUP BY time\r\n  order by time",
           "refId": "A"
@@ -4308,7 +4308,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -4327,7 +4327,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfMinute(timestamp) AS time, top_path\r\n\t, countIf(responsetime > 1) AS slow_requests\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\nGROUP BY time, top_path\r\nHAVING slow_requests > 0\r\nORDER BY time",
           "refId": "A"
@@ -4432,7 +4432,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -4452,7 +4452,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfMinute(timestamp) AS time, top_path\r\n\t, countIf(responsetime > 1) AS slow_requests\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\nGROUP BY time, top_path\r\nHAVING slow_requests > 0\r\nORDER BY time",
           "refId": "A"
@@ -4475,7 +4475,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfMinute(timestamp) AS time, countIf(responsetime > 1) AS slow_requests\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\nGROUP BY time\r\nORDER BY time",
           "refId": "B"
@@ -4648,7 +4648,7 @@
           }
         ]
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -4667,7 +4667,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "SELECT \r\n\tdomain as \"域名\",avg(responsetime) as \"响应时间\", count() as PV,COUNT(DISTINCT client_ip) as UV\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\n\tGROUP BY domain",
           "refId": "A"
@@ -4839,7 +4839,7 @@
           }
         ]
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -4858,7 +4858,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  `path` as \"请求路径\", avg(responsetime) as \"平均响应时间\",COUNT() AS PV, COUNT(DISTINCT client_ip) as \"UV\",avg(response_length) as \"平均返回量\"\r\n\tFROM ${project}\r\n\tWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\n\tGROUP BY `path`\r\n\tHAVING PV >100\r\n\torder by \"平均响应时间\" DESC\r\n\tLIMIT 30;",
           "refId": "A"
@@ -5042,7 +5042,7 @@
           }
         ]
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -5061,7 +5061,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  `path` as \"请求路径\",quantileExact(0.90)(duration) as \"P90NG处理时间\",avg(response_length) as \"平均返回量\", avg(responsetime) as \"平均响应时间\",COUNT() AS PV, COUNT(DISTINCT client_ip) as \"UV\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\n\tGROUP BY `path`\r\n\tHAVING PV > 10\r\n\torder by \"P90NG处理时间\" DESC\r\n\tLIMIT 30;",
           "refId": "A"
@@ -5170,7 +5170,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -5189,7 +5189,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,avg(responsetime) as \"平均\",top_path\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time,top_path\r\nORDER BY time",
           "refId": "all"
@@ -5291,7 +5291,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -5311,7 +5311,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, top_path, count() / ${cal_interval} AS avgqps\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY time, top_path\r\n  order by time",
           "refId": "A"
@@ -5412,7 +5412,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -5431,7 +5431,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,quantileExact(0.90)(responsetime) as P90,top_path\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time,top_path\r\nORDER BY time",
           "refId": "all"
@@ -5533,7 +5533,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -5553,7 +5553,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfMinute(timestamp) AS time, top_path,sum(response_length) as \"返回量\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\nGROUP BY time, top_path\r\nORDER BY time",
           "refId": "A"
@@ -5668,7 +5668,7 @@
           }
         ]
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -5687,7 +5687,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  referer as Referer, \r\n    COUNT() as \"PV\", COUNT(DISTINCT client_ip) as \"UV\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY referer\r\n  order by COUNT() DESC\r\n\tLIMIT 30;",
           "refId": "A"
@@ -5847,7 +5847,7 @@
           }
         ]
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -5866,7 +5866,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  `path` as \"请求路径\", COUNT() AS PV, COUNT(DISTINCT client_ip) as \"UV\",avg(responsetime) as \"平均响应时间\",avg(response_length) as \"平均返回量\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY `path`\r\n  order by PV DESC\r\n\tLIMIT 30;",
           "refId": "A"
@@ -6033,7 +6033,7 @@
           }
         ]
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -6052,7 +6052,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  `path` as \"请求路径\",avg(response_length) as \"平均返回量\", avg(responsetime) as \"平均响应时间\",COUNT() AS PV, COUNT(DISTINCT client_ip) as \"UV\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY `path`\r\n  order by \"平均返回量\" DESC\r\n\tLIMIT 30;",
           "refId": "A"
@@ -6188,7 +6188,7 @@
           }
         ]
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -6207,7 +6207,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  client_ip as \"用户IP\", \r\n    COUNT() AS PV, COUNT(DISTINCT `path`) as \"请求URL数\",sum(response_length) as \"接收数据量\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY client_ip\r\n  order by PV DESC\r\n\tLIMIT 30;",
           "refId": "A"
@@ -6361,7 +6361,7 @@
           }
         ]
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -6380,7 +6380,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "SELECT client_region as \"省份\",client_city as \"城市\",avg(responsetime) as \"响应时间\",count() as \"PV\",COUNT(DISTINCT client_ip) as UV\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\ngroup by client_region,client_city",
           "refId": "all"
@@ -6458,7 +6458,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -6477,7 +6477,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  client_region, \r\n    COUNT() AS \"未解析\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY client_region",
           "refId": "A"
@@ -6545,7 +6545,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -6564,7 +6564,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  client_city, \r\n    COUNT() AS \"未解析\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY client_city",
           "refId": "A"
@@ -6631,7 +6631,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -6650,7 +6650,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  client_os_family, \r\n    COUNT() AS \"未解析\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain}\r\n\tGROUP BY client_os_family\r\n",
           "refId": "A"
@@ -6720,7 +6720,7 @@
         "sizing": "auto",
         "valueMode": "color"
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -6739,7 +6739,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  client_browser_family, \r\n    COUNT() AS \"未解析\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY client_browser_family\r\n  order by COUNT() DESC\r\n\tLIMIT 10;",
           "refId": "A"
@@ -6805,7 +6805,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -6824,7 +6824,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  client_device_model, \r\n    COUNT() AS \"总数\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and client_device_model != ''\r\n\tGROUP BY client_device_model\r\n  order by COUNT() DESC\r\n\tLIMIT 10;",
           "refId": "A"
@@ -6893,7 +6893,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -6912,7 +6912,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  client_device_brand, \r\n    COUNT() AS \"总数\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and client_device_brand != ''\r\n\tGROUP BY client_device_brand\r\n  order by COUNT() DESC\r\n\tLIMIT 10;",
           "refId": "A"
@@ -7017,7 +7017,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -7036,7 +7036,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, client_city, count() / ${cal_interval} AS avgqps\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY time,client_city\r\n  order by time",
           "refId": "A"
@@ -7162,7 +7162,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -7181,7 +7181,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,avg(responsetime) as \"平均\",client_city\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time,client_city\r\nhaving count()/${cal_interval} > 1\r\nORDER BY time",
           "refId": "all"
@@ -7298,7 +7298,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -7317,7 +7317,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,quantileExact(0.90)(responsetime) as P90,client_city\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\nGROUP BY time,client_city\r\nhaving count()/${cal_interval} > 1\r\nORDER BY time",
           "refId": "all"
@@ -7430,7 +7430,7 @@
           "zoom": 4.5
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -7449,7 +7449,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT COUNT() AS PV, client_latitude as latitude ,client_longitude as longitude,client_city as \"城市\",client_region as \"省份\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY client_latitude,client_longitude,client_city,client_region",
           "refId": "A"
@@ -7604,7 +7604,7 @@
           "zoom": 4.5
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -7623,7 +7623,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT avg(responsetime) as \"响应时间\", client_latitude as latitude ,client_longitude as longitude,client_city as \"城市\",client_region as \"省份\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status}\r\n\tGROUP BY client_latitude,client_longitude,client_region,client_city",
           "refId": "A"
@@ -7771,7 +7771,7 @@
               "sort": "desc"
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "13.4.0",
           "targets": [
             {
               "datasource": {
@@ -7790,7 +7790,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "timeseries",
               "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, upstreamhost, count() / ${cal_interval} AS qps\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and client_ip = '${cip}'\r\n\tGROUP BY time,upstreamhost\r\n  order by time",
               "refId": "A"
@@ -7813,7 +7813,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "timeseries",
               "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, count() / ${cal_interval} AS qps,'整体'\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and client_ip = '${cip}'\r\n\tGROUP BY time\r\n  order by time",
               "refId": "B"
@@ -8022,7 +8022,7 @@
               "sort": "desc"
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "13.4.0",
           "targets": [
             {
               "datasource": {
@@ -8042,7 +8042,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "timeseries",
               "rawSql": "\r\nSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.99)(responsetime) as P99\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and client_ip = '${cip}'\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
               "refId": "A"
@@ -8065,7 +8065,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "timeseries",
               "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.90)(responsetime) as P90\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and client_ip = '${cip}'\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
               "refId": "B"
@@ -8088,7 +8088,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "timeseries",
               "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.50)(responsetime) as P50\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and client_ip = '${cip}'\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
               "refId": "D"
@@ -8111,7 +8111,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "timeseries",
               "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.75)(responsetime) as P75\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and client_ip = '${cip}'\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
               "refId": "E"
@@ -8134,7 +8134,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "timeseries",
               "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.95)(responsetime) as P95\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and client_ip = '${cip}'\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
               "refId": "F"
@@ -8156,7 +8156,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "timeseries",
               "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,avg(responsetime) as \"平均\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and client_ip = '${cip}'\r\nGROUP BY time\r\nORDER BY time",
               "refId": "C"
@@ -8382,7 +8382,7 @@
               }
             ]
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "13.4.0",
           "targets": [
             {
               "datasource": {
@@ -8401,7 +8401,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "table",
               "rawSql": "\tSELECT\r\n\t  `top_path` as TOP_Path, COUNT() AS PV,avg(response_length) as \"平均返回\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and client_ip = '${cip}'\r\n\tGROUP BY `top_path`\r\n  order by COUNT() DESC\r\n",
               "refId": "A"
@@ -8424,7 +8424,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "table",
               "rawSql": "\tSELECT\r\n\t  `top_path` as TOP_Path,avg(responsetime) as \"指定状态响应时间\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and client_ip = '${cip}' \r\n\tGROUP BY `top_path`",
               "refId": "B"
@@ -8447,7 +8447,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "table",
               "rawSql": "SELECT `top_path` as TOP_Path,\r\ncountIf(status >=400 and status < 500) as 4XX,\r\ncountIf(status>=500) as 5XX\r\nFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and client_ip = '${cip}'\r\nGROUP BY \r\n    `top_path`",
               "refId": "D"
@@ -8606,7 +8606,7 @@
               "sort": "desc"
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "13.4.0",
           "targets": [
             {
               "datasource": {
@@ -8625,7 +8625,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "timeseries",
               "rawSql": "SELECT\r\n  toStartOfMinute(timestamp) as time,\r\n  count() as value,toString(status) as \"状态\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and client_ip = '${cip}'\r\nGROUP BY time,status\r\nORDER BY time\r\n",
               "refId": "A"
@@ -8863,7 +8863,7 @@
               }
             ]
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "13.4.0",
           "targets": [
             {
               "datasource": {
@@ -8882,7 +8882,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "logs",
               "rawSql": "\r\nSELECT timestamp, status, request_method, domain,path,query,server_ip,upstreamhost,responsetime,upstreamtime,request_length,response_length\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and client_ip = '${cip}' \r\n\r\norder by timestamp desc\r\nlimit 100\r\n",
               "refId": "A"
@@ -9009,7 +9009,7 @@
             "textMode": "value",
             "wideLayout": true
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "13.4.0",
           "targets": [
             {
               "datasource": {
@@ -9028,7 +9028,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "table",
               "rawSql": "\tSELECT\r\n    client_region,client_city\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and client_ip = '${cip}'\r\ngroup by client_region,client_city\r\nlimit 1",
               "refId": "A"
@@ -9051,7 +9051,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "table",
               "rawSql": "\tSELECT\r\n    client_os_family\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and client_ip = '${cip}' and client_os_family != ''\r\ngroup by client_os_family\r\n",
               "refId": "B"
@@ -9143,7 +9143,7 @@
               "sort": "desc"
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "13.4.0",
           "targets": [
             {
               "datasource": {
@@ -9162,7 +9162,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "table",
               "rawSql": "\tSELECT\r\n    count() as count, http_user_agent as UA\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and client_ip = '${cip}'\r\n\tGROUP BY http_user_agent\r\n\torder by count desc",
               "refId": "A"
@@ -9336,7 +9336,7 @@
               }
             ]
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "13.4.0",
           "targets": [
             {
               "datasource": {
@@ -9355,7 +9355,7 @@
                   "table": ""
                 }
               },
-              "pluginVersion": "4.5.1",
+              "pluginVersion": "4.25.0",
               "queryType": "table",
               "rawSql": "\tSELECT\r\n    COUNT() AS PV, COUNT(DISTINCT `path`) as \"请求URL数\",avg(responsetime) as \"平均响应\",sum(response_length) as \"接收数据量\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and client_ip = '${cip}'\r\n\tGROUP BY client_region,client_city,http_user_agent",
               "refId": "A"
@@ -9509,7 +9509,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -9528,7 +9528,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, upstreamhost, count() / ${cal_interval} AS qps\r\n\tFROM ${project}\r\n\tWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and path='${uri}'\r\n\tGROUP BY time,upstreamhost\r\n  order by time",
           "refId": "A"
@@ -9551,7 +9551,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\tSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time, count() / ${cal_interval} AS qps,'整体'\r\n\tFROM ${project}\r\n\tWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and path='${uri}'\r\n\tGROUP BY time\r\n  order by time",
           "refId": "B"
@@ -9760,7 +9760,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -9780,7 +9780,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\r\nSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.99)(responsetime) as P99\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and path='${uri}'\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
           "refId": "A"
@@ -9803,7 +9803,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\r\nSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.90)(responsetime) as P90\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and path='${uri}'\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
           "refId": "B"
@@ -9826,7 +9826,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\r\nSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.50)(responsetime) as P50\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and path='${uri}'\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
           "refId": "D"
@@ -9849,7 +9849,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\r\nSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.75)(responsetime) as P75\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and path='${uri}'\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
           "refId": "E"
@@ -9872,7 +9872,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "\r\nSELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,\r\n  quantileExact(0.95)(responsetime) as P95\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and path='${uri}'\r\nGROUP BY time\r\nORDER BY time\r\n\r\n\r\n",
           "refId": "F"
@@ -9894,7 +9894,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,avg(responsetime) as \"平均\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and path='${uri}'\r\nGROUP BY time\r\nORDER BY time",
           "refId": "C"
@@ -10018,7 +10018,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -10037,7 +10037,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,upstreamhost,avg(responsetime) as rt\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and path='${uri}'\r\nGROUP BY time,upstreamhost\r\nORDER BY time",
           "refId": "all"
@@ -10060,7 +10060,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT toStartOfInterval(timestamp, INTERVAL ${cal_interval} SECOND) AS time,avg(responsetime) as rt, '整体'\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and path='${uri}'\r\nGROUP BY time\r\nORDER BY time",
           "refId": "A"
@@ -10206,7 +10206,7 @@
           "sort": "desc"
         }
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -10225,7 +10225,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "timeseries",
           "rawSql": "SELECT\r\n  toStartOfMinute(timestamp) as time,\r\n  count() as value,toString(status) as \"状态\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and path='${uri}'\r\nGROUP BY time,status\r\nORDER BY time\r\n",
           "refId": "A"
@@ -10528,7 +10528,7 @@
           }
         ]
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -10547,7 +10547,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "logs",
           "rawSql": "  SELECT\r\n      timestamp,\r\n      domain,\r\n      status,\r\n      request_method,\r\n      responsetime,\r\n      client_ip,\r\n      client_city,\r\n      app_id,\r\n      tenant_id,\r\n      platform_id,\r\n      version,\r\n      upstreamhost,\r\n      server_ip,\r\n      upstreamtime,\r\n      request_length,\r\n      response_length,\r\n      query\r\n  FROM ${project}\r\n  PREWHERE $__timeFilter(timestamp)\r\n      and ${server_ip}\r\n      and ${domain}\r\n      and ${status}\r\n      and path='${uri}'\r\n  ORDER BY timestamp DESC\r\n  LIMIT 100",
           "refId": "A"
@@ -10732,7 +10732,7 @@
           }
         ]
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -10751,7 +10751,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "\tSELECT\r\n\t  client_ip as \"用户IP\", \r\n    COUNT() AS PV, avg(responsetime) as \"平均响应时间\"\r\n\tFROM ${project}\r\n\tPREWHERE $__timeFilter(timestamp) and ${server_ip} and ${domain} and ${status} and path='${uri}'\r\n\tGROUP BY client_ip\r\n  order by PV DESC\r\n\tLIMIT 30;",
           "refId": "A"
@@ -11142,7 +11142,7 @@
           }
         ]
       },
-      "pluginVersion": "4.5.1",
+      "pluginVersion": "13.4.0",
       "targets": [
         {
           "datasource": {
@@ -11161,7 +11161,7 @@
               "table": ""
             }
           },
-          "pluginVersion": "4.5.1",
+          "pluginVersion": "4.25.0",
           "queryType": "table",
           "rawSql": "  SELECT\r\n      timestamp,\r\n      domain,\r\n      path,\r\n      status,\r\n      business_code,\r\n      request_method,\r\n      responsetime,\r\n      client_ip,\r\n      client_city,\r\n      user_id,\r\n      user_type,\r\n      app_id,\r\n      tenant_id,\r\n      platform_id,\r\n      version,\r\n      upstreamhost,\r\n      server_ip,\r\n      upstreamtime,\r\n      request_length,\r\n      response_length,\r\n      query\r\n  FROM ${project}\r\n  PREWHERE $__timeFilter(timestamp)\r\n      and ${server_ip}\r\n      and ${domain}\r\n      and ${status}\r\n  ORDER BY timestamp DESC\r\n  LIMIT 500",
           "refId": "A"

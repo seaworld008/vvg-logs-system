@@ -1,0 +1,82 @@
+[Global]
+RunMode = "release"
+
+[Log]
+Dir = "logs"
+Level = "INFO"
+Output = "stdout"
+
+[HTTP]
+Host = "0.0.0.0"
+Port = 17000
+PrintAccessLog = false
+PProf = false
+ExposeMetrics = false
+ShutdownTimeout = 30
+MaxContentLength = 67108864
+ReadTimeout = 20
+WriteTimeout = 40
+IdleTimeout = 120
+
+[HTTP.APIForAgent]
+Enable = true
+[HTTP.APIForAgent.BasicAuth]
+collector = "$agent"
+
+[HTTP.APIForService]
+Enable = false
+
+[HTTP.JWTAuth]
+AccessExpired = 60
+RefreshExpired = 1440
+RedisKeyPrefix = "/jwt/"
+
+[HTTP.ProxyAuth]
+Enable = false
+
+[HTTP.TokenAuth]
+Enable = false
+
+[HTTP.A2A]
+Disable = true
+DisableMCP = true
+
+[DB]
+DBType = "mysql"
+DSN = "n9e:$mysql@tcp(mysql:3306)/n9e_v6?charset=utf8mb4&collation=utf8mb4_general_ci&parseTime=True&loc=Local"
+MaxLifetime = 7200
+MaxOpenConns = 50
+MaxIdleConns = 10
+
+[Redis]
+Address = "redis:6379"
+RedisType = "standalone"
+Password = "$redis"
+
+[Alert.Heartbeat]
+IP = "nightingale"
+Interval = 1000
+EngineName = "default"
+
+[Center]
+MetricsYamlFile = "./etc/metrics.yaml"
+I18NHeaderKey = "X-Language"
+
+[Center.AnonymousAccess]
+PromQuerier = false
+AlertDetail = false
+
+[EmbeddedTSDB]
+Enable = false
+
+[Pushgw]
+LabelRewrite = true
+ForceUseServerTS = true
+
+[[Pushgw.Writers]]
+Url = "http://victoriametrics:8428/api/v1/write"
+BasicAuthUser = "n9e"
+BasicAuthPass = "$vm"
+
+[Ibex]
+Enable = false

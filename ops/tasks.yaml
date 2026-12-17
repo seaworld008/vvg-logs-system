@@ -1,0 +1,45 @@
+deploy:
+  title: 新建日志链路
+  guides: [docs/getting-started.md, docs/log-pipeline-selection.md, docs/host-log-inventory-lifecycle.md]
+  check: python3 scripts/smoke-direct.py
+  accept: 记录测试标记、原文命中数、轮转后下一条记录与采集位点。
+inspect:
+  title: 盘点和服务覆盖
+  guides: [docs/operations/upgrade.md, docs/service-coverage.md, .agents/skills/vvg-service-coverage/SKILL.md]
+  check: python3 scripts/ops.py list
+  accept: 按预期服务和实际所有者核对，单列闲置、失联、共享依赖和未验证节点。
+upgrade:
+  title: 周期升级与回退
+  guides: [docs/operations/upgrade.md, docs/vector-064-upgrade.md, docs/operations/lessons.md]
+  check: python3 scripts/ops.py versions
+  accept: 每批写入成功、队列回落、版本与挂载匹配，历史查询可用且回退副本验证通过。
+incident:
+  title: 日志中断、拒写和重复
+  guides: [docs/operations/lessons.md, docs/troubleshooting.md, docs/vector-victorialogs-latency-runbook.md, docs/automq-log-buffer-runbook.md]
+  check: python3 scripts/ops.py lessons
+  accept: 核对故障窗口的源与目标差集、重复键、最新时刻和错误增量。
+performance:
+  title: 内存、查询性能与容量
+  guides: [docs/vector-memory-and-recovery-runbook.md, docs/performance-tuning-balanced-load-runbook.md, docs/grafana-victorialogs-query-performance-runbook.md, docs/capacity-planning.md]
+  check: bash scripts/validate-configs.sh --static
+  accept: 同负载比较工作集、CPU、积压斜率、写入延迟和查询 P95，记录预热和峰值窗口。
+monitoring:
+  title: 部署夜莺和接入指标
+  guides: [docker-compose/nightingale/README.md, docs/operations/monitoring.md]
+  check: docker compose -f docker-compose/nightingale/docker-compose.yml --env-file docker-compose/nightingale/env.example config -q
+  accept: 各平台采集器版本可核，远写成功数增加，样本时效正常且历史指标可查。
+alerts:
+  title: 配置告警和验证恢复
+  guides: [docs/operations/monitoring.md, docker-compose/nightingale/monitoring/README.md, docker-compose/automq/monitoring/README.md, docker-compose/victorialogs/monitoring/README.md]
+  check: python3 scripts/ops.py check
+  accept: 独立测试组验证触发、去重、恢复和缺失目标，核对接收范围。
+dashboard:
+  title: 日志检索、访问分析和夜莺大屏
+  guides: [docs/grafana-victorialogs-log-search-dashboard-guide.md, docs/nginx-access.md, docs/access-analytics.md, docker-compose/nightingale/monitoring/README.md]
+  check: node scripts/validate-vvg-message-filter.mjs
+  accept: 复查 UID、变量、空值、实际查询、时间范围、导入后的回读与原版本恢复。
+learn:
+  title: 把现场经验写入下次巡检
+  guides: [docs/operations/upgrade.md, docs/operations/lessons.md, CONTRIBUTING.md]
+  check: python3 scripts/ops.py check
+  accept: 复盘可按症状检索，手册、检查和合成回归随同一个 PR 交付。

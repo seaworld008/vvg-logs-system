@@ -68,8 +68,10 @@ validate_static() {
     "AutoMQ secrets are ignored"
   require_literal ".gitignore" 'docker-compose/automq/runtime/' \
     "Rendered AutoMQ configuration is ignored"
-  require_literal "${env}" 'AUTOMQ_IMAGE=registry.example.com/observability/automq:1.7.4@sha256:' \
-    "AutoMQ image uses stable 1.7.4 and requires a digest"
+  require_literal "${env}" 'AUTOMQ_IMAGE=registry.example.com/observability/automq:1.7.5@sha256:d9b314023215ceddc70b350f5cce72aa6ed8dd5a2e5c2b03ae17630548e19853' \
+    "AutoMQ image pins the 1.7.5 Linux AMD64 digest"
+  require_literal "${env}" 'VMAGENT_IMAGE=registry.example.com/observability/victoriametrics/vmagent:v1.158.0@sha256:81e54ab4b5b7a08ec5bf3056e2e4cf110374e7d7b96824e322f36314c90e30f5' \
+    "vmagent image pins the v1.158.0 Linux AMD64 digest"
   require_literal "${env}" 'VECTOR_IMAGE=registry.example.com/observability/timberio/vector:0.64.0-alpine@sha256:' \
     "AutoMQ consumers pin Vector 0.64.0 by digest"
   forbid_regex "${env}" '(^|[=:])[^#[:space:]]*latest([[:space:]]|$)' \
@@ -339,17 +341,17 @@ PY
       fail "Nightingale AutoMQ dashboard must be freshly rendered"
     fi
     if node scripts/vendor-victorialogs-dashboard.mjs --check; then
-      pass "VictoriaLogs dashboard matches the official v1.55.0 artifact"
+      pass "VictoriaLogs dashboard matches the official v1.56.0 artifact"
     else
       fail "VictoriaLogs dashboard provenance or structure is invalid"
     fi
   else
     pass "Node unavailable; Nightingale dashboard passed structural validation"
     if printf '%s  %s\n' \
-      'a55b8f6910d6fd25bc8975980efb27285aaa96e79a4ce3fc24b4dc772917202c' \
+      'c8a6cd53a7f84c197cb51285b521759864a3ed0d292483389fe08b9dedf54291' \
       'docker-compose/victorialogs/monitoring/grafana/victorialogs-v1.55.0.json' \
       | sha256sum -c - >/dev/null; then
-      pass "VictoriaLogs dashboard matches the official v1.55.0 SHA-256"
+      pass "VictoriaLogs dashboard matches the official v1.56.0 SHA-256"
     else
       fail "VictoriaLogs dashboard SHA-256 is invalid"
     fi

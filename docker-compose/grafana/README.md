@@ -2,7 +2,9 @@
 
 [首次部署](../../docs/getting-started.md) · [访问分析](routes/gateway-clickhouse/README.md) · [双实例与共享数据库](../../docs/cluster-ha.md) · [服务目录](service-catalog/README.md)
 
-当前验证基线：Grafana `13.3.2-ubuntu`、VictoriaLogs 数据源插件 `0.35.0`（官方签名 Release SHA-256 校验，需搭配 VictoriaLogs `v1.54.0+`）、Business Text 插件 `6.3.0`。
+**从旧 Compose 迁移**　默认改为逐文件只读挂载仓库内两个 Dashboard 文件和一个数据源文件，Gateway 覆盖文件可以并列挂载。若旧目录有自定义文件，先在私有 override 中逐项加入并对比展开结果，避免遗漏。替换单文件 inode 后需重建对应容器才能切换挂载。仅更新大屏优先使用原有 API 发布渠道，避免双重管理。
+
+当前验证基线：Grafana `13.4.0-ubuntu`、VictoriaLogs 数据源插件 `0.36.1`（官方签名 Release SHA-256 校验，需搭配 VictoriaLogs `v1.54.0+`）、Business Text 插件 `6.3.1`。
 
 Grafana 镜像和插件采用两个独立的固定版本。插件先发布到宿主机版本目录，再以只读方式挂载；生产容器启动时不会联网安装或更新插件，避免插件下载卡住后 Grafana 无法监听。
 
@@ -93,7 +95,7 @@ Dashboard provider 每 10 秒扫描一次目录。新增或更新 JSON 后无需
 
 仓库不提供第二套 Grafana服务。需要 Gateway结构化日志大屏时，在本 Compose上叠加
 `routes/gateway-clickhouse/compose.override.example.yml`，并发布包含
-`grafana-clickhouse-datasource@4.5.1` 的新插件 release。默认 VVG-only 配置不加载
+`grafana-clickhouse-datasource@4.25.0` 的新插件 release。默认 VVG-only 配置不加载
 Gateway datasource，也不会要求 ClickHouse密码。
 
 ```bash

@@ -1,7 +1,7 @@
 {
-  "name": "VictoriaLogs 生产监控（官方 v1.55.0 单机版）",
-  "tags": "victorialogs production official v1.55.0",
-  "note": "VictoriaMetrics 官方随 VictoriaLogs v1.55.0 发布的单机监控大屏；75 个面板覆盖可用性、写入、查询、丢弃、Fsync 耗时、压缩比、存储、合并、CPU、内存、磁盘 I/O 与进程状态。仅将 Grafana table 面板转换为夜莺原生 barGauge。",
+  "name": "VictoriaLogs 生产监控（官方 v1.56.0 单机版）",
+  "tags": "victorialogs production official v1.56.0",
+  "note": "VictoriaMetrics 官方随 VictoriaLogs v1.56.0 发布的单机监控大屏；75 个面板覆盖可用性、写入、查询、丢弃、Fsync 耗时、压缩比、存储、合并、CPU、内存、磁盘 I/O 与进程状态。仅将 Grafana table 面板转换为夜莺原生 barGauge。",
   "ident": "victorialogs-production-monitoring",
   "uuid": 1788508003000001,
   "configs": {
@@ -2990,7 +2990,7 @@
             "targets": [
               {
                 "refId": "A",
-                "expr": "sum(rate(vl_http_requests_total{job=~\"$job\", instance=~\"$instance\",path=~\"^/(internal/)?insert.*\"}[$__rate_interval])) by (path)",
+                "expr": "sum(rate(vl_http_requests_total{job=~\"$job\", instance=~\"$instance\",path=~\"^/(internal/(rpc/)?)?insert.*\"}[$__rate_interval])) by (path)",
                 "legend": "{{path}}"
               }
             ],
@@ -3051,7 +3051,7 @@
             "targets": [
               {
                 "refId": "A",
-                "expr": "max(vl_http_request_duration_seconds{job=~\"$job\", instance=~\"$instance\", quantile=\"0.99\", path=~\"^/(internal/)?insert.*\"}) by (path)",
+                "expr": "max(vl_http_request_duration_seconds{job=~\"$job\", instance=~\"$instance\", quantile=\"0.99\", path=~\"^/(internal/(rpc/)?)?insert.*\"}) by (path)",
                 "legend": "{{path}}"
               }
             ],
@@ -3112,7 +3112,7 @@
             "targets": [
               {
                 "refId": "A",
-                "expr": "max(vl_http_request_duration_seconds{job=~\"$job\", instance=~\"$instance\", quantile=\"0.99\", path=~\"^/(internal/)?insert.*\"}) by (path)",
+                "expr": "max(vl_http_request_duration_seconds{job=~\"$job\", instance=~\"$instance\", quantile=\"0.99\", path=~\"^/(internal/(rpc/)?)?insert.*\"}) by (path)",
                 "legend": "{{path}}"
               }
             ],
@@ -3499,7 +3499,7 @@
             "targets": [
               {
                 "refId": "A",
-                "expr": "sum(rate(vl_http_requests_total{job=~\"$job\", instance=~\"$instance\",path=~\"^/(internal/)?select.*\"}[$__rate_interval])) by (path)",
+                "expr": "sum(rate(vl_http_requests_total{job=~\"$job\", instance=~\"$instance\",path=~\"^/(internal/(rpc/)?)?select.*\"}[$__rate_interval])) by (path)",
                 "legend": "{{path}}"
               }
             ],
@@ -3560,7 +3560,7 @@
             "targets": [
               {
                 "refId": "A",
-                "expr": "max(vl_http_request_duration_seconds{job=~\"$job\", instance=~\"$instance\", quantile=\"0.99\", path=~\"^/(internal/)?select.*\"}) by (path)",
+                "expr": "max(vl_http_request_duration_seconds{job=~\"$job\", instance=~\"$instance\", quantile=\"0.99\", path=~\"^/(internal/(rpc/)?)?select.*\"}) by (path)",
                 "legend": "{{path}}"
               }
             ],

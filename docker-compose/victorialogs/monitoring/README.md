@@ -1,17 +1,17 @@
 # VictoriaLogs monitoring assets
 
 `grafana/victorialogs-v1.55.0.json` is the official VictoriaLogs single-node
-dashboard published with VictoriaLogs `v1.55.0`. It is vendored byte-for-byte
+dashboard published with VictoriaLogs `v1.56.0`. Both JSON paths retain the original v1.55.0 filename for existing imports. It is vendored byte-for-byte
 from:
 
 ```text
-https://github.com/VictoriaMetrics/VictoriaLogs/blob/v1.55.0/dashboards/victorialogs.json
+https://github.com/VictoriaMetrics/VictoriaLogs/blob/v1.56.0/dashboards/victorialogs.json
 ```
 
 Expected SHA-256:
 
 ```text
-a55b8f6910d6fd25bc8975980efb27285aaa96e79a4ce3fc24b4dc772917202c
+c8a6cd53a7f84c197cb51285b521759864a3ed0d292483389fe08b9dedf54291
 ```
 
 The dashboard contains 75 panels covering availability, ingestion, query

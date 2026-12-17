@@ -1,0 +1,351 @@
+rule_files: [alert-rules.yml]
+evaluation_interval: 1m
+tests:
+  # 同实例另一目的端一直发送，同目的端另一实例也在发送。积压降为零后恢复。
+  - interval: 1m
+    input_series:
+      - series: 'vmagent_remotewrite_pending_data_bytes{job="automq-vmagent",instance="a",url="alpha",path="queue"}'
+        values: '70000000+0x11 0+0x6'
+      - series: 'vmagent_remotewrite_bytes_sent_total{job="automq-vmagent",instance="a",url="alpha"}'
+        values: '100+0x11 110+10x6'
+      - series: 'vmagent_remotewrite_pending_data_bytes{job="automq-vmagent",instance="a",url="beta",path="queue"}'
+        values: '100+0x18'
+      - series: 'vmagent_remotewrite_bytes_sent_total{job="automq-vmagent",instance="a",url="beta"}'
+        values: '0+10x18'
+      - series: 'vmagent_remotewrite_pending_data_bytes{job="automq-vmagent",instance="b",url="alpha",path="queue"}'
+        values: '100+0x18'
+      - series: 'vmagent_remotewrite_bytes_sent_total{job="automq-vmagent",instance="b",url="alpha"}'
+        values: '0+10x18'
+    alert_rule_test:
+      - alertname: VMAgentRemoteWriteBacklog
+        eval_time: 9m
+        exp_alerts: []
+      - alertname: VMAgentRemoteWriteBacklog
+        eval_time: 10m
+        exp_alerts:
+          - exp_labels: {severity: warning, job: "automq-vmagent", instance: "a", url: "alpha", path: "queue"}
+            exp_annotations: {summary: vmagent 单队列持续积压超过 64 MiB}
+      - alertname: VMAgentRemoteWriteStalled
+        eval_time: 10m
+        exp_alerts:
+          - exp_labels: {severity: critical, job: "automq-vmagent", instance: "a", url: "alpha", path: "queue"}
+            exp_annotations: {summary: vmagent 有积压且发送字节停止增长}
+      - alertname: VMAgentRemoteWriteBacklog
+        eval_time: 13m
+        exp_alerts: []
+      - alertname: VMAgentRemoteWriteStalled
+        eval_time: 13m
+        exp_alerts: []
+
+  # 发送降速只有伴随积压增加才告警，恢复后解除。
+  - interval: 1m
+    input_series:
+      - series: 'vmagent_remotewrite_bytes_sent_total{job="automq-vmagent",instance="a",url="alpha"}'
+        values: '0+100x10 1010+10x8 1200+100x6'
+      - series: 'vmagent_remotewrite_pending_data_bytes{job="automq-vmagent",instance="a",url="alpha",path="queue"}'
+        values: '0+10x19 0+0x5'
+      - series: 'vmagent_remotewrite_bytes_sent_total{job="automq-vmagent",instance="a",url="beta"}'
+        values: '0+100x10 1010+10x8 1200+100x6'
+      - series: 'vmagent_remotewrite_pending_data_bytes{job="automq-vmagent",instance="a",url="beta",path="queue"}'
+        values: '500-10x24'
+    alert_rule_test:
+      - alertname: VMAgentRemoteWriteSlow
+        eval_time: 10m
+        exp_alerts: []
+      - alertname: VMAgentRemoteWriteSlow
+        eval_time: 18m
+        exp_alerts:
+          - exp_labels: {severity: warning, job: "automq-vmagent", instance: "a", url: "alpha"}
+            exp_annotations: {summary: vmagent 发送速率低于此前的两成且积压增长}
+      - alertname: VMAgentRemoteWriteSlow
+        eval_time: 23m
+        exp_alerts: []
+
+  # 首次出现的 413、历史常量、其他状态、重置归零及重置后的新增丢弃。
+  - interval: 1m
+    input_series:
+      - series: 'vmagent_remotewrite_bytes_sent_total{job="automq-vmagent",instance="a",url="alpha"}'
+        values: '0+10x20'
+      - series: 'vmagent_remotewrite_requests_total{job="automq-vmagent",instance="a",url="alpha",status_code="413"}'
+        values: '_ _ _ _ _ _ 1+0x12'
+      - series: 'vmagent_remotewrite_requests_total{job="automq-vmagent",instance="a",url="alpha",status_code="2XX"}'
+        values: '0+20x18'
+      - series: 'vmagent_remotewrite_bytes_sent_total{job="automq-vmagent",instance="a",url="beta"}'
+        values: '0+10x20'
+      - series: 'vmagent_remotewrite_requests_total{job="automq-vmagent",instance="a",url="beta",status_code="413"}'
+        values: '8+0x6 0+0x11'
+      - series: 'vm_persistentqueue_bytes_dropped_total{job="automq-vmagent",instance="a",name="alpha",path="queue"}'
+        values: '20+0x3 0+0x4 8+0x9'
+    alert_rule_test:
+      - alertname: VMAgentRemoteWrite413
+        eval_time: 2m
+        exp_alerts: []
+      - alertname: VMAgentRemoteWrite413
+        eval_time: 7m
+        exp_alerts:
+          - exp_labels: {severity: critical, job: "automq-vmagent", instance: "a", url: "alpha", status_code: "413"}
+            exp_annotations: {summary: vmagent 远写请求被拒绝 HTTP 413}
+      - alertname: VMAgentRemoteWrite413
+        eval_time: 13m
+        exp_alerts: []
+      - alertname: VMAgentPersistentQueueDropped
+        eval_time: 6m
+        exp_alerts: []
+      - alertname: VMAgentPersistentQueueDropped
+        eval_time: 11m
+        exp_alerts:
+          - exp_labels: {severity: critical, job: "automq-vmagent", instance: "a", name: "alpha", path: "queue"}
+            exp_annotations: {summary: vmagent 持久队列发生字节丢弃}
+      - alertname: VMAgentPersistentQueueDropped
+        eval_time: 16m
+        exp_alerts: []
+
+  # 已有 413 计数器重置后再次增加。
+  - interval: 1m
+    input_series:
+      - series: 'vmagent_remotewrite_requests_total{job="automq-vmagent",instance="a",url="alpha",status_code="413"}'
+        values: '9+0x4 0 0 1+0x8'
+    alert_rule_test:
+      - alertname: VMAgentRemoteWrite413
+        eval_time: 6m
+        exp_alerts: []
+      - alertname: VMAgentRemoteWrite413
+        eval_time: 9m
+        exp_alerts:
+          - exp_labels: {severity: critical, job: "automq-vmagent", instance: "a", url: "alpha", status_code: "413"}
+            exp_annotations: {summary: vmagent 远写请求被拒绝 HTTP 413}
+      - alertname: VMAgentRemoteWrite413
+        eval_time: 15m
+        exp_alerts: []
+
+  # Prometheus 高水位按实例一对多匹配，等待、失败和丢弃分别判断。
+  - interval: 1m
+    input_series:
+      - series: 'prometheus_remote_storage_highest_timestamp_in_seconds{job="prometheus",instance="p"}'
+        values: '1000+60x18'
+      - series: 'prometheus_remote_storage_queue_highest_sent_timestamp_seconds{job="prometheus",instance="p",remote_name="one",url="alpha"}'
+        values: '600+60x11 1720+60x6'
+      - series: 'prometheus_remote_storage_queue_highest_sent_timestamp_seconds{job="prometheus",instance="p",remote_name="two",url="beta"}'
+        values: '990+60x18'
+      - series: 'prometheus_remote_storage_samples_pending{job="prometheus",instance="p",remote_name="one",url="alpha"}'
+        values: '20000+0x11 0+0x6'
+      - series: 'prometheus_remote_storage_samples_total{job="prometheus",instance="p",remote_name="one",url="alpha"}'
+        values: '10+0x11 11+1x6'
+      - series: 'prometheus_remote_storage_samples_pending{job="prometheus",instance="p",remote_name="two",url="beta"}'
+        values: '1+0x18'
+      - series: 'prometheus_remote_storage_samples_total{job="prometheus",instance="p",remote_name="two",url="beta"}'
+        values: '10+1x18'
+      - series: 'prometheus_remote_storage_samples_failed_total{job="prometheus",instance="p",remote_name="one",url="alpha"}'
+        values: '4+0x3 0+0x3 1+0x10'
+      - series: 'prometheus_remote_storage_samples_dropped_total{job="prometheus",instance="p",remote_name="two",url="beta",reason="synthetic"}'
+        values: '0+0x7 1+0x10'
+    alert_rule_test:
+      - alertname: PrometheusRemoteWriteFailed
+        eval_time: 6m
+        exp_alerts: []
+      - alertname: PrometheusRemoteWriteFailed
+        eval_time: 10m
+        exp_alerts:
+          - exp_labels: {severity: critical, job: "prometheus", instance: "p", remote_name: "one", url: "alpha"}
+            exp_annotations: {summary: Prometheus 远写出现不可恢复的样本发送失败}
+      - alertname: PrometheusRemoteWriteDropped
+        eval_time: 10m
+        exp_alerts:
+          - exp_labels: {severity: warning, job: "prometheus", instance: "p", remote_name: "two", url: "beta", reason: "synthetic"}
+            exp_annotations: {summary: Prometheus 远写丢弃样本，请核对过滤策略和原因}
+      - alertname: PrometheusRemoteWriteBacklog
+        eval_time: 10m
+        exp_alerts:
+          - exp_labels: {severity: warning, job: "prometheus", instance: "p", remote_name: "one", url: "alpha"}
+            exp_annotations: {summary: Prometheus 单个远写队列持续积压超过一万样本}
+      - alertname: PrometheusRemoteWriteStalled
+        eval_time: 10m
+        exp_alerts:
+          - exp_labels: {severity: critical, job: "prometheus", instance: "p", remote_name: "one", url: "alpha"}
+            exp_annotations: {summary: Prometheus 有积压且远写样本计数停止增长}
+      - alertname: PrometheusRemoteWriteLag
+        eval_time: 10m
+        exp_alerts:
+          - exp_labels: {severity: warning, job: "prometheus", instance: "p", remote_name: "one", url: "alpha"}
+            exp_annotations: {summary: Prometheus 远写队列时间戳落后输入超过两分钟}
+      - alertname: PrometheusRemoteWriteFailed
+        eval_time: 16m
+        exp_alerts: []
+      - alertname: PrometheusRemoteWriteDropped
+        eval_time: 16m
+        exp_alerts: []
+      - alertname: PrometheusRemoteWriteBacklog
+        eval_time: 16m
+        exp_alerts: []
+      - alertname: PrometheusRemoteWriteStalled
+        eval_time: 16m
+        exp_alerts: []
+      - alertname: PrometheusRemoteWriteLag
+        eval_time: 16m
+        exp_alerts: []
+
+  # 一台抓取失败，一台从发现中消失，健康同伴不能掩盖故障，随后恢复。
+  - interval: 1m
+    input_series:
+      - series: 'up{job="automq-vmagent",instance="a"}'
+        values: '1 0+0x7 1+0x4'
+      - series: 'up{job="automq-vmagent",instance="b"}'
+        values: '1 1 stale _ _ _ _ _ _ 1+0x3'
+      - series: 'up{job="automq-vmagent",instance="c"}'
+        values: '1+0x12'
+      - series: 'up{job="prometheus",instance="p"}'
+        values: '1+0x12'
+      - series: 'up{job="unrelated",instance="d"}'
+        values: '0+0x12'
+    alert_rule_test:
+      - alertname: NightingaleTargetDown
+        eval_time: 2m
+        exp_alerts: []
+      - alertname: NightingaleTargetDown
+        eval_time: 4m
+        exp_alerts:
+          - exp_labels: {severity: critical, job: "automq-vmagent", instance: "a"}
+            exp_annotations: {summary: 监控目标持续抓取失败}
+      - alertname: NightingaleTargetMissing
+        eval_time: 5m
+        exp_alerts: []
+      - alertname: NightingaleTargetMissing
+        eval_time: 8m
+        exp_alerts:
+          - exp_labels: {severity: critical, job: "automq-vmagent", instance: "b"}
+            exp_annotations: {summary: 最近一小时出现过的目标已连续五分钟没有 up 样本}
+      - alertname: NightingaleWriterJobMissing
+        eval_time: 8m
+        exp_alerts: []
+      - alertname: NightingaleTargetDown
+        eval_time: 11m
+        exp_alerts: []
+      - alertname: NightingaleTargetMissing
+        eval_time: 11m
+        exp_alerts: []
+
+  # 整类任务从未出现，另一类抓取正常但未暴露队列指标。
+  - interval: 1m
+    input_series:
+      - series: 'up{job="prometheus",instance="p"}'
+        values: '1+0x10'
+      - series: 'prometheus_remote_storage_samples_pending{job="prometheus",instance="p",remote_name="one",url="alpha"}'
+        values: '_ _ _ _ _ 0+0x5'
+    alert_rule_test:
+      - alertname: NightingaleWriterJobMissing
+        eval_time: 4m
+        exp_alerts:
+          - exp_labels: {severity: critical, writer: "vmagent"}
+            exp_annotations: {summary: 必需的远写采集任务整体缺失}
+      - alertname: NightingaleWriterMetricsMissing
+        eval_time: 4m
+        exp_alerts:
+          - exp_labels: {severity: warning, job: "prometheus", instance: "p"}
+            exp_annotations: {summary: 抓取成功但写入器没有远写队列指标}
+      - alertname: NightingaleWriterMetricsMissing
+        eval_time: 9m
+        exp_alerts: []
+
+  # Prometheus 任务缺失，vmagent 正常采集。
+  - interval: 1m
+    input_series:
+      - series: 'up{job="automq-vmagent",instance="a"}'
+        values: '1+0x10'
+      - series: 'vmagent_remotewrite_pending_data_bytes{job="automq-vmagent",instance="a",url="alpha",path="queue"}'
+        values: '0+0x10'
+      - series: 'vmagent_remotewrite_bytes_sent_total{job="automq-vmagent",instance="a",url="alpha"}'
+        values: '0+0x10'
+    alert_rule_test:
+      - alertname: NightingaleWriterJobMissing
+        eval_time: 4m
+        exp_alerts:
+          - exp_labels: {severity: critical, job: "prometheus", writer: "prometheus"}
+            exp_annotations: {summary: 必需的远写采集任务整体缺失}
+      - alertname: NightingaleWriterMetricsMissing
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: VMAgentRemoteWriteStalled
+        eval_time: 5m
+        exp_alerts: []
+
+  # 新版队列时间戳优先于实例值，避免将过滤后的慢输入判为发送延迟。
+  - interval: 1m
+    input_series:
+      - series: 'prometheus_remote_storage_highest_timestamp_in_seconds{job="prometheus",instance="p"}'
+        values: '1000+60x15'
+      - series: 'prometheus_remote_storage_queue_highest_timestamp_seconds{job="prometheus",instance="p",remote_name="one",url="alpha"}'
+        values: '1000+60x15'
+      - series: 'prometheus_remote_storage_queue_highest_sent_timestamp_seconds{job="prometheus",instance="p",remote_name="one",url="alpha"}'
+        values: '600+60x15'
+      - series: 'prometheus_remote_storage_queue_highest_timestamp_seconds{job="prometheus",instance="p",remote_name="two",url="beta"}'
+        values: '600+60x15'
+      - series: 'prometheus_remote_storage_queue_highest_sent_timestamp_seconds{job="prometheus",instance="p",remote_name="two",url="beta"}'
+        values: '590+60x15'
+    alert_rule_test:
+      - alertname: PrometheusRemoteWriteLag
+        eval_time: 8m
+        exp_alerts:
+          - exp_labels: {severity: warning, job: "prometheus", instance: "p", remote_name: "one", url: "alpha"}
+            exp_annotations: {summary: Prometheus 远写队列时间戳落后输入超过两分钟}
+
+  # 同实例的其他队列有发送计数器，缺失的单条队列仍需报警。
+  - interval: 1m
+    input_series:
+      - series: 'vmagent_remotewrite_pending_data_bytes{job="automq-vmagent",instance="a",url="alpha",path="queue"}'
+        values: '1+0x10'
+      - series: 'vmagent_remotewrite_pending_data_bytes{job="automq-vmagent",instance="a",url="beta",path="queue"}'
+        values: '2+0x10'
+      - series: 'vmagent_remotewrite_bytes_sent_total{job="automq-vmagent",instance="a",url="beta"}'
+        values: '0+1x10'
+      - series: 'vmagent_remotewrite_bytes_sent_total{job="automq-vmagent",instance="a",url="alpha"}'
+        values: '_ _ _ _ _ 1+1x5'
+    alert_rule_test:
+      - alertname: NightingaleWriterCounterMissing
+        eval_time: 3m
+        exp_alerts:
+          - exp_labels: {severity: warning, job: "automq-vmagent", instance: "a", url: "alpha", path: "queue"}
+            exp_annotations: {summary: 远写队列存在但对应的发送计数器缺失}
+      - alertname: NightingaleWriterCounterMissing
+        eval_time: 8m
+        exp_alerts: []
+
+  # 持续重试与一次重试分开，停止重试后恢复。
+  - interval: 1m
+    input_series:
+      - series: 'prometheus_remote_storage_samples_retried_total{job="prometheus",instance="p",remote_name="one",url="alpha"}'
+        values: '0+1x12 12+0x8'
+      - series: 'prometheus_remote_storage_samples_retried_total{job="prometheus",instance="p",remote_name="two",url="beta"}'
+        values: '0 1+0x18'
+    alert_rule_test:
+      - alertname: PrometheusRemoteWriteRetries
+        eval_time: 8m
+        exp_alerts: []
+      - alertname: PrometheusRemoteWriteRetries
+        eval_time: 12m
+        exp_alerts:
+          - exp_labels: {severity: warning, job: "prometheus", instance: "p", remote_name: "one", url: "alpha"}
+            exp_annotations: {summary: Prometheus 远写样本持续重试}
+      - alertname: PrometheusRemoteWriteRetries
+        eval_time: 20m
+        exp_alerts: []
+
+  # 同名实例跨集群隔离，另一个集群的正常发送不能掩盖停发。
+  - interval: 1m
+    input_series:
+      - series: 'vmagent_remotewrite_pending_data_bytes{cluster="blue",job="vmagent",instance="a",url="alpha",path="queue"}'
+        values: '10+0x10'
+      - series: 'vmagent_remotewrite_bytes_sent_total{cluster="blue",job="vmagent",instance="a",url="alpha"}'
+        values: '100+0x10'
+      - series: 'vmagent_remotewrite_pending_data_bytes{cluster="green",job="vmagent",instance="a",url="alpha",path="queue"}'
+        values: '10+0x10'
+      - series: 'vmagent_remotewrite_bytes_sent_total{cluster="green",job="vmagent",instance="a",url="alpha"}'
+        values: '100+10x4 0+10x5'
+    alert_rule_test:
+      - alertname: VMAgentRemoteWriteStalled
+        eval_time: 4m
+        exp_alerts: []
+      - alertname: VMAgentRemoteWriteStalled
+        eval_time: 8m
+        exp_alerts:
+          - exp_labels: {severity: critical, cluster: blue, job: vmagent, instance: a, url: alpha, path: queue}
+            exp_annotations: {summary: vmagent 有积压且发送字节停止增长}

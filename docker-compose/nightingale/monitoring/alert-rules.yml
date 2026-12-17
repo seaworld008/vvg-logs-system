@@ -1,0 +1,147 @@
+# 约定见 README。多目的端保留原始队列标签，不能按 job 汇总后再判断。
+groups:
+  - name: nightingale-vmagent
+    interval: 1m
+    rules:
+      - alert: VMAgentRemoteWriteBacklog
+        expr: vmagent_remotewrite_pending_data_bytes{job=~"vmagent|.*-vmagent"} > 67108864
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: vmagent 单队列持续积压超过 64 MiB}
+
+      # pending 比 bytes_sent 多 path，两个目的端不能互相抵消。
+      - alert: VMAgentRemoteWriteStalled
+        expr: |
+          (min_over_time(vmagent_remotewrite_pending_data_bytes{job=~"vmagent|.*-vmagent"}[5m]) > 0)
+          and (vmagent_remotewrite_pending_data_bytes{job=~"vmagent|.*-vmagent"} offset 5m > 0)
+          and ignoring(path)
+          (increase(vmagent_remotewrite_bytes_sent_total{job=~"vmagent|.*-vmagent"}[5m]) == 0)
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: vmagent 有积压且发送字节停止增长}
+
+      - alert: VMAgentRemoteWriteSlow
+        expr: |
+          (rate(vmagent_remotewrite_bytes_sent_total{job=~"vmagent|.*-vmagent"}[5m]) > 0)
+          and (rate(vmagent_remotewrite_bytes_sent_total{job=~"vmagent|.*-vmagent"}[5m])
+            < 0.2 * rate(vmagent_remotewrite_bytes_sent_total{job=~"vmagent|.*-vmagent"}[5m] offset 10m))
+          and ignoring(path)
+          (delta(vmagent_remotewrite_pending_data_bytes{job=~"vmagent|.*-vmagent"}[5m]) > 0)
+        for: 3m
+        labels: {severity: warning}
+        annotations: {summary: vmagent 发送速率低于此前的两成且积压增长}
+
+      # 413 序列可能首次出现即为 1。第二支只在该序列此前未观测到时补报。
+      - alert: VMAgentRemoteWrite413
+        expr: |
+          (increase(vmagent_remotewrite_requests_total{job=~"vmagent|.*-vmagent",status_code="413"}[5m]) > 0)
+          or (
+            ((vmagent_remotewrite_requests_total{job=~"vmagent|.*-vmagent",status_code="413"} > 0)
+            unless present_over_time(vmagent_remotewrite_requests_total{job=~"vmagent|.*-vmagent",status_code="413"}[15m] offset 5m))
+            and ignoring(status_code) present_over_time(vmagent_remotewrite_bytes_sent_total{job=~"vmagent|.*-vmagent"}[5m] offset 5m)
+          )
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: vmagent 远写请求被拒绝 HTTP 413}
+
+      - alert: VMAgentPersistentQueueDropped
+        expr: increase(vm_persistentqueue_bytes_dropped_total{job=~"vmagent|.*-vmagent"}[5m]) > 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: vmagent 持久队列发生字节丢弃}
+
+  - name: nightingale-prometheus
+    interval: 1m
+    rules:
+      - alert: PrometheusRemoteWriteFailed
+        expr: increase(prometheus_remote_storage_samples_failed_total{job="prometheus"}[5m]) > 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: Prometheus 远写出现不可恢复的样本发送失败}
+
+      - alert: PrometheusRemoteWriteDropped
+        expr: increase(prometheus_remote_storage_samples_dropped_total{job="prometheus"}[5m]) > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: Prometheus 远写丢弃样本，请核对过滤策略和原因}
+
+      - alert: PrometheusRemoteWriteBacklog
+        expr: prometheus_remote_storage_samples_pending{job="prometheus"} > 10000
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: Prometheus 单个远写队列持续积压超过一万样本}
+
+      - alert: PrometheusRemoteWriteStalled
+        expr: |
+          (min_over_time(prometheus_remote_storage_samples_pending{job="prometheus"}[5m]) > 0)
+          and (prometheus_remote_storage_samples_pending{job="prometheus"} offset 5m > 0)
+          and (increase(prometheus_remote_storage_samples_total{job="prometheus"}[5m]) == 0)
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: Prometheus 有积压且远写样本计数停止增长}
+
+      - alert: PrometheusRemoteWriteLag
+        expr: |
+          (
+            (prometheus_remote_storage_queue_highest_timestamp_seconds{job="prometheus"}
+              - (prometheus_remote_storage_queue_highest_sent_timestamp_seconds{job="prometheus"} > 0))
+            or
+            (prometheus_remote_storage_highest_timestamp_in_seconds{job="prometheus"}
+              - ignoring(remote_name,url) group_right()
+              (prometheus_remote_storage_queue_highest_sent_timestamp_seconds{job="prometheus"} > 0))
+          ) > 120
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: Prometheus 远写队列时间戳落后输入超过两分钟}
+
+      - alert: PrometheusRemoteWriteRetries
+        expr: rate(prometheus_remote_storage_samples_retried_total{job="prometheus"}[5m]) > 0
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: Prometheus 远写样本持续重试}
+
+  - name: nightingale-scrape
+    interval: 1m
+    rules:
+      - alert: NightingaleTargetDown
+        expr: up{job=~"vmagent|.*-vmagent|prometheus|nightingale|victoriametrics|victorialogs|automq|automq-vector-.*|vector-.*"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: 监控目标持续抓取失败}
+
+      - alert: NightingaleTargetMissing
+        expr: |
+          present_over_time(up{job=~"vmagent|.*-vmagent|prometheus|nightingale|victoriametrics|victorialogs|automq|automq-vector-.*|vector-.*"}[1h])
+          unless present_over_time(up{job=~"vmagent|.*-vmagent|prometheus|nightingale|victoriametrics|victorialogs|automq|automq-vector-.*|vector-.*"}[5m])
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: 最近一小时出现过的目标已连续五分钟没有 up 样本}
+
+      # 两类写入器均启用时的基线。未部署某类时移除对应分支。
+      - alert: NightingaleWriterJobMissing
+        expr: |
+          label_replace(absent_over_time(up{job=~"vmagent|.*-vmagent"}[5m]), "writer", "vmagent", "job", ".*")
+          or label_replace(absent_over_time(up{job="prometheus"}[5m]), "writer", "prometheus", "job", ".*")
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: 必需的远写采集任务整体缺失}
+
+      - alert: NightingaleWriterMetricsMissing
+        expr: |
+          ((up{job=~"vmagent|.*-vmagent"} == 1)
+            unless ignoring(url,path) present_over_time(vmagent_remotewrite_pending_data_bytes{job=~"vmagent|.*-vmagent"}[5m]))
+          or ((up{job="prometheus"} == 1)
+            unless ignoring(remote_name,url) present_over_time(prometheus_remote_storage_samples_pending{job="prometheus"}[5m]))
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: 抓取成功但写入器没有远写队列指标}
+
+      - alert: NightingaleWriterCounterMissing
+        expr: |
+          (vmagent_remotewrite_pending_data_bytes{job=~"vmagent|.*-vmagent"}
+            unless ignoring(path) present_over_time(vmagent_remotewrite_bytes_sent_total{job=~"vmagent|.*-vmagent"}[5m]))
+          or (prometheus_remote_storage_samples_pending{job="prometheus"}
+            unless present_over_time(prometheus_remote_storage_samples_total{job="prometheus"}[5m]))
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: 远写队列存在但对应的发送计数器缺失}

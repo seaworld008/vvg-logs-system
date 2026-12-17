@@ -54,7 +54,7 @@ validate_static() {
   require_literal ".gitignore" 'k8s-deployment/vector/gateway/geoip/*.mmdb' \
     "Gateway GeoIP runtime data is ignored"
 
-  require_literal "${compose}" 'clickhouse-server:26.11.7.10-alpine' \
+  require_literal "${compose}" 'clickhouse-server:26.11.22.26-alpine' \
     "ClickHouse image uses the validated stable release"
   require_literal "${compose}" 'pull_policy: never' \
     "ClickHouse startup cannot pull online"
@@ -154,7 +154,7 @@ validate_static() {
 
   require_literal "${datasource}" 'uid: gateway-clickhouse' \
     "Grafana ClickHouse datasource UID is stable"
-  require_literal "${datasource}" 'version: 4.5.1' \
+  require_literal "${datasource}" 'version: 4.25.0' \
     "Grafana ClickHouse datasource plugin contract is pinned"
   require_literal "${datasource}" 'password: $CLICKHOUSE_GRAFANA_PASSWORD' \
     "Grafana datasource password comes from a secret environment variable"

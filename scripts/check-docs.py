@@ -38,6 +38,9 @@ def main():
             bad.append(f"Update docs/README.md {label} to {version}")
     for name in (
         "docs/README.md",
+        "AGENTS.md",
+        "docs/operations/upgrade.md",
+        "docker-compose/nightingale/README.md",
         "docs/cluster-ha.md",
         "docs/access-analytics.md",
         "docs/capacity-planning.md",

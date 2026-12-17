@@ -2,6 +2,10 @@
 
 本文面向后续 AI Agent 和运维自动化。目标是在没有本次会话上下文的情况下，也能安全、快速地部署或维护 Vector -> VictoriaLogs -> Grafana 日志系统。
 
+## 从现场任务开始
+
+运行 `python3 scripts/ops.py list` 和 `python3 scripts/ops.py plan TASK`，按输出读取任务手册。涉及多服务变更时，先使用[跨组件升级手册](operations/upgrade.md)明确顺序和回退。夜莺先看[实例部署](../docker-compose/nightingale/README.md)和[采集及告警](operations/monitoring.md)。复盘按[故障索引](operations/lessons.md)补充可复用检查。
+
 ## 1. 快速定位
 
 ### VVG 主系统
@@ -54,7 +58,7 @@
 
 ```text
 /data/grafana/plugins/releases/
-  grafana13.3.2-vl0.35.0-text6.3.0/
+  grafana13.4.0-vl0.36.1-text6.3.1/
     victoriametrics-logs-datasource/
     marcusolsson-dynamictext-panel/
     BUNDLE-MANIFEST
@@ -113,7 +117,7 @@ node scripts/render-vvg-message-filter.mjs
 node scripts/validate-vvg-message-filter.mjs
 ```
 
-当前 message 过滤器使用 Business Text 6.3.0。Business Forms 6.3.5 已实测不适合该交互，因为每个表单元素固定占一个 `InlineFieldRow`，无法实现操作符、输入框和删除按钮同一行。
+当前 message 过滤器使用 Business Text 6.3.1。Business Forms 6.3.5 已实测不适合该交互，因为每个表单元素固定占一个 `InlineFieldRow`，无法实现操作符、输入框和删除按钮同一行。
 
 “应用过滤时刷新到最新相对时间”的单轮查询实现已在 Grafana 12.4.4、13.2.0 和 13.3.2、Business Text 6.3.0 上通过浏览器请求级验证。兼容结论仅覆盖这组版本；升级任一组件后，必须重新验证标准 `now-N` 到 `now` 范围每次 Apply/Reset 恰好产生 4 个 `/api/ds/query` 请求，且第二次 Apply 的 `to` 大于第一次。
 

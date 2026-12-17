@@ -21,10 +21,10 @@ Vector 直写 VictoriaLogs/ClickHouse 配置，以减少组件与故障面；直
 
 ## 固定基线
 
-- AutoMQ `1.7.4`，执行时重新解析当前稳定版并排除 `rc/alpha/beta/nightly`；
+- AutoMQ `1.7.5`，执行时重新解析当前稳定版并排除 `rc/alpha/beta/nightly`；
 - Kafka protocol `3.9.1`；
 - Vector `0.64.0-alpine`；
-- vmagent `v1.147.0`；
+- vmagent `v1.158.0`；
 - vmagent 同时抓取 AutoMQ、Vector、宿主机、VictoriaLogs 与自身指标；
 - AutoMQ `3 CPU / 6 GiB`，官方 Tiny 内存参数（Heap 1 GiB、Direct Memory 1.5 GiB）；
 - VVG Topic 12 partitions，Gateway Topic 6 partitions；

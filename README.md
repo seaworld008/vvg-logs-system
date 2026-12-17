@@ -8,6 +8,24 @@
 
 ![VVG 日志检索工作台，含级别趋势、组合过滤和日志明细](docs/images/vvg-dashboard-overview.png)
 
+## Agent 运维入口
+
+先读 [AGENTS.md](AGENTS.md)。从仓库根目录执行，使用 Python 3.10+。将 `upgrade` 换成 `list` 输出的相应任务名即可查看手册、检查命令与验收条件。
+
+```bash
+python3 -m pip install -r scripts/requirements-automq.txt
+python3 scripts/ops.py list
+python3 scripts/ops.py plan upgrade
+python3 scripts/ops.py check
+```
+
+| 任务 | 从这里开始 |
+|---|---|
+| 人工发起版本巡检 | [升级手册](docs/operations/upgrade.md) · [手动运行](https://github.com/seaworld008/vvg-logs-system/actions/workflows/review-versions.yml) |
+| 夜莺部署和采集 | [独立部署](docker-compose/nightingale/README.md) · [Categraf、集群采集与远写](docs/operations/monitoring.md) |
+| 监控、告警与大屏 | [夜莺告警与远写大屏](docker-compose/nightingale/monitoring/README.md) · [日志检索](docs/grafana-victorialogs-log-search-dashboard-guide.md) |
+| 定位故障与复盘 | [按症状检索](docs/operations/lessons.md) · [经验源文件](ops/lessons.yaml) |
+
 ## 快速开始
 
 在 Linux 或 WSL2 的 Docker 环境，用 Python 3 跑通一次写入和检索。无需准备集群、账号、真实日志或 Grafana 插件。
@@ -16,7 +34,7 @@
 git clone https://github.com/seaworld008/vvg-logs-system.git
 cd vvg-logs-system
 docker pull timberio/vector:0.64.0-alpine
-docker pull victoriametrics/victoria-logs:v1.55.0
+docker pull victoriametrics/victoria-logs:v1.56.0
 python3 scripts/smoke-direct.py
 ```
 
@@ -130,10 +148,10 @@ flowchart LR
 | 用途 | 官方资料 | 本仓库使用范围 |
 |---|---|---|
 | 采集 | [Vector](https://vector.dev/docs/introduction/) | `0.64.0`，文件、CRI、多行、路由和缓冲 |
-| 检索 | [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) | 单机 `v1.55.0`，双集群实验 `v1.56.0` |
-| 展示 | [Grafana](https://grafana.com/docs/grafana/latest/) | `13.3.2-ubuntu`，外置只读插件，正式启动不联网安装 |
+| 检索 | [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) | 单机 `v1.56.0`，双集群实验 `v1.56.0` |
+| 展示 | [Grafana](https://grafana.com/docs/grafana/latest/) | `13.4.0-ubuntu`，外置只读插件，正式启动不联网安装 |
 | 消息缓冲 | [AutoMQ](https://docs.automq.com/automq/what-is-automq/overview) | Kafka 协议、项目隔离、消费组重放 |
-| 访问分析 | [ClickHouse](https://clickhouse.com/docs/) | `26.11.7.10-alpine`，按时间分区的明细与增量汇总 |
+| 访问分析 | [ClickHouse](https://clickhouse.com/docs/) | `26.11.22.26-alpine`，按时间分区的明细与增量汇总 |
 | 运行监控 | [VictoriaMetrics](https://docs.victoriametrics.com/victoriametrics/) · [Nightingale](https://github.com/ccfos/nightingale) | 采集、指标、告警和恢复验证 |
 
 官方公开 benchmark 只用于比较测试条件。本仓库不承诺固定吞吐、压缩率和成本节省比例。版本以各目录固定配置为准，升级前阅读[兼容性与验证边界](docs/README.md)。

@@ -1,0 +1,137 @@
+x-common: &common
+  pull_policy: never
+  restart: unless-stopped
+  stop_grace_period: 1m
+  logging:
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-health: &health
+  interval: 5s
+  timeout: 4s
+  retries: 15
+  start_period: 30s
+
+services:
+  mysql:
+    <<: *common
+    image: ${MYSQL_IMAGE:-mysql:8.4.13.1}
+    environment:
+      MYSQL_DATABASE: n9e_v6
+      MYSQL_USER: n9e
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_app
+    secrets: [mysql_root, mysql_app]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - type: bind
+        source: ${N9E_SECRET_DIR:?set N9E_SECRET_DIR}/init.sql
+        target: /docker-entrypoint-initdb.d/01-nightingale.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      <<: *health
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$$(cat /run/secrets/mysql_app)"
+          mysql --protocol=tcp -h127.0.0.1 -un9e -Nse
+          'SELECT 1 FROM n9e_v6.source_token LIMIT 0'
+
+  redis:
+    <<: *common
+    image: ${REDIS_IMAGE:-redis:8.12.2-alpine}
+    command: ["redis-server", "/run/secrets/redis_conf"]
+    secrets: [redis_conf]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      <<: *health
+      test:
+        - CMD-SHELL
+        - >-
+          REDISCLI_AUTH="$$(awk '/^requirepass / {print $$2}' /run/secrets/redis_conf)"
+          redis-cli ping | grep -qx PONG
+
+  victoriametrics:
+    <<: *common
+    image: ${VM_IMAGE:-victoriametrics/victoria-metrics:v1.158.0}
+    command:
+      - -storageDataPath=/storage
+      - -retentionPeriod=30d
+      - -httpAuth.username=n9e
+      - -httpAuth.password=file:///run/secrets/vm_password
+    secrets: [vm_password]
+    volumes:
+      - vm-data:/storage
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8428/health"]
+
+  nightingale:
+    <<: *common
+    image: ${N9E_IMAGE:-flashcatcloud/nightingale:9.4.0}
+    # Docker 守护进程恢复容器时不会执行 Compose 的依赖等待。
+    command:
+      - bash
+      - -ec
+      - |
+        for attempt in {1..90}; do
+          if (IFS= read -r -t 2 -d '' greeting </dev/tcp/mysql/3306 &&
+              : <>/dev/tcp/redis/6379 && : <>/dev/tcp/victoriametrics/8428) 2>/dev/null; then
+            exec /app/n9e
+          fi
+          sleep 1
+        done
+        echo "backend startup timed out" >&2
+        exit 1
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      victoriametrics:
+        condition: service_healthy
+    volumes:
+      - type: bind
+        source: ${N9E_SECRET_DIR:?set N9E_SECRET_DIR}/config.toml
+        target: /app/etc/config.toml
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [default, frontend]
+    ports:
+      - "127.0.0.1:${N9E_HTTP_PORT:-17000}:17000"
+    healthcheck:
+      <<: *health
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/17000
+          printf 'GET /ping HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3
+          grep -qx pong <&3
+
+networks:
+  frontend: {}
+  default:
+    internal: true
+
+volumes:
+  mysql-data:
+  redis-data:
+  vm-data:
+
+secrets:
+  mysql_root:
+    file: ${N9E_SECRET_DIR:?set N9E_SECRET_DIR}/mysql-root
+  mysql_app:
+    file: ${N9E_SECRET_DIR:?set N9E_SECRET_DIR}/mysql-app
+  redis_conf:
+    file: ${N9E_SECRET_DIR:?set N9E_SECRET_DIR}/redis.conf
+  vm_password:
+    file: ${N9E_SECRET_DIR:?set N9E_SECRET_DIR}/vm-password
