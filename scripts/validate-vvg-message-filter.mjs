@@ -24,7 +24,10 @@ const dashboard = await readJson(dashboardPath);
 const panelTemplate = await readJson(panelPath);
 
 assert.equal(panelTemplate.type, "marcusolsson-dynamictext-panel");
-assert.equal(panelTemplate.pluginVersion, "6.3.0");
+assert.equal(panelTemplate.pluginVersion, "6.3.1");
+for (const item of dashboard.panels.flatMap((panel) => [panel, ...(panel.panels ?? [])])) {
+  if ([1, 2, 3, 4, 10].includes(item.id)) assert.equal(item.pluginVersion, "13.4.0");
+}
 assert.equal(panelTemplate.options.renderMode, "allRows");
 assert.equal(panelTemplate.options.wrap, false);
 assert.match(panelTemplate.options.content, /data-action="add"/);

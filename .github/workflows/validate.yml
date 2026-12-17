@@ -25,6 +25,20 @@ jobs:
       - name: Check repository documentation
         run: python3 scripts/check-docs.py
 
+      - name: Validate Agent handoff and Nightingale monitoring
+        run: |
+          set -euo pipefail
+          python3 scripts/ops.py check
+          python3 scripts/ops.py review ops/review.example.yaml
+          python3 -m unittest discover -s scripts/tests -p 'test_ops.py' -v
+          docker compose -f docker-compose/nightingale/docker-compose.yml --env-file docker-compose/nightingale/env.example config -q
+          image=prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+          docker pull "$image"
+          container="$(docker create "$image")"
+          trap 'docker rm -v "$container" >/dev/null' EXIT
+          docker cp "$container:/bin/promtool" "$RUNNER_TEMP/promtool"
+          PROMTOOL="$RUNNER_TEMP/promtool" bash docker-compose/nightingale/monitoring/validate.sh
+
       - name: Check generated Nightingale AutoMQ dashboard
         run: node scripts/render-automq-nightingale-dashboard.mjs --check
 
@@ -78,7 +92,7 @@ jobs:
       - name: Prepare pinned images and renderer
         run: |
           python3 -m pip install --disable-pip-version-check -r scripts/requirements-automq.txt
-          for image in timberio/vector:0.64.0-alpine victoriametrics/victoria-logs:v1.55.0 clickhouse/clickhouse-server:26.11.7.10-alpine; do
+          for image in timberio/vector:0.64.0-alpine victoriametrics/victoria-logs:v1.56.0 clickhouse/clickhouse-server:26.11.22.26-alpine; do
             docker pull "$image" || (sleep 10 && docker pull "$image")
           done
           lab=docker-compose/victorialogs/cluster-lab/compose.yaml

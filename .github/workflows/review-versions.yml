@@ -1,0 +1,22 @@
+name: Review component versions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --disable-pip-version-check -r scripts/requirements-automq.txt
+      - run: python3 scripts/ops.py check
+      - name: Compare approved versions with upstream releases
+        run: |
+          set -euo pipefail
+          python3 scripts/ops.py versions | tee -a "$GITHUB_STEP_SUMMARY"

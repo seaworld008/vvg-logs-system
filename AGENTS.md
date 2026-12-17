@@ -4,6 +4,21 @@
 
 本文件适用于整个仓库。AI Agent 或自动化修改本项目时，必须先读取本文件，再读取任务对应的运行手册。
 
+## 从任务进入
+
+在仓库根目录安装 `python3 -m pip install -r scripts/requirements-automq.txt`。运行 `python3 scripts/ops.py list`，再用 `python3 scripts/ops.py plan TASK` 找到入口和验收条件。支持 Agent Skill 的客户端可读取 [vvg-operations](.agents/skills/vvg-operations/SKILL.md)。下方基础手册仍按顺序阅读。
+
+| 任务名 | 先确认 |
+|---|---|
+| deploy / inspect | [选型](docs/log-pipeline-selection.md)、服务所有者、实际挂载和预期采集范围 |
+| upgrade | [人工发起的跨组件巡检](docs/operations/upgrade.md)、候选版本、覆盖差异和回退副本 |
+| monitoring / alerts | [夜莺部署](docker-compose/nightingale/README.md)、[指标与告警](docs/operations/monitoring.md)、业务组与接收范围 |
+| incident / performance | [按症状查取证路径](docs/operations/lessons.md)、基线与异常窗口、上下游增量 |
+| dashboard | 生成器、UID、数据源、实际执行的查询和页面回读 |
+| learn | [经验源](ops/lessons.yaml)、对应测试、手册和 [PR 模板](.github/PULL_REQUEST_TEMPLATE.md) |
+
+版本检查由人发起。每次现场变更都按环境报告已核实实例、缺口、数据质量与已验证回退点。修改组件或经验清单后执行 `python3 scripts/ops.py render`、`python3 scripts/ops.py check`。发布前确认运行验证、端到端验收和兼容例外分别有证据。
+
 ## 必读顺序
 
 1. `README.md`

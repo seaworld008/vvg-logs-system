@@ -17,7 +17,7 @@ routes/gateway-clickhouse/
 ```
 
 固定契约：Dashboard UID `vvg-clickhouse-gateway`、datasource UID
-`gateway-clickhouse`、插件 `grafana-clickhouse-datasource 4.5.1`、最近 15 分钟、自动
+`gateway-clickhouse`、插件 `grafana-clickhouse-datasource 4.25.0`、最近 15 分钟、自动
 刷新关闭、明细最多 500 行。
 
 ## 准备插件 release
@@ -25,8 +25,8 @@ routes/gateway-clickhouse/
 复制 `.env` 后设置一个新的版本化插件目录，并启用精确额外插件：
 
 ```dotenv
-GRAFANA_PLUGINS_DIR=/data/grafana/plugins/releases/grafana13.3.2-vl0.35.0-text6.3.0-clickhouse4.5.1
-GRAFANA_EXTRA_PLUGINS=grafana-clickhouse-datasource@4.5.1
+GRAFANA_PLUGINS_DIR=/data/grafana/plugins/releases/grafana13.4.0-vl0.36.1-text6.3.1-clickhouse4.25.0
+GRAFANA_EXTRA_PLUGINS=grafana-clickhouse-datasource@4.25.0
 CLICKHOUSE_GRAFANA_PASSWORD=REPLACE_WITH_READ_ONLY_PASSWORD
 ```
 

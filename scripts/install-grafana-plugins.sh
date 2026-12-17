@@ -59,7 +59,7 @@ if [[ -n "${GRAFANA_EXTRA_PLUGINS}" ]]; then
       printf 'Invalid GRAFANA_EXTRA_PLUGINS entry: %s\n' "${plugin_spec}" >&2
       exit 1
     }
-    [[ "${plugin_spec}" == "grafana-clickhouse-datasource@4.5.1" ]] || {
+    [[ "${plugin_spec}" == "grafana-clickhouse-datasource@4.25.0" ]] || {
       printf 'Unsupported extra Grafana plugin: %s\n' "${plugin_spec}" >&2
       exit 1
     }

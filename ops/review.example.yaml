@@ -1,0 +1,19 @@
+# 合成数据。每个环境单独填写，别名覆盖所有预期实例。
+expected:
+  log-a: vector
+  monitor-a: nightingale
+observed:
+  log-a:
+    component: vector
+    version: 0.64.0
+    ready: true
+    functional: true
+    continuity: true
+    rollback: true
+  monitor-a:
+    component: nightingale
+    version: 9.4.0
+    ready: true
+    functional: true
+    continuity: true
+    rollback: true

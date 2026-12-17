@@ -1,0 +1,7 @@
+/.env
+/.env.*
+/secrets/
+/*.sql
+/*.toml
+/*.conf
+/__pycache__/

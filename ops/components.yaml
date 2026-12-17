@@ -1,0 +1,86 @@
+# 键名是巡检与验收中的稳定标识。pin 是已验证版本，series 限制自动候选轨道。
+vector:
+  pin: 0.64.0
+  github: vectordotdev/vector
+  files: [docker-compose/vector/env.example, docker-compose/automq/env.example]
+  guide: docs/vector-064-upgrade.md
+victorialogs:
+  pin: 1.56.0
+  github: VictoriaMetrics/VictoriaLogs
+  files: [docker-compose/victorialogs/env.example]
+  guide: docker-compose/victorialogs/README.md
+grafana:
+  pin: 13.4.0
+  github: grafana/grafana
+  files: [docker-compose/grafana/env.example]
+  guide: docker-compose/grafana/README.md
+vl-plugin:
+  pin: 0.36.1
+  github: VictoriaMetrics/victorialogs-datasource
+  files: [docker-compose/grafana/env.example]
+  guide: docker-compose/grafana/README.md
+business-text:
+  pin: 6.3.1
+  plugin: marcusolsson-dynamictext-panel
+  files: [docker-compose/grafana/env.example]
+  guide: docs/grafana-victorialogs-log-search-dashboard-guide.md
+clickhouse-plugin:
+  pin: 4.25.0
+  github: grafana/clickhouse-datasource
+  files: [docker-compose/grafana/env.example]
+  guide: docker-compose/grafana/routes/gateway-clickhouse/README.md
+clickhouse:
+  pin: 26.11.22.26
+  github: ClickHouse/ClickHouse
+  series: "26.11"
+  files: [docker-compose/clickhouse/docker-compose.yml]
+  guide: docs/vector-clickhouse-gateway-runbook.md
+automq:
+  pin: 1.7.5
+  github: AutoMQ/automq
+  files: [docker-compose/automq/env.example]
+  guide: docs/automq-log-buffer-runbook.md
+mcp-victorialogs:
+  pin: 1.11.0
+  github: VictoriaMetrics/mcp-victorialogs
+  files: [docker-compose/mcp-victorialogs/env.example]
+  guide: docker-compose/mcp-victorialogs/README.md
+vmauth:
+  pin: 1.158.0
+  github: VictoriaMetrics/VictoriaMetrics
+  files: [docker-compose/mcp-victorialogs/env.example]
+  guide: docker-compose/mcp-victorialogs/README.md
+vmagent:
+  pin: 1.158.0
+  github: VictoriaMetrics/VictoriaMetrics
+  files: [docker-compose/automq/env.example]
+  guide: docs/operations/monitoring.md
+victoriametrics:
+  files: [docker-compose/nightingale/env.example, docker-compose/nightingale/docker-compose.yml]
+  pin: 1.158.0
+  github: VictoriaMetrics/VictoriaMetrics
+  guide: docker-compose/nightingale/README.md
+nightingale:
+  files: [docker-compose/nightingale/env.example, docker-compose/nightingale/docker-compose.yml]
+  pin: 9.4.0
+  github: ccfos/nightingale
+  guide: docker-compose/nightingale/README.md
+mysql:
+  files: [docker-compose/nightingale/env.example, docker-compose/nightingale/docker-compose.yml]
+  pin: 8.4.13.1
+  github: mysql/mysql-server
+  series: "8.4"
+  guide: docker-compose/nightingale/README.md
+redis:
+  files: [docker-compose/nightingale/env.example, docker-compose/nightingale/docker-compose.yml]
+  pin: 8.12.2
+  github: redis/redis
+  guide: docker-compose/nightingale/README.md
+prometheus:
+  pin: 3.17.0
+  github: prometheus/prometheus
+  guide: docs/operations/monitoring.md
+categraf:
+  pin: 0.5.28
+  github: flashcatcloud/categraf
+  guide: docs/operations/monitoring.md

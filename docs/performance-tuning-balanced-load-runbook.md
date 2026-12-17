@@ -1,6 +1,6 @@
 # 均衡负载与高性能调优手册
 
-> 验证基线：ClickHouse `26.11.7.10-alpine`、VictoriaMetrics `v1.157.0`、VictoriaLogs `v1.55.0`、Vector `0.64.0-alpine`、Nginx `1.30+`
+> 验证基线：ClickHouse `26.11.22.26-alpine`、VictoriaMetrics `v1.158.0`、VictoriaLogs `v1.56.0`、Vector `0.64.0-alpine`、Nginx `1.30+`
 >
 > 目标边界：在**严格禁用 Swap**（宿主机零 Swap 且所有容器 `mem_limit == memswap_limit`）的前提下，通过批处理合批、去重降噪、GC 与 Linux Page Cache 协同，在现有硬件配置下发挥最大吞吐与查询性能，同时将宿主机单核负载控制在合理安全区间。
 

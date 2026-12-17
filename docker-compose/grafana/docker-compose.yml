@@ -12,8 +12,10 @@ services:
     volumes:
       - ${GRAFANA_DATA_DIR}:/var/lib/grafana
       - ${GRAFANA_PLUGINS_DIR}:/var/lib/grafana-plugins:ro
-      - ./dashboards:/etc/grafana/provisioning/dashboards:ro
-      - ./datasources:/etc/grafana/provisioning/datasources:ro
+      # Sibling file mounts allow the optional Gateway provider on a clean host.
+      - ./dashboards/dashboard.yaml:/etc/grafana/provisioning/dashboards/dashboard.yaml:ro
+      - ./dashboards/vvg-log-search.json:/etc/grafana/provisioning/dashboards/vvg-log-search.json:ro
+      - ./datasources/victorialogs.yaml:/etc/grafana/provisioning/datasources/victorialogs.yaml:ro
     environment:
       - TZ=${TIMEZONE}
       - VICTORIALOGS_URL=${VICTORIALOGS_URL}

@@ -1,0 +1,116 @@
+# 组件与故障索引
+
+由 `ops/components.yaml` 和 `ops/lessons.yaml` 生成。编辑源文件后执行 `python3 scripts/ops.py render`。
+
+## 已验证版本
+
+| 组件 | 基线 | 候选范围 | 手册 |
+|---|---|---|---|
+| [vector](https://github.com/vectordotdev/vector/releases) | 0.64.0 | 正式发布 | [操作](../../docs/vector-064-upgrade.md) |
+| [victorialogs](https://github.com/VictoriaMetrics/VictoriaLogs/releases) | 1.56.0 | 正式发布 | [操作](../../docker-compose/victorialogs/README.md) |
+| [grafana](https://github.com/grafana/grafana/releases) | 13.4.0 | 正式发布 | [操作](../../docker-compose/grafana/README.md) |
+| [vl-plugin](https://github.com/VictoriaMetrics/victorialogs-datasource/releases) | 0.36.1 | 正式发布 | [操作](../../docker-compose/grafana/README.md) |
+| [business-text](https://grafana.com/grafana/plugins/marcusolsson-dynamictext-panel/) | 6.3.1 | 正式发布 | [操作](../../docs/grafana-victorialogs-log-search-dashboard-guide.md) |
+| [clickhouse-plugin](https://github.com/grafana/clickhouse-datasource/releases) | 4.25.0 | 正式发布 | [操作](../../docker-compose/grafana/routes/gateway-clickhouse/README.md) |
+| [clickhouse](https://github.com/ClickHouse/ClickHouse/releases) | 26.11.22.26 | 26.11 | [操作](../../docs/vector-clickhouse-gateway-runbook.md) |
+| [automq](https://github.com/AutoMQ/automq/releases) | 1.7.5 | 正式发布 | [操作](../../docs/automq-log-buffer-runbook.md) |
+| [mcp-victorialogs](https://github.com/VictoriaMetrics/mcp-victorialogs/releases) | 1.11.0 | 正式发布 | [操作](../../docker-compose/mcp-victorialogs/README.md) |
+| [vmauth](https://github.com/VictoriaMetrics/VictoriaMetrics/releases) | 1.158.0 | 正式发布 | [操作](../../docker-compose/mcp-victorialogs/README.md) |
+| [vmagent](https://github.com/VictoriaMetrics/VictoriaMetrics/releases) | 1.158.0 | 正式发布 | [操作](../../docs/operations/monitoring.md) |
+| [victoriametrics](https://github.com/VictoriaMetrics/VictoriaMetrics/releases) | 1.158.0 | 正式发布 | [操作](../../docker-compose/nightingale/README.md) |
+| [nightingale](https://github.com/ccfos/nightingale/releases) | 9.4.0 | 正式发布 | [操作](../../docker-compose/nightingale/README.md) |
+| [mysql](https://dev.mysql.com/doc/relnotes/mysql/8.4/en/) | 8.4.13.1 | 8.4 | [操作](../../docker-compose/nightingale/README.md) |
+| [redis](https://github.com/redis/redis/releases) | 8.12.2 | 正式发布 | [操作](../../docker-compose/nightingale/README.md) |
+| [prometheus](https://github.com/prometheus/prometheus/releases) | 3.17.0 | 正式发布 | [操作](../../docs/operations/monitoring.md) |
+| [categraf](https://github.com/flashcatcloud/categraf/releases) | 0.5.28 | 正式发布 | [操作](../../docs/operations/monitoring.md) |
+
+## 按症状查找
+
+- [抓取目标正常，远写返回 413，持久队列接近上限](#remote-write-413)
+- [Broker 已健康但采集堆积，消费组 lag 很低](#broker-reconnect)
+- [切换窗口调用量偏高，消费重连后出现重复明细](#replay-duplicates)
+- [升级后部分 sink 出现 SASL 失败或 ClickHouse HTTP 403](#secret-line-ending)
+- [容器工作集超过内存上限的 95%，发送队列很小](#collector-memory)
+- [旧 Windows 启动新版 Categraf 返回错误 193](#windows-193)
+- [Agent 升级后服务就绪但 instance 标签或抓取目标发生变化](#agent-v3)
+- [目录数据源通用健康探测出现 400，但检索大屏仍可用](#grafana-catalog)
+
+### remote-write-413
+
+- **现象**　抓取目标正常，远写返回 413，持久队列接近上限
+- **取证**　对齐入口 access log、按状态分组的请求计数、队列写入和读取字节及最老样本时间。
+- **处理**　核对实际写入路径的请求体限制和发送块大小，沿用代理鉴权和转发参数，测试后平滑加载。
+- **验收**　2XX 持续增长，413 和磁盘丢弃计数停止增长，积压下降且最新时间逐渐追平。
+- **回退**　恢复原 location 和发送参数，保留队列目录及 URL，记录历史丢弃的时间范围。
+
+[vmagent 手册](../../docs/operations/monitoring.md)
+
+### broker-reconnect
+
+- **现象**　Broker 已健康但采集堆积，消费组 lag 很低
+- **取证**　对比两个时间点的生产者发送量、磁盘缓冲、分区末端、组提交位点和实际最新日志。
+- **处理**　验证监听器、leader、认证和组成员，先恢复停滞的消费者，再逐节点恢复确认卡住的生产者。
+- **验收**　各分区持续推进，缓冲回落，按源时间复查切换窗口的重复和差集。
+- **回退**　暂停扩面，保留队列和对象，按一致的 KRaft、运行配置与镜像恢复方案执行。
+
+[automq 手册](../../docs/automq-log-buffer-runbook.md)
+
+### replay-duplicates
+
+- **现象**　切换窗口调用量偏高，消费重连后出现重复明细
+- **取证**　同一时间窗口按 Topic、分区、offset 分组，缺少位点时比较请求 ID、毫秒时间和请求字段。
+- **处理**　区分位点重放、业务重试和标识复用，保留可复核的汇总差异。历史修订先评估物化视图的级联影响。
+- **验收**　再选一个完整窗口，对比原始文件、消息和明细的多重集合，分别报告重复与缺失。
+- **回退**　暂停补写或清理，隔离候选表，恢复原视图指向和同一版本的数据副本。
+
+[clickhouse 手册](../../docs/vector-064-upgrade.md)
+
+### secret-line-ending
+
+- **现象**　升级后部分 sink 出现 SASL 失败或 ClickHouse HTTP 403
+- **取证**　分身份检查文件字节数、末尾 CR/LF 和容器内挂载摘要，结果只记录是否符合约定。
+- **处理**　核实单行约定后由密钥源重新生成，修正生成脚本，逐个挂载并验证。
+- **验收**　每个 sink 确认写入，按消息和目标记录对账后决定补采范围。
+- **回退**　恢复配套版本和原密钥引用，保留消费位点。
+
+[vector 手册](../../docs/vector-064-upgrade.md)
+
+### collector-memory
+
+- **现象**　容器工作集超过内存上限的 95%，发送队列很小
+- **取证**　对照两节点的 RSS、匿名大页、文件缓存、吞吐、重启和 OOM 时间线。
+- **处理**　核对调度余量，分步修改资源与镜像。单独复测每一步，记录大页假设。
+- **验收**　比较相同负载及预热时间下的绝对值，复查高峰和长时趋势。
+- **回退**　按单节点恢复原资源模板，保留 state 和文件指纹。
+
+[vector 手册](../../docs/vector-memory-and-recovery-runbook.md)
+
+### windows-193
+
+- **现象**　旧 Windows 启动新版 Categraf 返回错误 193
+- **取证**　核对官方包、远端文件哈希、PE 架构与子系统版本，对照同包在已支持系统的试运行。
+- **处理**　在独立目录先运行版本查询，记录最低系统约束，单列待升级主机。
+- **验收**　校验原服务在线和最近 CPU、内存、运行时长样本，版本列单独验收。
+- **回退**　试运行失败沿用原服务；已切换则恢复旧程序和自定义采集配置。
+
+[categraf 手册](../../docs/operations/monitoring.md)
+
+### agent-v3
+
+- **现象**　Agent 升级后服务就绪但 instance 标签或抓取目标发生变化
+- **取证**　逐标签比较目标集合，区分原有不可达、端口规范化与新增异常。
+- **处理**　使用 --agent 并按原目标的默认端口语义校正重标记，先在隔离输出验证。
+- **验收**　核对目标集合、样本连续性、远写失败增量及旧仪表盘查询。
+- **回退**　恢复原版启动参数、镜像与配套抓取规则。
+
+[prometheus 手册](../../docs/operations/monitoring.md)
+
+### grafana-catalog
+
+- **现象**　目录数据源通用健康探测出现 400，但检索大屏仍可用
+- **取证**　对照切换前状态、目录自身健康端点及各字段查询，核对签名和预加载日志。
+- **处理**　验证真实下拉、过滤、重置和目录刷新，记录通用探测差异并追踪。
+- **验收**　服务集合与预期一致，目标服务日志正文和高亮可见。
+- **回退**　恢复同一版本的 SQLite、外置插件、目录服务和 Grafana 镜像。
+
+[grafana 手册](../../docker-compose/grafana/service-catalog/README.md)

@@ -1,0 +1,1306 @@
+{
+  "name": "夜莺 · 采集与远写健康",
+  "tags": "nightingale vmagent prometheus",
+  "note": "先核对采集覆盖，再按实例和目的端查看积压、发送与丢弃。空白不代表正常。",
+  "ident": "vvg-remote-write",
+  "uuid": 710000000000001,
+  "configs": {
+    "version": "3.4.0",
+    "links": [],
+    "var": [
+      {
+        "type": "datasource",
+        "name": "datasource",
+        "label": "数据源",
+        "definition": "prometheus",
+        "hide": false
+      }
+    ],
+    "panels": [
+      {
+        "version": "3.4.0",
+        "id": "scrape",
+        "type": "row",
+        "name": "采集覆盖与性能",
+        "collapsed": false,
+        "layout": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 0,
+          "i": "scrape",
+          "isResizable": false
+        },
+        "targets": [],
+        "options": {},
+        "custom": {},
+        "overrides": [],
+        "transformationsNG": []
+      },
+      {
+        "version": "3.4.0",
+        "id": "up",
+        "type": "timeseries",
+        "name": "目标可用性",
+        "description": "1 为抓取成功，0 为失败。断线或空白时查看右侧缺失目标。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 0,
+          "y": 1,
+          "i": "up"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "up{job=~\"vmagent|.*-vmagent|prometheus|nightingale|victoriametrics|victorialogs|automq|automq-vector-.*|vector-.*\"}",
+            "legend": "{{cluster}} {{job}} / {{instance}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "none"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "missing",
+        "type": "timeseries",
+        "name": "近期消失的目标",
+        "description": "一小时内出现过，最近五分钟没有样本。仅显示异常，不能用来证明全部目标已接入。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 12,
+          "y": 1,
+          "i": "missing"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "present_over_time(up{job=~\"vmagent|.*-vmagent|prometheus|nightingale|victoriametrics|victorialogs|automq|automq-vector-.*|vector-.*\"}[1h]) unless present_over_time(up{job=~\"vmagent|.*-vmagent|prometheus|nightingale|victoriametrics|victorialogs|automq|automq-vector-.*|vector-.*\"}[5m])",
+            "legend": "{{cluster}} {{job}} / {{instance}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "none"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "duration",
+        "type": "timeseries",
+        "name": "抓取耗时（秒）",
+        "description": "按实例核对抓取超时预算，检查慢目标是否伴随样本量突增。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 0,
+          "y": 10,
+          "i": "duration"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "scrape_duration_seconds{job=~\"vmagent|.*-vmagent|prometheus|nightingale|victoriametrics|victorialogs|automq|automq-vector-.*|vector-.*\"}",
+            "legend": "{{cluster}} {{job}} / {{instance}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "s"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "samples",
+        "type": "timeseries",
+        "name": "每次抓取的样本数",
+        "description": "观察采集量回落或激增，结合 up 和过滤策略判断。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 12,
+          "y": 10,
+          "i": "samples"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "scrape_samples_scraped{job=~\"vmagent|.*-vmagent|prometheus|nightingale|victoriametrics|victorialogs|automq|automq-vector-.*|vector-.*\"}",
+            "legend": "{{cluster}} {{job}} / {{instance}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "none"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "cpu",
+        "type": "timeseries",
+        "name": "写入器 CPU（核）",
+        "description": "每秒累计 CPU 时间，按进程观察重试和追赶期间的计算压力。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 0,
+          "y": 19,
+          "i": "cpu"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "rate(process_cpu_seconds_total{job=~\"vmagent|.*-vmagent|prometheus\"}[5m])",
+            "legend": "{{cluster}} {{job}} / {{instance}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "none"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "memory",
+        "type": "timeseries",
+        "name": "写入器常驻内存",
+        "description": "与积压和分片数对照，排查内存持续增长。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 12,
+          "y": 19,
+          "i": "memory"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "process_resident_memory_bytes{job=~\"vmagent|.*-vmagent|prometheus\"}",
+            "legend": "{{cluster}} {{job}} / {{instance}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "bytesIEC"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "vmagent",
+        "type": "row",
+        "name": "vmagent 远写与持久队列",
+        "collapsed": false,
+        "layout": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 28,
+          "i": "vmagent",
+          "isResizable": false
+        },
+        "targets": [],
+        "options": {},
+        "custom": {},
+        "overrides": [],
+        "transformationsNG": []
+      },
+      {
+        "version": "3.4.0",
+        "id": "vm-pending",
+        "type": "timeseries",
+        "name": "待发送字节",
+        "description": "按目的端检查积压峰值与回落，持续十分钟超过 64 MiB 时告警。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 0,
+          "y": 29,
+          "i": "vm-pending"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "vmagent_remotewrite_pending_data_bytes{job=~\"vmagent|.*-vmagent\"}",
+            "legend": "{{cluster}} {{job}} / {{instance}} / {{url}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "bytesIEC"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "vm-delta",
+        "type": "timeseries",
+        "name": "积压净变化（5 分钟）",
+        "description": "正值为堆积，负值为排空或队列重建。还应排除丢弃和重启。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 12,
+          "y": 29,
+          "i": "vm-delta"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "delta(vmagent_remotewrite_pending_data_bytes{job=~\"vmagent|.*-vmagent\"}[5m])",
+            "legend": "{{cluster}} {{job}} / {{instance}} / {{url}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "bytesIEC"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "vm-sent",
+        "type": "timeseries",
+        "name": "发送吞吐与此前基线",
+        "description": "对照十分钟前的同长度窗口。吞吐下降时先看积压是否增长。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 0,
+          "y": 38,
+          "i": "vm-sent"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "rate(vmagent_remotewrite_bytes_sent_total{job=~\"vmagent|.*-vmagent\"}[5m])",
+            "legend": "当前 {{cluster}} {{job}} / {{instance}} / {{url}}",
+            "instant": false
+          },
+          {
+            "refId": "B",
+            "expr": "rate(vmagent_remotewrite_bytes_sent_total{job=~\"vmagent|.*-vmagent\"}[5m] offset 10m)",
+            "legend": "此前 {{cluster}} {{job}} / {{instance}} / {{url}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "bytesSecIEC"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "vm-413",
+        "type": "timeseries",
+        "name": "HTTP 413（5 分钟增量）",
+        "description": "首次拒绝可能直接从 1 开始，告警另含首次观测判断。没有该序列时图表为空。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 12,
+          "y": 38,
+          "i": "vm-413"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "increase(vmagent_remotewrite_requests_total{job=~\"vmagent|.*-vmagent\",status_code=\"413\"}[5m])",
+            "legend": "{{cluster}} {{job}} / {{instance}} / {{url}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "none"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "vm-drop",
+        "type": "timeseries",
+        "name": "持久队列丢弃（5 分钟）",
+        "description": "单队列新增丢弃字节。即使积压回落也要核实数据缺口。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 0,
+          "y": 47,
+          "i": "vm-drop"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "increase(vm_persistentqueue_bytes_dropped_total{job=~\"vmagent|.*-vmagent\"}[5m])",
+            "legend": "{{cluster}} {{job}} / {{instance}} / {{name}} / {{path}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "bytesIEC"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "vm-retries",
+        "type": "timeseries",
+        "name": "远写重试与错误（5 分钟）",
+        "description": "区分重试压力与错误，结合 413 和发送吞吐定位。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 12,
+          "y": 47,
+          "i": "vm-retries"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "increase(vmagent_remotewrite_retries_count_total{job=~\"vmagent|.*-vmagent\"}[5m])",
+            "legend": "重试 {{cluster}} {{job}} / {{instance}} / {{url}}",
+            "instant": false
+          },
+          {
+            "refId": "B",
+            "expr": "increase(vmagent_remotewrite_errors_total{job=~\"vmagent|.*-vmagent\"}[5m])",
+            "legend": "错误 {{cluster}} {{job}} / {{instance}} / {{url}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "none"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "prometheus",
+        "type": "row",
+        "name": "Prometheus 远写",
+        "collapsed": false,
+        "layout": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 56,
+          "i": "prometheus",
+          "isResizable": false
+        },
+        "targets": [],
+        "options": {},
+        "custom": {},
+        "overrides": [],
+        "transformationsNG": []
+      },
+      {
+        "version": "3.4.0",
+        "id": "prom-pending",
+        "type": "timeseries",
+        "name": "积压样本",
+        "description": "按远写配置查看等待发送的样本数，不能直接与字节比较。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 0,
+          "y": 57,
+          "i": "prom-pending"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "prometheus_remote_storage_samples_pending{job=\"prometheus\"}",
+            "legend": "{{cluster}} {{job}} / {{instance}} / {{remote_name}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "none"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "prom-lag",
+        "type": "timeseries",
+        "name": "输入与队列时间差（秒）",
+        "description": "同一实例的输入高水位减去各队列发送高水位。过滤或时间戳异常也会影响结果。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 12,
+          "y": 57,
+          "i": "prom-lag"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "prometheus_remote_storage_queue_highest_timestamp_seconds{job=\"prometheus\"} - (prometheus_remote_storage_queue_highest_sent_timestamp_seconds{job=\"prometheus\"} > 0) or (prometheus_remote_storage_highest_timestamp_in_seconds{job=\"prometheus\"} - ignoring(remote_name,url) group_right() (prometheus_remote_storage_queue_highest_sent_timestamp_seconds{job=\"prometheus\"} > 0))",
+            "legend": "{{cluster}} {{job}} / {{instance}} / {{remote_name}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "s"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "prom-rate",
+        "type": "timeseries",
+        "name": "远写样本速率（每秒）",
+        "description": "对照失败和重试，发送计数不能证明后端已经持久化。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 0,
+          "y": 66,
+          "i": "prom-rate"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "rate(prometheus_remote_storage_samples_total{job=\"prometheus\"}[5m])",
+            "legend": "{{cluster}} {{job}} / {{instance}} / {{remote_name}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "none"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "prom-errors",
+        "type": "timeseries",
+        "name": "失败、丢弃与重试（5 分钟）",
+        "description": "持续失败应核对接收端。丢弃需按原因排除预期过滤。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 12,
+          "y": 66,
+          "i": "prom-errors"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "increase(prometheus_remote_storage_samples_failed_total{job=\"prometheus\"}[5m])",
+            "legend": "失败 {{cluster}} {{job}} / {{instance}} / {{remote_name}}",
+            "instant": false
+          },
+          {
+            "refId": "B",
+            "expr": "increase(prometheus_remote_storage_samples_dropped_total{job=\"prometheus\"}[5m])",
+            "legend": "丢弃 {{cluster}} {{job}} / {{instance}} / {{remote_name}} {{reason}}",
+            "instant": false
+          },
+          {
+            "refId": "C",
+            "expr": "increase(prometheus_remote_storage_samples_retried_total{job=\"prometheus\"}[5m])",
+            "legend": "重试 {{cluster}} {{job}} / {{instance}} / {{remote_name}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "none"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "prom-bytes",
+        "type": "timeseries",
+        "name": "发送字节速率",
+        "description": "按目的端比较带宽与样本速率变化。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 0,
+          "y": 75,
+          "i": "prom-bytes"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "rate(prometheus_remote_storage_bytes_total{job=\"prometheus\"}[5m])",
+            "legend": "{{cluster}} {{job}} / {{instance}} / {{remote_name}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "bytesSecIEC"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      },
+      {
+        "version": "3.4.0",
+        "id": "prom-shards",
+        "type": "timeseries",
+        "name": "发送分片与上限",
+        "description": "期望分片持续超过上限且积压扩大时，先检查接收端容量和限流。",
+        "links": [],
+        "layout": {
+          "h": 9,
+          "w": 12,
+          "x": 12,
+          "y": 75,
+          "i": "prom-shards"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "prometheus_remote_storage_shards{job=\"prometheus\"}",
+            "legend": "当前 {{cluster}} {{job}} / {{instance}} / {{remote_name}}",
+            "instant": false
+          },
+          {
+            "refId": "B",
+            "expr": "prometheus_remote_storage_shards_desired{job=\"prometheus\"}",
+            "legend": "期望 {{cluster}} {{job}} / {{instance}} / {{remote_name}}",
+            "instant": false
+          },
+          {
+            "refId": "C",
+            "expr": "prometheus_remote_storage_shards_max{job=\"prometheus\"}",
+            "legend": "上限 {{cluster}} {{job}} / {{instance}} / {{remote_name}}",
+            "instant": false
+          }
+        ],
+        "options": {
+          "valueMappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "style": "line",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null,
+                "type": "base"
+              }
+            ]
+          },
+          "standardOptions": {
+            "unit": "none"
+          },
+          "legend": {
+            "displayMode": "table",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "all",
+            "sort": "desc"
+          }
+        },
+        "custom": {
+          "version": "3.4.0",
+          "drawStyle": "lines",
+          "lineInterpolation": "linear",
+          "lineWidth": 2,
+          "fillOpacity": 0.18,
+          "gradientMode": "none",
+          "showPoints": "never",
+          "scaleDistribution": {
+            "type": "linear"
+          },
+          "stack": "off"
+        },
+        "overrides": [],
+        "transformationsNG": [],
+        "maxPerRow": 4,
+        "datasourceCate": "prometheus",
+        "datasourceValue": "${datasource}"
+      }
+    ]
+  }
+}

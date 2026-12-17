@@ -4,9 +4,9 @@
 
 ## 1. 适用范围
 
-- Grafana `13.3.2`。
-- VictoriaLogs Grafana 数据源插件 `0.35.0`（需 VictoriaLogs `v1.54.0+`；当前配合 `v1.55.0`）。
-- Business Text 面板插件 `6.3.0`。
+- Grafana `13.4.0`。
+- VictoriaLogs Grafana 数据源插件 `0.36.1`（需 VictoriaLogs `v1.54.0+`；当前配合 `v1.56.0`）。
+- Business Text 面板插件 `6.3.1`。
 - 数据源类型 `victoriametrics-logs-datasource`。
 - 默认数据源 UID `victorialogs-ds`。
 - Kubernetes/CCE 容器日志，日志字段满足本文的数据契约。
@@ -584,7 +584,7 @@ git diff --check
 - `jwxt-prod` 默认命名空间。
 - namespace/container/message 查询能力。
 - message 的 `*` 默认值和 word filter 查询。
-- Business Text `6.3.0`、两个隐藏变量和共享 Stream Filter 表达式。
+- Business Text `6.3.1`、两个隐藏变量和共享 Stream Filter 表达式。
 - 表达式生成器的包含（模糊）/精确词/不包含（模糊）/排除词、AND/OR、Enter/Ctrl+Enter 提交、快捷级别、趋势图图例联动（含 `Ctrl+点击` 多选、`warning -> warn` 映射与 `当前: <level> ×` 标签）、转义、20 条边界和高级管道拒绝。
 - 多选变量的 `allValue: "*"` 与静态 `level` 自定义列表。
 - 三个紧凑折叠行边界（含默认折叠的报错服务 Top 10）。

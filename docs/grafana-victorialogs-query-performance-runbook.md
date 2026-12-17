@@ -1,6 +1,6 @@
 # Grafana/VictoriaLogs 查询性能与升级运行手册
 
-> 验证基线：Grafana `13.3.2-ubuntu`、VictoriaLogs 数据源插件 `0.35.0`、Business Text `6.3.0`、VictoriaLogs `v1.55.0`
+> 验证基线：Grafana `13.4.0-ubuntu`、VictoriaLogs 数据源插件 `0.36.1`、Business Text `6.3.1`、VictoriaLogs `v1.56.0`
 > 最后验证：2026-11-30
 > 适用场景：Grafana Explore -> VictoriaLogs 单节点
 
@@ -221,9 +221,9 @@ _msg:~”value“
 执行时解析当前稳定版，记录精确 Grafana tag、插件版本和镜像摘要。本次验证组合：
 
 ```text
-grafana/grafana:13.3.2-ubuntu
-victoriametrics-logs-datasource: 0.35.0
-marcusolsson-dynamictext-panel: 6.3.0
+grafana/grafana:13.4.0-ubuntu
+victoriametrics-logs-datasource: 0.36.1
+marcusolsson-dynamictext-panel: 6.3.1
 ```
 
 不要在生产 Compose 中设置运行时在线插件安装。插件下载失败可能在旧目录已移除、新目录未就绪时阻塞 Grafana 启动。
@@ -271,7 +271,7 @@ docker run -d --name grafana-upgrade-test \
   -v "$PWD/datasources:/etc/grafana/provisioning/datasources:ro" \
   -e VICTORIALOGS_URL=http://VICTORIALOGS_HOST:9428 \
   -e GF_EXPLORE_DEFAULTTIMEOFFSET=15m \
-  grafana/grafana:13.3.2-ubuntu
+  grafana/grafana:13.4.0-ubuntu
 ```
 
 必须确认：数据库 migration 完成、插件签名有效、数据源注册、`/api/health` 正常、没有 panic/fatal/migration failed。
@@ -328,8 +328,8 @@ Grafana 13 会迁移 SQLite 和统一存储。回滚时：
 
 - Grafana 容器 `running/healthy` 且 `RestartCount=0`。
 - `/api/health` 返回预期版本和 `database=ok`。
-- `grafana cli plugins ls` 同时显示 VictoriaLogs `0.35.0` 和 Business Text `6.3.0`，没有重复版本。
-- 若由官方 GitHub Release zip 安装 `0.35.0+`（Catalog 尚未收录时），`BUNDLE-MANIFEST` 需记录精确 `victorialogs_plugin_sha256`（`0.35.0` 为 `feac5315721788cb7985018c84e2d5ce777d354eac8697cbc76431e467760688`），插件目录及 `victoriametrics_logs_backend_plugin_*` 二进制权限正常且 Grafana 签名校验返回 `valid`（`commercial`）。
+- `grafana cli plugins ls` 同时显示 VictoriaLogs `0.36.1` 和 Business Text `6.3.1`，没有重复版本。
+- 若由官方 GitHub Release zip 安装 `0.36.1+`（Catalog 尚未收录时），`BUNDLE-MANIFEST` 需记录精确 `victorialogs_plugin_sha256`（`0.36.1` 为 `f2eb7cc22d034009448ea6a97e715391dabcbd54b146ebf110d3ba2322396bfa`），插件目录及 `victoriametrics_logs_backend_plugin_*` 二进制权限正常且 Grafana 签名校验返回 `valid`（`commercial`）。
 - 启动日志确认 `GF_EXPLORE_DEFAULTTIMEOFFSET=15m`。
 - 升级后没有 `level=error`、panic、migration failed 或 invalid signature。
 - 内部和公网入口都验证成功。

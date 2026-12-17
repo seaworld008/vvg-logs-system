@@ -89,15 +89,15 @@ const barGauge = (id, name, description, layout, targets, unit = "none") =>
 const dashboard = {
   name: "AutoMQ 生产集群监控（官方指标增强版）",
   tags: "automq production kafka victorialogs vector",
-  note: "基于 AutoMQ 1.7.4 官方 Cluster Overview 与 Prometheus 指标语义，补齐夜莺原生标题、说明、Broker/请求/KRaft/JVM/S3/WAL/Vector 链路监控。单节点部署不是高可用架构。",
+  note: "基于 AutoMQ 1.7.5 官方 Cluster Overview 与 Prometheus 指标语义，补齐夜莺原生标题、说明、Broker/请求/KRaft/JVM/S3/WAL/Vector 链路监控。单节点部署不是高可用架构。",
   ident: "automq-production-cluster",
   uuid: 1788455364871001,
   configs: {
     version: "3.4.0",
     links: [
       {
-        title: "AutoMQ 1.7.4 官方监控源",
-        url: "https://github.com/AutoMQ/automq/blob/1.7.4/docker/telemetry/grafana/provisioning/dashboards/User/cluster.json",
+        title: "AutoMQ 1.7.5 官方监控源",
+        url: "https://github.com/AutoMQ/automq/blob/1.7.5/docker/telemetry/grafana/provisioning/dashboards/User/cluster.json",
         targetBlank: true,
       },
       {

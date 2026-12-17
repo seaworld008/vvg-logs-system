@@ -2,7 +2,7 @@
 
 [增强访问分析](access-analytics.md)涵盖多网关大屏、三级视图、阈值迁移和原文所有权。现有表迁移与版本升级应分开评审。
 
-> 验证基线：Vector `0.64.0`、ClickHouse `26.11.7.10-alpine`、Grafana ClickHouse datasource `4.5.1`（历史 `26.8` LTS 基线已完成 `26.11.7.10-alpine` 副本隔离验证；更多宿主均衡调优见 [均衡负载与高性能调优手册](./performance-tuning-balanced-load-runbook.md)）
+> 验证基线：Vector `0.64.0`、ClickHouse `26.11.22.26-alpine`、Grafana ClickHouse datasource `4.25.0`（历史 `26.8` LTS 基线已完成 `26.11.22.26-alpine` 副本隔离验证；更多宿主均衡调优见 [均衡负载与高性能调优手册](./performance-tuning-balanced-load-runbook.md)）
 >
 > 适用场景：Kubernetes/containerd Gateway stdout -> Vector DaemonSet -> 单节点 ClickHouse -> 现有 Grafana
 

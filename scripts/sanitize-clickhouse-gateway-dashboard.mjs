@@ -9,7 +9,8 @@ const output = resolve(
 const source = process.argv[2] ? resolve(process.cwd(), process.argv[2]) : output;
 const datasourceUid = "gateway-clickhouse";
 const dashboardUid = "vvg-clickhouse-gateway";
-const pluginVersion = "4.5.1";
+const grafanaVersion = "13.4.0";
+const clickhouseVersion = "4.25.0";
 const sensitiveDomainSuffixes = (process.env.GATEWAY_SENSITIVE_DOMAIN_SUFFIXES ?? "")
   .split(",")
   .map((suffix) => suffix.trim().replace(/^\./, ""))
@@ -54,7 +55,7 @@ function sanitize(value) {
 
   const result = {};
   for (const [key, child] of Object.entries(value)) {
-    result[key] = key === "pluginVersion" ? pluginVersion : sanitize(child);
+    result[key] = sanitize(child);
   }
   if (result.type === "grafana-clickhouse-datasource" && "uid" in result) {
     result.uid = datasourceUid;
@@ -63,19 +64,26 @@ function sanitize(value) {
 }
 
 const normalized = sanitize(dashboard);
-// Keep the standalone dashboard on the same strict threshold as the optional rollups.
-function normalizeSlowPanels(panels) {
+function normalizePanels(panels) {
   for (const panel of panels ?? []) {
+    // 内置面板使用 Grafana 版本，ClickHouse 查询使用数据源插件版本。
+    if (panel.type !== "row") panel.pluginVersion = grafanaVersion;
+    for (const target of panel.targets ?? []) {
+      if (target.datasource?.type === "grafana-clickhouse-datasource") {
+        target.pluginVersion = clickhouseVersion;
+      }
+    }
+    // 独立大屏与可选汇总表采用同一慢请求阈值。
     if ([94, 112].includes(panel.id)) {
       panel.title = panel.title.replace(/500\s*ms/g, "1000 ms");
       for (const target of panel.targets ?? []) {
         if (target.rawSql) target.rawSql = target.rawSql.replace(/responsetime > 0\.5\b/g, "responsetime > 1");
       }
     }
-    normalizeSlowPanels(panel.panels);
+    normalizePanels(panel.panels);
   }
 }
-normalizeSlowPanels(normalized.panels);
+normalizePanels(normalized.panels);
 normalized.id = null;
 normalized.uid = dashboardUid;
 normalized.title = "Gateway 请求日志分析";
