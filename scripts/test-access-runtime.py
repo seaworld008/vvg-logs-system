@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "scripts/tests"))
 from test_access_pipeline import fixtures, handoff, CUT
 from access import pipeline, nginx, dashboard, rollups, nginx_dashboard
 
-VECTOR = "timberio/vector:0.58.0-alpine"
+VECTOR = "timberio/vector:0.64.0-alpine"
 CH = "clickhouse/clickhouse-server:26.11.7.10-alpine"
 
 

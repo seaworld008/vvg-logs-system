@@ -91,7 +91,7 @@ sinks:
       max_events: 64
       when_full: block
     compression: none
-    healthcheck: false
+    healthcheck: {enabled: false}
     acknowledgements:
       enabled: true
     request:

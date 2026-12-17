@@ -12,7 +12,14 @@ test "$(docker inspect automq --format '{{index .Config.Labels "com.docker.compo
 umask 077
 for role in producer consumer; do
   file="secrets/logs-${environment}-${project}-${role}-password"
-  test -s "$file" || openssl rand -hex 32 > "$file"
+  if [[ ! -s "$file" ]]; then
+    openssl rand -hex 32 | tr -d '\r\n' > "$file"
+  fi
+  # Avoid registering a different SCRAM password from the bytes Vector reads.
+  if [[ $(tr -cd '\r\n' < "$file" | wc -c) -ne 0 ]]; then
+    printf 'Invalid %s: Vector secret contains CR or LF\n' "$file" >&2
+    exit 1
+  fi
   chmod 600 "$file"
 done
 docker exec -i -e PROJECT="$project" -e ENVIRONMENT="$environment" -e PARTITIONS="$partitions" \
@@ -25,7 +32,7 @@ topic="logs.${ENVIRONMENT}.${PROJECT}.v1"
 group="vmlogs.${ENVIRONMENT}.${PROJECT}.v1"
 prefix="logs-${ENVIRONMENT}-${PROJECT}"
 for role in producer consumer; do
-  password=$(tr -d '\r\n' < "/run/secrets/${prefix}-${role}-password")
+  password=$(<"/run/secrets/${prefix}-${role}-password")
   "$bin/kafka-configs.sh" "${args[@]}" --alter --entity-type users --entity-name "${prefix}-${role}" \
     --add-config "SCRAM-SHA-512=[iterations=8192,password=${password}]" >/dev/null
 done

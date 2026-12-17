@@ -99,7 +99,7 @@ validate_static() {
   forbid_regex "${schema}" 'PRIMARY KEY \([^)]*,[^)]*,[^)]*,[^)]*,[^)]*,' \
     "Gateway primary key is not excessively wide"
 
-  require_literal "${vector_manifest}" 'image: registry.example.com/observability/timberio/vector:0.58.0-alpine' \
+  require_literal "${vector_manifest}" 'image: registry.example.com/observability/timberio/vector:0.64.0-alpine' \
     "Gateway Vector image is pinned"
   require_literal "${vector_manifest}" 'ignore_checkpoints: false' \
     "Gateway Vector resumes checkpoints"
@@ -249,9 +249,9 @@ validate_runtime() {
     -v "${vector_config}:/etc/vector/vector.yaml:ro" \
     -v "${temp_dir}/secrets:/var/run/secrets/clickhouse:ro" \
     -v "${geoip_path}:/var/lib/vector/geoip/dbip-city-lite-2026-09.mmdb:ro" \
-    timberio/vector:0.58.0-alpine \
+    timberio/vector:0.64.0-alpine \
     validate --no-environment /etc/vector/vector.yaml
-  pass "Gateway Vector configuration compiles on 0.58.0"
+  pass "Gateway Vector configuration compiles on 0.64.0"
   rm -rf "${temp_dir}"
   trap - EXIT
 }

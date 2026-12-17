@@ -475,7 +475,7 @@ validate_vector_file() {
     -e VECTOR_SELF_NODE_NAME=validation-node \
     -e VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION=true \
     -v "${config_path}:/etc/vector/vector.yaml:ro" \
-    timberio/vector:0.58.0-alpine \
+    timberio/vector:0.64.0-alpine \
     validate --no-environment /etc/vector/vector.yaml
 }
 
@@ -566,7 +566,7 @@ validate_runtime() {
     fi
   fi
 
-  ensure_docker_image "timberio/vector:0.58.0-alpine"
+  ensure_docker_image "timberio/vector:0.64.0-alpine"
   validate_vector_file "${repo_root}/docker-compose/vector/vector.yaml"
   pass "Docker Vector configuration validates"
 

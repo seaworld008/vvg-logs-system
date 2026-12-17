@@ -1,7 +1,7 @@
 # Vector 内存、长日志与恢复基线
 
 本手册覆盖 VVG / Gateway 两条生产链路的 collector、Kafka consumer 及旁路。
-最后核对版本：Vector `0.58.0`（2026-09-07）。以下参数是本仓库的当前基线，
+最后核对版本：Vector `0.64.0`（2026-12-17）。以下参数是本仓库的当前基线，
 不是所有流量规模的容量承诺。真实地址、凭据、原始日志和监控序列不得进入 Git。
 
 ## 当前配置
@@ -157,7 +157,7 @@ consumer 恢复步骤，并验证真实 lag 持续下降、日志时间回到当
 
 查询最新稳定版时同时排除 draft、prerelease 和非 Vector 的工具 release。官方 release
 列表可能把 `vdev-*` 开发工具标为 latest；只匹配 `vMAJOR.MINOR.PATCH` 的正式 Vector
-版本，再做兼容性验证。本轮核实最新正式版本仍为 `v0.58.0`，未进行无依据的镜像升级。
+版本，再做兼容性验证。本轮采用 `v0.64.0`，详见[升级、验收与回退](vector-064-upgrade.md)。
 
 ## 仓库校验
 
@@ -173,7 +173,7 @@ git diff --check
 实现、模板、验收测试和文档必须在同一个 PR。未完成真实故障注入的配置优化，只说明
 已经验证的范围，不能把“候选可编译”或“恢复后 Running”写成长期零 OOM 的保证。
 
-参考：[Vector 正式版本](https://github.com/vectordotdev/vector/releases/tag/v0.58.0)、
+参考：[Vector 正式版本](https://github.com/vectordotdev/vector/releases/tag/v0.64.0)、
 [Vector Reduce](https://vector.dev/docs/reference/configuration/transforms/reduce/)、
 [librdkafka 排队参数](https://github.com/confluentinc/librdkafka/blob/v2.10.1/CONFIGURATION.md)、
 [VictoriaLogs 单条大小限制](https://docs.victoriametrics.com/victorialogs/faq/#what-length-a-log-record-is-expected-to-have)、

@@ -2,7 +2,7 @@
 
 [增强访问分析](access-analytics.md)涵盖多网关大屏、三级视图、阈值迁移和原文所有权。现有表迁移与版本升级应分开评审。
 
-> 验证基线：Vector `0.58.0`、ClickHouse `26.11.7.10-alpine`、Grafana ClickHouse datasource `4.5.1`（历史 `26.8` LTS 基线已完成 `26.11.7.10-alpine` 副本隔离验证；更多宿主均衡调优见 [均衡负载与高性能调优手册](./performance-tuning-balanced-load-runbook.md)）
+> 验证基线：Vector `0.64.0`、ClickHouse `26.11.7.10-alpine`、Grafana ClickHouse datasource `4.5.1`（历史 `26.8` LTS 基线已完成 `26.11.7.10-alpine` 副本隔离验证；更多宿主均衡调优见 [均衡负载与高性能调优手册](./performance-tuning-balanced-load-runbook.md)）
 >
 > 适用场景：Kubernetes/containerd Gateway stdout -> Vector DaemonSet -> 单节点 ClickHouse -> 现有 Grafana
 
@@ -165,7 +165,7 @@ request:
 
 1. 从 DB-IP 官方下载当月 City Lite MMDB，记录来源发布日期；
 2. 验证数据库类型、IPv4/IPv6、`zh-CN`、城市、省份、国家和经纬度样本；
-3. 生成 SHA-256，并在 Vector `0.58.0` 上用 `type: mmdb` 编译和查询；
+3. 生成 SHA-256，并在 Vector `0.64.0` 上用 `type: mmdb` 编译和查询；
 4. 把 MMDB 发布为新的、非浮动 GitHub Release 资产；
 5. 更新 manifest 的月份文件名、固定 URL 和 SHA-256；
 6. 先滚动一个 Vector Pod，确认地域字段非空且无解析丢弃，再继续滚动；

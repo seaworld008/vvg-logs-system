@@ -112,6 +112,7 @@ class HostCollectorTest(unittest.TestCase):
         cfg,compose=renderer.render(host)
         self.assertEqual(cfg['sinks']['automq']['inputs'],['drop_formatting_noise'])
         self.assertEqual(cfg['sources']['internal_metrics']['scrape_interval_secs'],15)
+        self.assertEqual(cfg['sinks']['metrics_remote_write']['healthcheck'], {'enabled':False})
         self.assertEqual(cfg['sinks']['metrics_remote_write']['buffer']['type'],'memory')
         self.assertEqual(cfg['sinks']['metrics_remote_write']['request']['concurrency'],1)
         self.assertIn('METRICS_REMOTE_WRITE_URL',compose['services']['vector']['environment'])

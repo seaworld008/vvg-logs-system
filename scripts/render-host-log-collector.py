@@ -200,7 +200,7 @@ def render(spec, initial=False):
         cfg['transforms']['tag_exported_metrics']={'type':'remap','inputs':['internal_metrics'],
             'source':'\n'.join('.tags.'+key+' = '+json.dumps(value) for key,value in tags.items())+'\n'}
         cfg['sinks']['metrics_remote_write']={'type':'prometheus_remote_write','inputs':['tag_exported_metrics'],
-            'endpoint':'${METRICS_REMOTE_WRITE_URL}','healthcheck':False,
+            'endpoint':'${METRICS_REMOTE_WRITE_URL}','healthcheck':{'enabled':False},
             'batch':{'max_events':1000,'timeout_secs':1},
             'buffer':{'type':'memory','max_events':1000,'when_full':'block'},
             'request':{'concurrency':1,'timeout_secs':10}}

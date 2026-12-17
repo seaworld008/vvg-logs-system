@@ -36,6 +36,19 @@ def handoff():
 
 
 class AccessPipeline(unittest.TestCase):
+    def test_inherited_sink_shorthand_keeps_delivery_policy(self):
+        live, raw = fixtures("store")
+        raw.update(healthcheck=False, acknowledgements=True)
+        live["sinks"]["automq"]["acknowledgements"] = True
+        sinks = pipeline.producer(live, raw)["sinks"]
+        self.assertEqual(sinks["access_vl"]["healthcheck"], {"enabled": False})
+        for key in ("automq", "access_queue", "access_vl"):
+            self.assertEqual(sinks[key]["acknowledgements"], {"enabled": True})
+        self.assertIs(raw["healthcheck"], False)
+        raw["acknowledgements"] = False
+        with self.assertRaises(ValueError):
+            pipeline.producer(live, raw)
+
     def test_host(self):
         live, raw = fixtures("store")
         p = pipeline.producer(live, raw)

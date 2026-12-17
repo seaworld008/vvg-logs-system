@@ -170,7 +170,7 @@ const dashboard = {
 
       row("row-delivery", "三、生产者、消费者与积压", 34),
       timeseries("automq-consumer-lag", "Vector Consumer Lag", "Kafka 最新 offset 与 Vector consumer 已提交 offset 的差值。正式 VVG/Gateway 组应在流量稳定后回落到低位。", { h: 10, w: 12, x: 0, y: 35 }, [
-        target("A", 'sum by(consumer_group,topic) (clamp_min(vector_kafka_consumer_lag{partition_id!="-1"},0))', "{{consumer_group}} / {{topic}}"),
+        target("A", 'sum by(component_id,topic_id) (clamp_min(vector_kafka_consumer_lag{partition_id!="-1"},0))', "{{component_id}} / {{topic_id}}"),
       ]),
       timeseries("automq-producer-buffer", "Vector Producer 磁盘缓冲", "CCE producer 尚未可靠写入 AutoMQ 的本地磁盘队列。Broker 故障时会增长，恢复后必须持续下降。", { h: 10, w: 12, x: 12, y: 35 }, [
         target("A", 'sum by(component_id,host) (vector_buffer_size_bytes{component_type="kafka",component_id=~"automq(_lane_[ab])?"})', "{{host}} / {{component_id}}"),

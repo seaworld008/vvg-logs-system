@@ -5,7 +5,7 @@
 [PHP 部署前检查、分段配置与验收](../../../docs/php-runtime-preflight.md)
 
 本目录是传统 Java/PHP 文件日志的独立采集路线。现有 Kubernetes VVG/Gateway 清单、
-AutoMQ Broker 和原消费者不由本路线覆盖。所有新增组件使用 Vector `0.58.0-alpine`。
+AutoMQ Broker 和原消费者不由本路线覆盖。所有新增组件使用 Vector `0.64.0-alpine`。
 主机之间只共享版本与配置生成逻辑，不共享 checkpoint 或 buffer。
 
 ```text
@@ -76,6 +76,8 @@ python3 scripts/render-host-log-collector.py consumer /tmp/consumer-candidate --
 ```
 
 候选 `vector.yaml` 放入部署目录的 `config/vector.yaml`，`compose.yaml` 放在部署目录。
+单行凭据文件需去掉工具附加的末尾换行，逐个验证生产者、消费者的真实认证。详见[升级验收](../../../docs/vector-064-upgrade.md)。
+
 密码通过 Vector directory secret 的 `secrets/password` 加载。消费者另设
 `AUTOMQ_CONSUMER_GROUP=vmlogs.prod.wangda-app.v1`（PHP 老教务使用其项目 ID）、独立用户名和正确的 VictoriaLogs 租户。
 使用目标机器自己的 Compose 版本展开配置并执行 `vector validate --no-environment`。

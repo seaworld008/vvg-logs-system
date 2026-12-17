@@ -41,6 +41,8 @@
 - 主机部署目录固定为 `/data/vvg-mcp`。`.env`、`vmauth/auth.yml` 和 `secrets/client-bearer-token` 必须留在目标机、限制权限并被 Git 忽略。
 - 单文件 bind mount 通过原子替换更新后必须只重建 `vmauth`，不能假定 HUP 会切换到新 inode。
 
+Vector 版本迁移先读 `docs/vector-064-upgrade.md`。同时检查目录密钥的字节格式、私库平台摘要、真实发送与消费进度。
+
 ## Vector -> ClickHouse -> Grafana 专区
 
 Gateway结构化日志使用统一服务目录：ClickHouse位于 `docker-compose/clickhouse/`，

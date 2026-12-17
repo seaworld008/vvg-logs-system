@@ -397,7 +397,8 @@ spec:
       labels:
         app: vector-clickhouse-gateway
       annotations:
-        logs.example.com/vector-config-sha256: 785ab961291b8c8d8b41605a238f466bc6e945f503b125231dfdce5b61194f5a
+        logs.example.com/vector-config-sha256: 24f58868dd1bbdf8d671c6e6857618147076d121d28b9e79ce7d2cc95c627368
+        logs.example.com/producer-stall-check-sha256: c6a41817c0e6ec59eb01eea261cf55ccad6ab00e5bdc7ea05c06f393ed8db226
         logs.example.com/automq-mode: production
     spec:
       automountServiceAccountToken: false
@@ -431,7 +432,7 @@ spec:
           mountPath: /var/lib/vector
       containers:
       - name: vector
-        image: registry.example.com/observability/timberio/vector:0.58.0-alpine@sha256:732a0051fffd0a402c8a1030f3afc4fa1282cb8b7c992e328e67f0a7cf2e0e45
+        image: registry.example.com/observability/timberio/vector:0.64.0-alpine@sha256:27d3b143120b514d456d5bb0efbce544971321cbefe158c57995506fe45608c7
         imagePullPolicy: IfNotPresent
         args:
         - --config

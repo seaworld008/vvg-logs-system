@@ -8,7 +8,9 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -16,6 +18,7 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
 AUTOMQ = ROOT / "docker-compose/automq"
 spec = importlib.util.spec_from_file_location(
     "automq_renderer", ROOT / "scripts/render-automq-vector-manifest.py"
@@ -43,6 +46,55 @@ class ShellFixture(unittest.TestCase):
     def run_script(self, path):
         return subprocess.run(["bash", str(path)], env=self.env,
                               capture_output=True, text=True, timeout=10)
+
+
+class VectorSecretTests(ShellFixture):
+    def test_host_bootstrap_rejects_line_endings_before_registration(self):
+        self.env["AUTOMQ_DEPLOY_DIR"] = str(self.directory)
+        self.executable("docker", '#!/bin/sh\nif [ "$1" = inspect ]; then echo automq; '
+                        'else touch "$FIXTURE/registered"; fi\n')
+        secrets = self.directory / "secrets"
+        secrets.mkdir()
+        cmd = ["bash", str(ROOT / "docker-compose/vector/host-automq/bootstrap-project.sh"),
+               "demo", "test", "1"]
+        registered = self.directory / "registered"
+        self.assertEqual(subprocess.run(cmd, env=self.env, capture_output=True).returncode, 0)
+        registered.unlink()
+        for role in ("producer", "consumer"):
+            path = secrets / f"logs-test-demo-{role}-password"
+            self.assertTrue(len(path.read_bytes()) == 64 and path.read_bytes().isalnum())
+            for ending in (b"\n", b"\r\n", b"\r"):
+                path.write_bytes(b"synthetic-value" + ending)
+                result = subprocess.run(cmd, env=self.env, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn(b"synthetic-value", result.stdout + result.stderr)
+                self.assertFalse(registered.exists())
+                self.assertTrue(path.read_bytes() == b"synthetic-value" + ending)
+            path.write_bytes(b"synthetic-value")
+
+    def test_runtime_writes_exact_directory_secret_bytes(self):
+        root = self.directory
+        for folder in ("scripts", "config", "secrets"):
+            (root / folder).mkdir()
+        script = root / "scripts/render-runtime.sh"
+        shutil.copyfile(AUTOMQ / "scripts/render-runtime.sh", script)
+        for name in ("server.properties.template", "prometheus.yml.template"):
+            shutil.copyfile(AUTOMQ / "config" / name, root / "config" / name)
+        (root / ".env").write_text((AUTOMQ / "env.example").read_text().replace(
+            "REPLACE_WITH_PRIVATE_BUCKET", "fixture-bucket"))
+        secrets = root / "secrets"
+        for name in ("obs-access-key", "obs-secret-key", "cluster-id"):
+            (secrets / name).write_text("fixture")
+        self.executable("docker", "#!/bin/sh\nexit 1\n")
+        self.assertEqual(self.run_script(script).returncode, 0)
+        for role in ("vvg-producer", "vvg-consumer", "gateway-producer", "gateway-consumer"):
+            value = (secrets / f"{role}-password").read_bytes()
+            self.assertTrue(len(value) == 64 and value.isalnum())
+            self.assertTrue((secrets / role / "password").read_bytes() == value)
+        (secrets / "clickhouse/password").write_bytes(b"synthetic-value\r\n")
+        result = self.run_script(script)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("synthetic-value", result.stdout + result.stderr)
 
 
 class BootstrapTests(ShellFixture):
@@ -393,6 +445,22 @@ class ManifestTests(unittest.TestCase):
                 output = yaml.safe_load(renderer.render_vector_config(yaml.safe_dump(config), "vvg", mode))
                 self.assertEqual(output["transforms"]["prepare_automq_event"]["inputs"], ["site_redaction"])
                 self.assertEqual(output["sinks"]["site_diagnostics"], config["sinks"]["site_diagnostics"])
+
+    def test_legacy_settings_are_normalized_before_rendering(self):
+        config = self.config()
+        config["acknowledgements"] = False
+        config["sources"]["k8s_logs"]["acknowledgements"] = True
+        config["sinks"]["victorialogs"]["healthcheck"] = False
+        config["sinks"]["aux"] = {
+            "type": "loki", "inputs": ["add_msg_field"], "acknowledgements": False,
+            "healthcheck": {"enabled": True, "uri": "http://example.org/ready"},
+        }
+        result = yaml.safe_load(renderer.render_vector_config(yaml.safe_dump(config), "vvg", "production"))
+        self.assertEqual(result["acknowledgements"], {"enabled": False})
+        self.assertNotIn("acknowledgements", result["sources"]["k8s_logs"])
+        self.assertEqual(result["sinks"]["victorialogs_oversized"]["healthcheck"], {"enabled": False})
+        self.assertEqual(result["sinks"]["aux"]["acknowledgements"], {"enabled": False})
+        self.assertEqual(result["sinks"]["aux"]["healthcheck"], config["sinks"]["aux"]["healthcheck"])
 
     def test_vvg_rejects_missing_live_sink_inputs(self):
         config = self.config()

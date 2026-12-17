@@ -36,7 +36,7 @@ PY
 docker run -d --name "${container}" --network none \
   --user "$(id -u):$(id -g)" \
   --memory 256m --memory-swap 256m --cpus 0.5 \
-  -v "${work_dir}:/work" "${VECTOR_IMAGE:-timberio/vector:0.58.0-alpine}" \
+  -v "${work_dir}:/work" "${VECTOR_IMAGE:-timberio/vector:0.64.0-alpine}" \
   --config /work/vector.yaml >/dev/null
 for _ in $(seq 1 30); do
   docker logs "${container}" > "${work_dir}/output.log" 2>&1
