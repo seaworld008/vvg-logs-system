@@ -1,0 +1,8 @@
+# Merge with the current host collector Compose project. Keep its state and log mounts.
+services:
+  vector:
+    image: ${VECTOR_IMAGE:?pinned Vector image required}
+    pull_policy: never
+    environment:
+      VICTORIALOGS_URL: ${VICTORIALOGS_URL:?set the direct search endpoint}
+      VICTORIALOGS_TENANT_ID: ${VICTORIALOGS_TENANT_ID:?set the direct search tenant}

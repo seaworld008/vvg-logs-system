@@ -26,6 +26,16 @@ def main():
             if ROOT not in (path, *path.parents) or not path.exists():
                 bad.append(f"{doc.relative_to(ROOT)} -> {link}")
             total += 1
+    # The guide must advance alongside each numbered release note.
+    versions = sorted(
+        (tuple(map(int, m.groups())), f.name)
+        for f in (ROOT / "docs/releases").glob("v*.md")
+        if (m := re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)\.md", f.name))
+    )
+    index = (ROOT / "docs/README.md").read_text(encoding="utf8")
+    for label, (_, version) in zip(("本次变更", "上一版本"), reversed(versions)):
+        if f"[{label}](releases/{version})" not in index:
+            bad.append(f"Update docs/README.md {label} to {version}")
     for name in (
         "docs/README.md",
         "docs/cluster-ha.md",
@@ -33,6 +43,8 @@ def main():
         "docs/capacity-planning.md",
         "README.en.md",
         "docs/images/access-overview.png",
+        "docs/nginx-access.md",
+        "docs/images/nginx-access-overview.png",
     ):
         if name not in (ROOT / "README.md").read_text(encoding="utf8"):
             bad.append(f"Missing entry point: {name}")

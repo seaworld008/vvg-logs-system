@@ -1,7 +1,9 @@
 # VVG Kibana 式 message 条件过滤器设计
 
+> 历史设计，仅供追溯。此处的版本、命令及插件安装方式已由[当前部署指南](../../getting-started.md)和[操作规范](../../ai-agent-operations-guide.md)取代。
+
 > 日期：2026-09-02  
-> 状态：已批准  
+> 状态：已归档
 > 范围：生产与测试 Grafana 日志检索大屏
 
 ## 1. 背景

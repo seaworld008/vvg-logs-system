@@ -1,0 +1,15 @@
+# Optional adapter for complete CRI stdout F records, not partially assembled lines.
+# Drop requests outside the exact upstream catalog before building analytics fields.
+line = parse_regex!(string!(.message), r'^\S+ stdout F (?P<ip>\S+) - \S+ \[(?P<time>[^\]]+)\] "(?P<method>[A-Z]+) (?P<uri>\S+) (?P<protocol>HTTP/[^" ]+)" (?P<status>\d{3}) (?P<bytes>\d+) "[^"\r\n]*" "[^"\r\n]*" (?P<size>\d+) (?P<rt>[\d.]+) \[(?P<up>[^\]]+)\] \[[^\]]*\] .+ (?P<urt>[\d.-]+) [\d-]+ (?P<id>\S+)$')
+entry = get!(__ROUTES__, [string!(line.up)])
+assert!(is_object(entry))
+when = parse_timestamp!(string!(line.time), "%d/%b/%Y:%H:%M:%S %z")
+.service = string!(entry.site)
+._automq_partition_key = .service + "-" + string!(line.ip)
+.message = encode_json({
+  "time": format_timestamp!(when, "%+"), "remote_addr": line.ip,
+  "request_id": line.id, "host": entry.domain, "method": line.method,
+  "uri": line.uri, "protocol": line.protocol, "status": to_int!(line.status),
+  "body_bytes_sent": to_int!(line.bytes), "request_length": to_int!(line.size),
+  "request_time": to_float!(line.rt), "upstream_response_time": line.urt
+})

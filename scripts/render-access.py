@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import re
 import yaml
-from access import dashboard, nginx, ownership, pipeline, rollups
+from access import dashboard, deployment, nginx, ownership, pipeline, rollups
 
 ROOT = pipeline.ROOT
 
@@ -19,7 +19,7 @@ def read(path):
 
 def bundle(a):
     if a.profile == "ownership":
-        if not all([a.gateway, a.general, a.pod, a.namespace, a.container, a.tenant]):
+        if not all([a.cutoff, a.gateway, a.general, a.pod, a.namespace, a.container, a.tenant]):
             raise ValueError("Set --gateway --general --pod --namespace --container --tenant")
         configs = ownership.consolidate(
             read(a.gateway), read(a.general), a.pod, a.namespace, a.container, a.tenant, a.cutoff
@@ -27,6 +27,21 @@ def bundle(a):
         return dict(zip(["gateway.yaml", "general-transition.yaml", "general-final.yaml"], configs))
     if not re.fullmatch("[a-z][a-z0-9_]{0,62}", a.database):
         raise ValueError("Invalid database")
+    if a.profile == "nginx-board":
+        from access.nginx_dashboard import board
+
+        if not a.catalog:
+            raise ValueError("Set --catalog")
+        catalog = read(a.catalog)
+        views, j = board(catalog, a.database)
+        files = nginx.ingress_parsers(read(a.ingress_map), catalog) if a.ingress_map else {}
+        return {
+            **files,
+            "views.sql": views,
+            "dashboard.json": json.dumps(j, ensure_ascii=False, indent=2) + "\n",
+        }
+    if not a.cutoff:
+        raise ValueError("Set --cutoff")
     datetime.strptime(a.cutoff, "%Y-%m-%d %H:%M:%S")
     files = {}
     if a.profile in ("store", "nginx"):
@@ -43,6 +58,11 @@ def bundle(a):
             schema = (ROOT / "docker-compose/clickhouse/initdb-access.sql.example").read_text(
                 encoding="utf8"
             )
+        files.update(
+            deployment.startup(
+                a.database, a.name if a.profile == "nginx" else None, a.metrics_port or 19625
+            )
+        )
         files.update(
             {
                 "producer.yaml": p,
@@ -62,19 +82,28 @@ def bundle(a):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("profile", choices=["store", "saas", "nginx", "ownership"])
+    cli.add_argument("profile", choices=["store", "saas", "nginx", "nginx-board", "ownership"])
     cli.add_argument("--output", required=True, type=Path)
+    cli.add_argument("--metrics-port", type=int, help="Consumer loopback port (default 19625)")
     cli.add_argument("--database", default="gateway_logs")
     cli.add_argument(
         "--cutoff",
-        required=True,
         help="Shanghai YYYY-MM-DD HH:MM:SS for SQL, UTC YYYY-MM-DDTHH:MM:SSZ for ownership",
     )
-    for key in ["live", "raw", "gateway", "general"]:
+    cli.add_argument(
+        "--ingress-map", type=Path, help="Optional complete CRI ingress mapping for nginx-board"
+    )
+    for key in ["catalog", "live", "raw", "gateway", "general"]:
         cli.add_argument("--" + key, type=Path)
     for key in ["name", "service", "pod", "namespace", "container", "tenant"]:
         cli.add_argument("--" + key)
     a = cli.parse_args()
+    if a.metrics_port is not None and (
+        a.profile not in ("store", "nginx") or not 1024 <= a.metrics_port <= 65535
+    ):
+        cli.error("--metrics-port requires store or nginx and a port from 1024 to 65535")
+    if (a.catalog or a.ingress_map) and a.profile != "nginx-board":
+        cli.error("--catalog and --ingress-map require nginx-board")
     os.umask(0o077)
     try:
         artifacts = bundle(a)

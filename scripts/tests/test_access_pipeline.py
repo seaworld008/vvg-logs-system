@@ -66,7 +66,7 @@ class AccessPipeline(unittest.TestCase):
     def test_nginx(self):
         live, raw = fixtures("nginx")
         a, b, schema, sql, j = nginx.build("demo", "nginx-web", live, raw, CUT)
-        self.assertEqual(len(j["panels"]), 12)
+        self.assertEqual(len(j["panels"]), 21)
         self.assertEqual(a["sources"], live["sources"])
         self.assertIn("nginx_demo_access", schema)
         self.assertIn("s1000_1d", sql)
@@ -74,6 +74,8 @@ class AccessPipeline(unittest.TestCase):
         self.assertNotIn("store_gateway_access", json.dumps(j))
         with self.assertRaises(ValueError):
             nginx.build("demo", "unknown", live, raw, CUT)
+        with self.assertRaises(ValueError):
+            nginx.build("demo", "nginx-web-error", live, raw, CUT)
         with self.assertRaises(ValueError):
             rollups.ddl("demo", "bad.sql", CUT)
 

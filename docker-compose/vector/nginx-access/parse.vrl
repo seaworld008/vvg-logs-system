@@ -1,30 +1,40 @@
 row = parse_json!(string!(.message))
-assert!(is_object(row) && is_string(row.uri) && is_string(row.host))
-assert!(is_integer(row.status) && is_string(row.request_id) && is_string(row.method))
-assert!(match(string!(row.request_id), r'^[A-Za-z0-9_-]{1,96}$'))
+assert!(is_object(row) && (is_string(row.uri) || is_null(row.uri)) && is_string(row.host))
+assert!(is_integer(row.status))
+# An early HTTP rejection can precede method parsing. Do not lose those 400s.
+method = string(row.method) ?? string(row.request_method) ?? ""
+if method == "" || method == "-" {
+  assert!(int!(row.status) >= 400)
+  method = "UNKNOWN"
+}
+assert!(match(method, r'^[A-Z]{1,16}$'))
+id = string(row.request_id) ?? ""
+if id == "-" { id = "" }
+assert!(match(id, r'^[A-Za-z0-9_-]{0,96}$'))
 assert!(match(string!(row.host), r'^[A-Za-z0-9.:-]{1,255}$'))
-assert!(match(string!(row.method), r'^[A-Z]{1,16}$'))
 assert!(match(string!(row.remote_addr), r'^[0-9a-fA-F:.]{2,45}$'))
 assert!(is_float(row.request_time) || is_integer(row.request_time))
 status = int!(row.status)
 assert!(status >= 0 && status <= 599)
-uri = replace(string!(row.uri), r'[?#;].*$', "")
+uri = replace(string(row.uri) ?? "", r'[?#;].*$', "")
+if (uri == "" || uri == "-") && status >= 400 { uri = "/_unknown" }
 assert!(starts_with(uri, "/"))
 uri = replace(uri, r'/(?:[0-9]{11,}|[A-Za-z0-9_=-]{40,})(?:/|$)', "/_/")
 event_time = parse_timestamp!(string!(row.time), "%+")
 request_length = to_int!(row.request_length)
 body_length = to_int!(row.body_bytes_sent)
 assert!(request_length >= 0 && body_length >= 0)
-upstream = split(string(row.upstream_response_time) ?? "-", ",")
+upstream = split(string(row.upstream_response_time) ?? "-", r'\s*(?:,|:)\s*')
 last = strip_whitespace(string!(upstream[-1]))
 response = to_float!(row.request_time)
+assert!(response >= 0.0)
 . = {
   "access_time": format_timestamp!(event_time, "%+"),
   "server_ip": .service, "domain": row.host, "status": status,
-  "request_method": row.method, "path": uri, "top_path": "/" + (string(split(uri, "/")[1]) ?? ""),
-  "trace_id": row.request_id, "client_ip": row.remote_addr, "version": "-",
+  "request_method": method, "path": uri, "top_path": "/" + (string(split(uri, "/")[1]) ?? ""),
+  "trace_id": id, "client_ip": row.remote_addr, "version": "-",
   "request_length": request_length, "response_length": body_length,
   "responsetime": response, "duration": response, "upstreamtime": to_float(last) ?? null,
-  "protocol": string(row.protocol) ?? "-", "business_code": null,
+  "protocol": string(row.protocol) ?? string(row.server_protocol) ?? "-", "business_code": null,
   "business_code_source": "not_applicable", "_automq_partition_key": ._automq_partition_key
 }

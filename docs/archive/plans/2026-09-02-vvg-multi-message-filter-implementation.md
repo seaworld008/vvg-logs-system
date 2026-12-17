@@ -1,6 +1,7 @@
 # VVG Kibana-Style Message Filter Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
+> 历史设计，仅供追溯。此处的版本、命令及插件安装方式已由[当前部署指南](../../getting-started.md)和[操作规范](../../ai-agent-operations-guide.md)取代。
+
 
 **Goal:** 使用签名 Business Text 插件，为生产和测试日志大屏增加动态 message 条件行、包含/不包含、全局 AND/OR、Apply/Reset 和 URL 状态恢复。
 

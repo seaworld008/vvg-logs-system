@@ -1,4 +1,4 @@
-"""Native Grafana panels shared by both gateway dashboards."""
+"""Native Grafana panels shared by Gateway and NGINX dashboards."""
 
 from .overview import adaptive, panel
 from .rollups import SLOW_MS
@@ -173,11 +173,26 @@ def redesign(front, project, table, filters):
         if wd
         else "SaaS 示例按 HTTP 和业务码 0 判定。历史日志中缺失的业务码也可能记为 0。"
     )
-    p[310].update(title="访问概览", description="跨网关按调用次数汇总，独立 IP 为近似去重。" + note)
-    p[310]["targets"][0]["rawSql"] = (
+    nginx = project.startswith("nginx_")
+    if nginx:
+        note = "按 HTTP 状态统计。1xx 至 3xx 为正常响应，4xx 为拒绝，5xx 或无效状态为技术异常。未记录业务码，业务成功率留空。"
+    success = (
+        "CAST(NULL AS Nullable(Float64))"
+        if nginx
+        else "round(100*sum(accepted)/nullIf(sum(requests),0),2)"
+    )
+    p[310] = panel(
+        310,
+        "访问概览",
         base
         + f"""SELECT sum(requests) AS "网关调用",uniqMerge(ips) AS "独立 IP",
-        round(100*sum(accepted)/nullIf(sum(requests),0),2) AS "业务成功率",sum(slow) AS "慢请求 > {SLOW_MS} ms" FROM volume"""
+        {success} AS "业务成功率",sum(slow) AS "慢请求 > {SLOW_MS} ms" FROM volume""",
+        "stat",
+        0,
+        0,
+        14,
+        4,
+        "跨网关按调用次数汇总，独立 IP 为近似去重。" + note,
     )
     cards(
         p[310],
@@ -192,8 +207,17 @@ def redesign(front, project, table, filters):
     latency = '''round(sum(elapsed)*1000/nullIf(sum(requests),0)) AS "平均耗时",
         if(sum(requests)>0,round(quantilesTDigestMerge(0.95,0.99)(latency)[1]*1000),NULL) AS "P95 耗时",
         if(sum(requests)>0,round(quantilesTDigestMerge(0.95,0.99)(latency)[2]*1000),NULL) AS "P99 耗时"'''
-    p[311].update(title="响应耗时", description="P95 和 P99 为近似分位数，越低越好。")
-    p[311]["targets"][0]["rawSql"] = base + "SELECT " + latency + " FROM volume"
+    p[311] = panel(
+        311,
+        "响应耗时",
+        base + "SELECT " + latency + " FROM volume",
+        "stat",
+        14,
+        0,
+        10,
+        4,
+        "P95 和 P99 为近似分位数，越低越好。",
+    )
     cards(
         p[311],
         [
@@ -208,11 +232,18 @@ def redesign(front, project, table, filters):
     desc = (
         "最近 15 分钟每 15 秒一个点。长时间范围自动切换至分钟、小时或日桶。首尾只统计所选时间内的请求。"
     )
-    p[312].update(title="调用量与异常趋势", description=desc + " 左轴为全部调用，右轴为慢请求及异常。")
-    p[312]["targets"][0]["rawSql"] = (
+    p[312] = panel(
+        312,
+        "调用量与异常趋势",
         series
         + f'''SELECT {time},sum(requests) AS "调用量",sum(slow) AS "慢请求",sum(rejected+technical) AS "异常或拒绝"'''
-        + suffix
+        + suffix,
+        "timeseries",
+        0,
+        4,
+        9,
+        9,
+        desc + " 左轴为全部调用，右轴为慢请求及异常。",
     )
     lines(p[312], [("调用量", BLUE), ("慢请求", GOLD), ("异常或拒绝", RED)], "short")
     for name in ("慢请求", "异常或拒绝"):
@@ -233,6 +264,9 @@ def redesign(front, project, table, filters):
         '''sum(accepted) AS "成功",sum(rejected) AS "业务拒绝或 4xx",sum(technical) AS "技术异常"'''
     )
     labels = [("成功", GREEN), ("业务拒绝或 4xx", GOLD), ("技术异常", RED)]
+    if nginx:
+        categories = categories.replace("业务拒绝或 4xx", "HTTP 4xx")
+        labels[1] = ("HTTP 4xx", GOLD)
     if wd:
         # Technical failures already belong to the technical slice.
         fallback = "sumIf(voice_fallback,status>=100 AND status<500)"
@@ -275,11 +309,18 @@ def redesign(front, project, table, filters):
         ("unknown", "业务码缺失"),
     ]:
         sql = sql.replace("'" + old + "'", "'" + new + "'")
-    error["rawSql"] = empty_rank(sql, "'无异常',NULL,NULL,'当前筛选下无异常或缺码请求',0", "次数")
+    if nginx:
+        sql = f"""SELECT if(status>=400 AND status<500,'HTTP 4xx','技术异常') AS "分类",status AS HTTP,
+            CAST(NULL AS Nullable(Int32)) AS "业务码",path AS "接口",count() AS "次数" FROM {table}
+            PREWHERE timestamp>=greatest($__fromTime,$__toTime-86400) AND timestamp<$__toTime AND {filters}
+            AND (status<100 OR status>=400) GROUP BY status,path ORDER BY "次数" DESC LIMIT 30"""
+    message = "当前筛选下无 HTTP 异常" if nginx else "当前筛选下无异常或缺码请求"
+    error["rawSql"] = empty_rank(sql, f"'无异常',NULL,NULL,'{message}',0", "次数")
     for key in range(313, 319):
         table_style(p[key])
         p[key]["title"] = p[key]["title"].replace("所选末 24 小时内", "最多 24 小时")
-    p[318]["description"] = "无历史记录时，同期请求数为 0，不能据此推断业务下降。"
+    if not nginx:
+        p[318]["description"] = "无历史记录时，同期请求数为 0，不能据此推断业务下降。"
     cards(
         p[319],
         [
