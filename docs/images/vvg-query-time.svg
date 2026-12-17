@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="344" viewBox="0 0 1120 344" role="img" aria-labelledby="title desc">
+  <title id="title">Query time in milliseconds · 2026-11-30</title>
+  <desc id="desc">Historical single-node samples. Each row uses its own baseline. 24 hour list 123 to 32 ms, 24 hour service count 213 to 19 ms, 7 day service error search 9873 to 381 ms, 7 day service count 4034 to 80 ms.</desc>
+  <!-- The runbook records query_stats in seconds. Each row's first bar is
+       330 units, its second is 330 * tuned_ms / baseline_ms. -->
+  <rect width="1120" height="344" rx="20" fill="#0d1c2c"/>
+  <g font-family="system-ui,sans-serif">
+    <g fill="#acbed2" font-size="18" font-weight="550">
+      <text x="34" y="42">Query</text><text x="321" y="42">Time relative to each baseline</text>
+      <text x="789" y="42" text-anchor="end">Before</text><text x="938" y="42" text-anchor="end">After</text>
+      <text x="1080" y="42" text-anchor="end">Speedup</text>
+    </g>
+    <path d="M32 62H1088M32 130H1088M32 198H1088M32 266H1088" stroke="#263c51"/>
+    <g font-size="22" fill="#e7f2ff">
+      <text x="34" y="105">24h · List (500)</text><text x="34" y="173">24h · Service count</text>
+      <text x="34" y="241">7d · Service “error”</text><text x="34" y="309">7d · Service count</text>
+    </g>
+    <g stroke="#91a9c5" stroke-width="9">
+      <path d="M322 87h330M322 155h330M322 223h330M322 291h330"/>
+    </g>
+    <g stroke="#5de3c7" stroke-width="9">
+      <path d="M322 104h85.854M322 172h29.437M322 240h12.735M322 308h6.544"/>
+    </g>
+    <g text-anchor="end" font-size="22" font-family="ui-monospace,monospace">
+      <g fill="#c4d3e4">
+        <text x="789" y="105">123 ms</text><text x="789" y="173">213 ms</text>
+        <text x="789" y="241">9,873 ms</text><text x="789" y="309">4,034 ms</text>
+      </g>
+      <g fill="#75ebd2">
+        <text x="938" y="105">32 ms</text><text x="938" y="173">19 ms</text>
+        <text x="938" y="241">381 ms</text><text x="938" y="309">80 ms</text>
+      </g>
+      <g fill="#ffcc86" font-weight="700">
+        <text x="1080" y="105">3.8×</text><text x="1080" y="173">11.2×</text>
+        <text x="1080" y="241">25.9×</text><text x="1080" y="309">50.4×</text>
+      </g>
+    </g>
+  </g>
+</svg>
