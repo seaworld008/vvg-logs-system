@@ -70,11 +70,11 @@ validate_static() {
     "Rendered AutoMQ configuration is ignored"
   require_literal "${env}" 'AUTOMQ_IMAGE=registry.example.com/observability/automq:1.7.4@sha256:' \
     "AutoMQ image uses stable 1.7.4 and requires a digest"
-  require_literal "${env}" 'VECTOR_IMAGE=registry.example.com/observability/timberio/vector:0.58.0-alpine@sha256:' \
-    "AutoMQ consumers pin Vector 0.58.0 by digest"
+  require_literal "${env}" 'VECTOR_IMAGE=registry.example.com/observability/timberio/vector:0.64.0-alpine@sha256:' \
+    "AutoMQ consumers pin Vector 0.64.0 by digest"
   forbid_regex "${env}" '(^|[=:])[^#[:space:]]*latest([[:space:]]|$)' \
     "AutoMQ environment has no latest image"
-  require_literal "${remote_vvg_env}" 'VECTOR_IMAGE=registry.example.com/observability/timberio/vector:0.58.0-alpine@sha256:' \
+  require_literal "${remote_vvg_env}" 'VECTOR_IMAGE=registry.example.com/observability/timberio/vector:0.64.0-alpine@sha256:' \
     "Remote VVG consumers pin the same Vector release and digest as producers"
   forbid_regex "${remote_vvg_env}" '(^|[=:])[^#[:space:]]*latest([[:space:]]|$)' \
     "Remote VVG consumer environment has no latest image"
@@ -294,7 +294,7 @@ PY
   fi
   require_literal "${vvg}" 'out_of_order_action: accept' \
     "VVG preserves original event time"
-  require_literal "${vvg}" 'healthcheck: false' \
+  require_literal "${vvg}" 'healthcheck: {enabled: false}' \
     "VVG consumer matches the production Loki healthcheck behavior"
   require_literal "${gateway}" 'wait_for_processing_timeout: 120' \
     "Gateway keeps ClickHouse async-insert acknowledgement"
@@ -320,7 +320,10 @@ assert all(
     panel.get("options", {}).get("standardOptions", {}).get("unit") is not None
     for panel in panels if panel["type"] != "row"
 )
-assert any("vector_kafka_consumer_lag" in target["expr"] for panel in panels for target in panel["targets"])
+assert any(
+    "sum by(component_id,topic_id) (clamp_min(vector_kafka_consumer_lag" in target["expr"]
+    for panel in panels for target in panel["targets"]
+)
 assert any("vector_buffer_size_bytes" in target["expr"] for panel in panels for target in panel["targets"])
 assert any("kafka_stream_wal_pending_upload_bytes" in target["expr"] for panel in panels for target in panel["targets"])
 PY
@@ -427,9 +430,9 @@ validate_vector() {
   temp_dir="$(mktemp -d)"
   trap 'rm -rf -- "${temp_dir}"' RETURN
   mkdir -p "${temp_dir}/kafka" "${temp_dir}/clickhouse" "${temp_dir}/data"
-  printf 'validation-password\n' > "${temp_dir}/kafka/password"
-  printf 'validation-user\n' > "${temp_dir}/clickhouse/username"
-  printf 'validation-password\n' > "${temp_dir}/clickhouse/password"
+  printf 'validation-password' > "${temp_dir}/kafka/password"
+  printf 'validation-user' > "${temp_dir}/clickhouse/username"
+  printf 'validation-password' > "${temp_dir}/clickhouse/password"
   docker run --rm \
     -e AUTOMQ_BOOTSTRAP_SERVERS=automq.example.internal:9092 \
     -e AUTOMQ_TOPIC=validation-topic \
@@ -444,8 +447,8 @@ validate_vector() {
     -v "${temp_dir}/kafka:/run/secrets/kafka:ro" \
     -v "${temp_dir}/clickhouse:/run/secrets/clickhouse:ro" \
     -v "${temp_dir}/data:/var/lib/vector" \
-    timberio/vector:0.58.0-alpine validate --no-environment /etc/vector/vector.yaml
-  pass "$(basename "${config}") compiles with Vector 0.58.0 on metrics port ${port}"
+    timberio/vector:0.64.0-alpine validate --no-environment /etc/vector/vector.yaml
+  pass "$(basename "${config}") compiles with Vector 0.64.0 on metrics port ${port}"
   rm -rf -- "${temp_dir}"
   trap - RETURN
 }
@@ -465,10 +468,12 @@ validate_runtime() {
   pass "Remote VVG consumer Compose expands"
   validate_vector "${root}/config/vector-vvg-consumer.yaml" 9598
   validate_vector "${root}/config/vector-gateway-consumer.yaml" 9599
-  VECTOR_IMAGE=timberio/vector:0.58.0-alpine \
+  VECTOR_IMAGE=timberio/vector:0.64.0-alpine \
     bash "${root}/scripts/test-gateway-large-event.sh"
-  VECTOR_IMAGE=timberio/vector:0.58.0-alpine \
+  VECTOR_IMAGE=timberio/vector:0.64.0-alpine \
     bash scripts/test-vvg-multiline-preservation.sh
+  VECTOR_IMAGE=timberio/vector:0.64.0-alpine \
+    bash scripts/test-vector-kafka-metrics.sh
 
   python3 -c 'import yaml' >/dev/null 2>&1 || {
     printf 'PyYAML from scripts/requirements-automq.txt is required\n' >&2
@@ -499,9 +504,9 @@ validate_runtime() {
       python3 scripts/render-automq-vector-manifest.py \
         --pipeline "${pipeline}" --mode "${rollout_mode}" \
         --input "${source_manifest}" --output "${rendered}" \
-        --vector-image 'registry.example.com/observability/timberio/vector:0.58.0-alpine@sha256:732a0051fffd0a402c8a1030f3afc4fa1282cb8b7c992e328e67f0a7cf2e0e45'
+        --vector-image 'registry.example.com/observability/timberio/vector:0.64.0-alpine@sha256:27d3b143120b514d456d5bb0efbce544971321cbefe158c57995506fe45608c7'
       python3 - "${rendered}" "${pipeline}" "${rollout_mode}" <<'PY'
-import re, sys, yaml
+import hashlib, re, sys, yaml
 path, pipeline, mode = sys.argv[1:]
 raw = open(path, encoding="utf-8").read()
 docs = [d for d in yaml.safe_load_all(raw) if d]
@@ -519,7 +524,10 @@ assert all(sink["acknowledgements"]["enabled"] is True for sink in kafka_sinks)
 assert all(sink["compression"] == "zstd" for sink in kafka_sinks)
 assert not re.search(r'^\s+source:\s+"[^"\n]*\\n', raw, re.MULTILINE)
 assert ds["spec"]["template"]["spec"]["terminationGracePeriodSeconds"] == 120
-assert len(ds["spec"]["template"]["metadata"]["annotations"]["logs.example.com/vector-config-sha256"]) == 64
+annotations = ds["spec"]["template"]["metadata"]["annotations"]
+for key, filename in (("vector-config", "vector.yaml"), ("producer-stall-check", "producer-stall-check.sh")):
+    expected = hashlib.sha256(configmaps[0]["data"][filename].encode()).hexdigest()
+    assert annotations[f"logs.example.com/{key}-sha256"] == expected
 assert "automq-auth" in {v["name"] for v in ds["spec"]["template"]["spec"]["volumes"]}
 assert vector["livenessProbe"]["failureThreshold"] == 3
 assert vector["livenessProbe"]["periodSeconds"] == 30
@@ -578,9 +586,9 @@ PY
         -v "${temp_dir}/producer-secrets:/var/run/secrets/automq:ro" \
         -v "${temp_dir}/producer-secrets:/var/run/secrets/clickhouse:ro" \
         "${geoip_mounts[@]}" \
-        timberio/vector:0.58.0-alpine \
+        timberio/vector:0.64.0-alpine \
         validate --no-environment /etc/vector/vector.yaml
-      pass "Rendered ${pipeline} ${rollout_mode} producer compiles with Vector 0.58.0"
+      pass "Rendered ${pipeline} ${rollout_mode} producer compiles with Vector 0.64.0"
     done
   done
   rm -rf -- "${temp_dir}"

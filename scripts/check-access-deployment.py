@@ -39,9 +39,13 @@ def inspect_consumer(root):
             f.is_file()
             and not f.is_symlink()
             and stat.S_IMODE(f.stat().st_mode) == 0o600
-            and f.read_bytes().strip(),
+            and f.stat().st_size > 0,
             f"check {key} (nonempty file, mode 0600)",
         )
+        data = f.read_bytes()
+        require(data.strip(), f"check {key} (empty file)")
+        if key != ".env":
+            require(b"\r" not in data and b"\n" not in data, f"check {key} (CR or LF in Vector secret)")
     result = subprocess.run(
         ["docker", "compose", "--env-file", ".env", "-f", "compose.yaml", "config", "--format", "json"],
         capture_output=True,
@@ -54,7 +58,7 @@ def inspect_consumer(root):
     require(
         s.get("read_only")
         and s.get("pull_policy") == "never"
-        and re.fullmatch(r"[^\s@]+:0\.58\.0-alpine@sha256:[a-f0-9]{64}", s["image"]),
+        and re.fullmatch(r"[^\s@]+:0\.64\.0-alpine@sha256:[a-f0-9]{64}", s["image"]),
         "check pinned offline Vector image and read-only root",
     )
     env = s["environment"]

@@ -3,7 +3,7 @@
 本目录是仓库中唯一的 Kubernetes Vector部署入口，按日志类型选择 `vvg/` 或
 `gateway/`，再选择 direct或 AutoMQ production配置。
 
-当前基线：Vector `0.58.0`。生产部署必须先阅读 [延迟排查与升级运行手册](../docs/vector-victorialogs-latency-runbook.md)。
+当前基线：Vector `0.64.0`。生产部署必须先阅读 [延迟排查与升级运行手册](../docs/vector-victorialogs-latency-runbook.md)。
 
 Grafana 查询卡顿和 VictoriaLogs 查询并发调优属于展示/存储层问题，使用 [Grafana/VictoriaLogs 查询性能与升级运行手册](../docs/grafana-victorialogs-query-performance-runbook.md)，不要通过修改 DaemonSet 掩盖前端取消或错误 LogsQL。
 
@@ -60,10 +60,10 @@ AutoMQ 文件由直写 containerd基线生成，复用同一资源名和 checkpo
 
 ### 私有镜像
 
-先按运行手册把 `timberio/vector:0.58.0-alpine` 镜像到私有仓库，再替换：
+先按运行手册把 `timberio/vector:0.64.0-alpine` 镜像到私有仓库，再替换：
 
 ```yaml
-image: registry.example.com/observability/timberio/vector:0.58.0-alpine
+image: registry.example.com/observability/timberio/vector:0.64.0-alpine
 imagePullSecrets:
   - name: registry-secret
 ```
@@ -81,8 +81,8 @@ readlink -f "/var/log/containers/$(ls /var/log/containers | head -n 1)"
 在每个目标节点上预拉取镜像，避免 DaemonSet 更新到一半才因节点无法访问镜像仓库而停在 `ImagePullBackOff`。Docker 19 默认可能不支持 `docker manifest inspect`，不应把它作为唯一摘要验证方式：
 
 ```bash
-docker pull timberio/vector:0.58.0-alpine
-docker image inspect timberio/vector:0.58.0-alpine \
+docker pull timberio/vector:0.64.0-alpine
+docker image inspect timberio/vector:0.64.0-alpine \
   --format 'id={{.Id}} digests={{json .RepoDigests}} size={{.Size}}'
 ```
 
@@ -182,7 +182,7 @@ docker run --rm \
   -e VLS_ENDPOINT=http://victorialogs.example:9428 \
   -e VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION=true \
   -v "$PWD/vector.yaml:/etc/vector/vector.yaml:ro" \
-  timberio/vector:0.58.0-alpine \
+  timberio/vector:0.64.0-alpine \
   validate --no-environment /etc/vector/vector.yaml
 ```
 

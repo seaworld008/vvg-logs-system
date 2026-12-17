@@ -4,6 +4,7 @@ from copy import deepcopy
 import re
 from datetime import datetime
 from .pipeline import MASK, remap
+from vector_compat import normalize_config
 
 
 def consolidate(gw, general, pod, namespace, container, tenant, cut):
@@ -13,6 +14,8 @@ def consolidate(gw, general, pod, namespace, container, tenant, cut):
     if "ownership" in general["transforms"] or "raw_gateway" in gw["transforms"]:
         raise ValueError("Refusing to repeat the ownership handoff")
     gateway, logs = deepcopy(gw), deepcopy(general)
+    normalize_config(gateway)
+    normalize_config(logs)
     src = gateway["sources"]["gateway_logs"]
     expected = f"/var/log/containers/{pod}-*_{namespace}_{container}-*.log"
     if src["include"] != [expected] or src["ignore_checkpoints"]:
@@ -108,7 +111,7 @@ if decode_error != null {
 .http_user_agent = .client_browser_family
 .xff = "-"
 """
-    sink = deepcopy(general["sinks"]["victorialogs_oversized"])
+    sink = deepcopy(logs["sinks"]["victorialogs_oversized"])
     sink.update(
         inputs=["raw_gateway"],
         tenant_id=tenant,
@@ -133,7 +136,7 @@ if decode_error != null {
         ["early_gateway"],
         'msg = string!(del(.message))\n' + MASK + "._msg = msg\n" + level,
     )
-    logs["sinks"]["early_victorialogs"] = deepcopy(general["sinks"]["victorialogs_oversized"])
+    logs["sinks"]["early_victorialogs"] = deepcopy(logs["sinks"]["victorialogs_oversized"])
     logs["sinks"]["early_victorialogs"].update(
         inputs=["early_mask"], tenant_id=tenant, request=dict(concurrency=1, timeout_secs=60),
     )

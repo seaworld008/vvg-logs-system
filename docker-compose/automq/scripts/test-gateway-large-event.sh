@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-vector_image="${VECTOR_IMAGE:-timberio/vector:0.58.0-alpine}"
+vector_image="${VECTOR_IMAGE:-timberio/vector:0.64.0-alpine}"
 work_dir="$(mktemp -d)"
 container="vector-gateway-large-event-${RANDOM}-${RANDOM}"
 cleanup() {

@@ -1181,8 +1181,8 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "sum by(consumer_group,topic) (clamp_min(vector_kafka_consumer_lag{partition_id!=\"-1\"},0))",
-            "legend": "{{consumer_group}} / {{topic}}",
+            "expr": "sum by(component_id,topic_id) (clamp_min(vector_kafka_consumer_lag{partition_id!=\"-1\"},0))",
+            "legend": "{{component_id}} / {{topic_id}}",
             "instant": false
           }
         ],

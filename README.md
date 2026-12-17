@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/seaworld008/vvg-logs-system/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/seaworld008/vvg-logs-system/actions/workflows/validate.yml) [![Release](https://img.shields.io/github/v/release/seaworld008/vvg-logs-system)](https://github.com/seaworld008/vvg-logs-system/releases/latest) [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
-[快速开始](#快速开始) · [部署选型](#日志链路选型) · [集群高可用](docs/cluster-ha.md) · [访问分析](docs/access-analytics.md) · [文档地图](docs/README.md) · [English](README.en.md)
+[快速开始](#快速开始) · [Vector 升级](docs/vector-064-upgrade.md) · [部署选型](#日志链路选型) · [集群高可用](docs/cluster-ha.md) · [访问分析](docs/access-analytics.md) · [文档地图](docs/README.md) · [English](README.en.md)
 
 ![VVG 日志检索工作台，含级别趋势、组合过滤和日志明细](docs/images/vvg-dashboard-overview.png)
 
@@ -15,7 +15,7 @@
 ```bash
 git clone https://github.com/seaworld008/vvg-logs-system.git
 cd vvg-logs-system
-docker pull timberio/vector:0.58.0-alpine
+docker pull timberio/vector:0.64.0-alpine
 docker pull victoriametrics/victoria-logs:v1.55.0
 python3 scripts/smoke-direct.py
 ```
@@ -129,7 +129,7 @@ flowchart LR
 
 | 用途 | 官方资料 | 本仓库使用范围 |
 |---|---|---|
-| 采集 | [Vector](https://vector.dev/docs/introduction/) | `0.58.0`，文件、CRI、多行、路由和缓冲 |
+| 采集 | [Vector](https://vector.dev/docs/introduction/) | `0.64.0`，文件、CRI、多行、路由和缓冲 |
 | 检索 | [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) | 单机 `v1.55.0`，双集群实验 `v1.56.0` |
 | 展示 | [Grafana](https://grafana.com/docs/grafana/latest/) | `13.3.2-ubuntu`，外置只读插件，正式启动不联网安装 |
 | 消息缓冲 | [AutoMQ](https://docs.automq.com/automq/what-is-automq/overview) | Kafka 协议、项目隔离、消费组重放 |

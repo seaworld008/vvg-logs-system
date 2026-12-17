@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 import yaml
 from .dashboard import GATES
+from vector_compat import normalize_config, normalize_sink
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "docker-compose/vector/access-analytics"
@@ -23,12 +24,15 @@ def consumer():
 
 def producer(live, raw, nginx_service=None):
     cfg = deepcopy(live)
+    normalize_config(cfg)
+    vl = deepcopy(raw)
+    normalize_sink(vl)
     ts, sinks = cfg["transforms"], cfg["sinks"]
     if any(k.startswith("access_") for k in (*ts, *sinks)) or sinks["automq"]["inputs"] != [
         "drop_formatting_noise"
     ]:
         raise ValueError("Expected the unmodified host-automq collector")
-    if raw.get("type") != "loki" or not raw.get("acknowledgements", {}).get("enabled"):
+    if vl.get("type") != "loki" or vl.get("acknowledgements", {}).get("enabled") is not True:
         raise ValueError("A VictoriaLogs Loki sink with acknowledgements is required")
     services = [nginx_service] if nginx_service else GATES
     selected = []
@@ -63,7 +67,6 @@ def producer(live, raw, nginx_service=None):
     del(._automq_event_timestamp)
     """,
     )
-    vl = deepcopy(raw)
     vl.update(
         inputs=["access_raw"],
         buffer=dict(type="disk", max_size=2147483648, when_full="block"),

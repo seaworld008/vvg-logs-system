@@ -1,6 +1,6 @@
 # Vector -> VictoriaLogs 延迟、批量涌入与升级运行手册
 
-> 基线版本：Vector `0.58.0`、VictoriaLogs `v1.55.0`
+> 基线版本：Vector `0.64.0`、VictoriaLogs `v1.55.0`
 > 最后验证：2026-11-30
 > 适用场景：Kubernetes `kubernetes_logs` -> Loki API -> VictoriaLogs 单节点
 
@@ -153,6 +153,8 @@ curl -fsSG 'http://VICTORIALOGS_HOST:9428/select/logsql/query' \
 
 ## 5. 版本兼容门禁
 
+跨版本部署先看 [Vector 升级手册](vector-064-upgrade.md)，核对配置语法、密钥字节和磁盘位点。
+
 - Vector `0.55.0` 修复了 `0.50.0` 引入的 file/kubernetes_logs 高 CPU 回归。
 - Vector `0.57.0` 起默认禁止环境变量插值。本仓库只为 Downward API 节点名和非秘密 endpoint 显式启用 `VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION=true`。
 - Vector `0.58.0` 在 Pod 已删除时可从日志路径恢复基础 Kubernetes 元数据。
@@ -165,7 +167,7 @@ curl -fsSG 'http://VICTORIALOGS_HOST:9428/select/logsql/query' \
 生产环境先把官方镜像镜像到私有仓库，再修改 K8S/Compose。不要使用漂移的 `latest`。
 
 ```bash
-VECTOR_VERSION='0.58.0-alpine'
+VECTOR_VERSION='0.64.0-alpine'
 VL_VERSION='v1.55.0'
 PRIVATE_REGISTRY='registry.example.com/observability'
 
@@ -230,7 +232,7 @@ docker run --rm \
   -e VLS_ENDPOINT=http://victorialogs.example:9428 \
   -e VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION=true \
   -v "$PWD/vector.yaml:/etc/vector/vector.yaml:ro" \
-  timberio/vector:0.58.0-alpine \
+  timberio/vector:0.64.0-alpine \
   validate --no-environment /etc/vector/vector.yaml
 ```
 

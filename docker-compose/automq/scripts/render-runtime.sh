@@ -38,9 +38,18 @@ for secret_name in automq-admin-password vvg-producer-password \
   secret_path="secrets/${secret_name}"
   if [[ ! -s "${secret_path}" ]]; then
     umask 077
-    openssl rand -hex 32 > "${secret_path}"
+    # Vector directory secrets include any trailing line ending.
+    openssl rand -hex 32 | tr -d '\r\n' > "${secret_path}"
   fi
   chmod 0600 "${secret_path}"
+done
+
+# These files are mounted directly, unlike the normalized Kafka copies.
+for file in secrets/clickhouse/username secrets/clickhouse/password; do
+  if [[ -f "$file" ]] && [[ ! -s "$file" || $(tr -cd '\r\n' < "$file" | wc -c) -ne 0 ]]; then
+    printf 'Invalid %s: expected a nonempty Vector secret without CR or LF\n' "$file" >&2
+    exit 1
+  fi
 done
 
 for required_secret in obs-access-key obs-secret-key; do

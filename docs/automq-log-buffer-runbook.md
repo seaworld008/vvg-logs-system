@@ -1,6 +1,6 @@
 # AutoMQ + OBS 日志缓冲层部署、主切与回滚手册
 
-> 当前验证目标：AutoMQ `1.7.4`、Vector `0.58.0`、华为云 OBS S3 API
+> 当前验证目标：AutoMQ `1.7.4`、Vector `0.64.0`、华为云 OBS S3 API
 >
 > 部署形态：共享宿主机上的单节点 KRaft；不具备生产高可用能力
 

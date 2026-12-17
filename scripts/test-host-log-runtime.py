@@ -14,7 +14,7 @@ ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('renderer',ROOT/'scripts/render-host-log-collector.py')
 r=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(r)
-image=os.environ.get('VECTOR_IMAGE','timberio/vector:0.58.0-alpine')
+image=os.environ.get('VECTOR_IMAGE','timberio/vector:0.64.0-alpine')
 name='host-log-test-'+uuid.uuid4().hex[:10]
 
 

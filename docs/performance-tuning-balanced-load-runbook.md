@@ -1,6 +1,6 @@
 # 均衡负载与高性能调优手册
 
-> 验证基线：ClickHouse `26.11.7.10-alpine`、VictoriaMetrics `v1.157.0`、VictoriaLogs `v1.55.0`、Vector `0.58.0-alpine`、Nginx `1.30+`
+> 验证基线：ClickHouse `26.11.7.10-alpine`、VictoriaMetrics `v1.157.0`、VictoriaLogs `v1.55.0`、Vector `0.64.0-alpine`、Nginx `1.30+`
 >
 > 目标边界：在**严格禁用 Swap**（宿主机零 Swap 且所有容器 `mem_limit == memswap_limit`）的前提下，通过批处理合批、去重降噪、GC 与 Linux Page Cache 协同，在现有硬件配置下发挥最大吞吐与查询性能，同时将宿主机单核负载控制在合理安全区间。
 
@@ -115,7 +115,7 @@
 2. **AutoMQ Vector 消费者批处理与队列调优（专用主机 vs 仓库共享模板）**：
    - **合批减少 HTTP/JSON 开销**：将 `sinks.victorialogs.batch` 设为 `max_bytes: 4194304`、`max_events: 5000`、`timeout_secs: 3`（同步已落地 [`vector-vvg-consumer.yaml`](../docker-compose/automq/config/vector-vvg-consumer.yaml)）。
    - **内存充裕专机的队列扩展（与共享模板区分）**：在专用高配机且已确认单事件体积远小于 1 MiB 峰值窗口时，可将消费容器 `queued.max.messages.kbytes` 由保守值 `4096` 适度上调至 `65536`、`buffer.max_events` 由 `64` 上调至 `20000`，以吸收突增波峰；但**仓库通用模板与自动化门禁仍维持 `4096` / `64 / 16` 安全边界**（见 [Vector 内存与恢复手册](./vector-memory-and-recovery-runbook.md) 及 `scripts/tests/test_automq_reliability.py`），切勿在共享紧缺宿主上盲目放大高危大事件队列。
-   - 任何修改 Vector 配置后，启动前必须通过 `docker run --rm ... timberio/vector:0.58.0-alpine validate --no-environment` 验证。
+   - 任何修改 Vector 配置后，启动前必须通过 `docker run --rm ... timberio/vector:0.64.0-alpine validate --no-environment` 验证。
 3. **Nginx 全局 HTTP 代理调优（`conf.d/00-performance.conf`）**：
    在全局 `conf.d/00-performance.conf` 开启通用压缩、文件句柄缓存和代理缓冲默认值：
    ```nginx

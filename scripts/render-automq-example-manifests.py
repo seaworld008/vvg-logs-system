@@ -14,8 +14,8 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 VECTOR_IMAGE = (
-    "registry.example.com/observability/timberio/vector:0.58.0-alpine@"
-    "sha256:732a0051fffd0a402c8a1030f3afc4fa1282cb8b7c992e328e67f0a7cf2e0e45"
+    "registry.example.com/observability/timberio/vector:0.64.0-alpine@"
+    "sha256:27d3b143120b514d456d5bb0efbce544971321cbefe158c57995506fe45608c7"
 )
 BOOTSTRAP_SERVERS = "automq.example.internal:9092"
 MANIFESTS = (

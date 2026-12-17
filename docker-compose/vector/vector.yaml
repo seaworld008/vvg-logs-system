@@ -23,7 +23,6 @@ sources:
     max_read_bytes: 65536             # 单次 64 KiB，在多个活跃文件间公平读取
     fingerprint:
       strategy: checksum
-      important_bytes: 512
 
   # Nginx Error 日志
   nginx_error:
@@ -36,7 +35,6 @@ sources:
     max_read_bytes: 65536
     fingerprint:
       strategy: checksum
-      important_bytes: 512
 
   # Java 应用日志
   java_logs:
@@ -49,7 +47,6 @@ sources:
     max_read_bytes: 65536                # 64 KiB
     fingerprint:
       strategy: checksum
-      important_bytes: 1024
     multiline:
       # 首行形如 2025-06-25 12:34:56,789  …
       start_pattern: '^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[.,]\d{3})?'
@@ -149,5 +146,4 @@ sinks:
       when_full: block
     request:
       concurrency: 4
-      compression: gzip         # 启用gzip压缩，减少网络带宽
-    healthcheck: false
+    healthcheck: {enabled: false}

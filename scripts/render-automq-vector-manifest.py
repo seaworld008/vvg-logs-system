@@ -12,6 +12,8 @@ from typing import Any
 
 import yaml
 
+from vector_compat import normalize_config
+
 
 class BlockString(str):
     pass
@@ -171,6 +173,7 @@ def kafka_sink(inputs: list[str], buffer_size: int) -> dict[str, Any]:
 
 def render_vector_config(source: str, pipeline: str, mode: str) -> str:
     config = yaml.safe_load(source)
+    normalize_config(config)
     if mode == "shadow":
         for source_config in config.get("sources", {}).values():
             if source_config.get("type") in {"file", "kubernetes_logs"}:
@@ -378,9 +381,11 @@ def render_daemonset(
     if not config_volume_name:
         raise SystemExit("Vector source must mount its ConfigMap as a volume")
     pod_spec["terminationGracePeriodSeconds"] = 120
-    daemonset["spec"]["template"]["metadata"].setdefault("annotations", {})[
-        "logs.example.com/vector-config-sha256"
-    ] = vector_config_sha256
+    annotations = daemonset["spec"]["template"]["metadata"].setdefault("annotations", {})
+    annotations["logs.example.com/vector-config-sha256"] = vector_config_sha256
+    annotations["logs.example.com/producer-stall-check-sha256"] = hashlib.sha256(
+        PRODUCER_STALL_CHECK_SCRIPT.encode("utf-8")
+    ).hexdigest()
     containers = pod_spec["containers"]
     vector = next(container for container in containers if container.get("name") == "vector")
     vector["image"] = vector_image
@@ -507,9 +512,7 @@ def main() -> None:
     configmap["data"]["producer-stall-check.sh"] = BlockString(
         PRODUCER_STALL_CHECK_SCRIPT
     )
-    vector_config_sha256 = hashlib.sha256(
-        (vector_config + PRODUCER_STALL_CHECK_SCRIPT).encode("utf-8")
-    ).hexdigest()
+    vector_config_sha256 = hashlib.sha256(vector_config.encode("utf-8")).hexdigest()
     daemonset = render_daemonset(
         daemonset, args.pipeline, args.mode, configmap_name, source_configmap_name,
         vector_config_sha256, args.vector_image, args.bootstrap,

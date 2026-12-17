@@ -27,7 +27,7 @@ def test(root):
     # Do not fetch a production database or create containers in this check.
     data = b"offline fixture"
     check.SHA256 = hashlib.sha256(data).hexdigest()
-    image = "registry.example.org/vector:0.58.0-alpine@sha256:" + "a" * 64
+    image = "registry.example.org/vector:0.64.0-alpine@sha256:" + "a" * 64
     dirs = []
     for i, name in enumerate(["portal", "academy"]):
         d = root / name
@@ -51,6 +51,18 @@ def test(root):
         assert yaml.safe_load(files["scrape.yaml"])[0]["static_configs"][0]["targets"] == [
             item["container"] + ":9599"
         ]
+    assert check.check(dirs) == 0
+    for key in ("kafka/access", "clickhouse/username", "clickhouse/password"):
+        secret = d / "secrets" / key
+        for suffix in (b"\n", b"\r\n", b"\r"):
+            secret.write_bytes(b"fixture" + suffix)
+            try:
+                check.inspect_consumer(d)
+            except check.InvalidDeployment as exc:
+                assert "CR or LF" in str(exc) and "fixture" not in str(exc)
+            else:
+                raise AssertionError("Vector secret with a line ending passed preflight")
+        secret.write_bytes(b"fixture")
     assert check.check(dirs) == 0
     (d / ".env").write_text((d / ".env").read_text().replace("19627", "19626"))
     assert check.check(dirs) == 1

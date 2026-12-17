@@ -1,6 +1,6 @@
 # VVG · Vector, VictoriaLogs and Grafana
 
-[中文首页](README.md) · [Documentation map](docs/README.md) · [Releases](https://github.com/seaworld008/vvg-logs-system/releases)
+[中文首页](README.md) · [Vector upgrade guide](docs/vector-064-upgrade.md) · [Documentation map](docs/README.md) · [Releases](https://github.com/seaworld008/vvg-logs-system/releases)
 
 Collect Kubernetes or host logs with Vector. Search them in VictoriaLogs through Grafana. Add a durable queue, ClickHouse access analytics or a second independent logging cluster only where your recovery targets require it.
 
@@ -11,7 +11,7 @@ Use Linux, Docker and Python 3. The test creates a private network, writes one s
 ```bash
 git clone https://github.com/seaworld008/vvg-logs-system.git
 cd vvg-logs-system
-docker pull timberio/vector:0.58.0-alpine
+docker pull timberio/vector:0.64.0-alpine
 docker pull victoriametrics/victoria-logs:v1.55.0
 python3 scripts/smoke-direct.py
 ```

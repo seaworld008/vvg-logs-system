@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from urllib import parse, request
 
-VECTOR = "timberio/vector:0.58.0-alpine"
+VECTOR = "timberio/vector:0.64.0-alpine"
 VL = "victoriametrics/victoria-logs:v1.55.0"
 
 
@@ -35,7 +35,7 @@ def run():
                             "labels": {"job": "vvg-quickstart"},
                             "encoding": {"codec": "text"},
                             "compression": "none",
-                            "healthcheck": False,
+                            "healthcheck": {"enabled": False},
                             "acknowledgements": {"enabled": True},
                         }
                     },

@@ -23,7 +23,7 @@ Vector 直写 VictoriaLogs/ClickHouse 配置，以减少组件与故障面；直
 
 - AutoMQ `1.7.4`，执行时重新解析当前稳定版并排除 `rc/alpha/beta/nightly`；
 - Kafka protocol `3.9.1`；
-- Vector `0.58.0-alpine`；
+- Vector `0.64.0-alpine`；
 - vmagent `v1.147.0`；
 - vmagent 同时抓取 AutoMQ、Vector、宿主机、VictoriaLogs 与自身指标；
 - AutoMQ `3 CPU / 6 GiB`，官方 Tiny 内存参数（Heap 1 GiB、Direct Memory 1.5 GiB）；
@@ -56,6 +56,8 @@ secrets/obs-secret-key
 secrets/clickhouse/username
 secrets/clickhouse/password
 ```
+
+Vector 挂载的单行用户名和密码文件禁止附加 CR/LF。已有文件需单独核对，见[升级验收](../../docs/vector-064-upgrade.md)。
 
 其余 SCRAM 密码和 Cluster ID 由 `scripts/render-runtime.sh` 首次生成。脚本不会
 打印秘密。`.env`、`runtime/`、`secrets/`、`state/`、`backups/` 均被 Git 忽略。
@@ -160,7 +162,7 @@ k8s-deployment/vector/gateway/automq-containerd-production.yaml
 python3 scripts/render-automq-vector-manifest.py \
   --pipeline vvg --mode shadow \
   --input vector-log.before.yaml --output vector-vvg-shadow.yaml \
-  --vector-image registry.example.com/observability/timberio/vector:0.58.0-alpine@sha256:VERIFIED \
+  --vector-image registry.example.com/observability/timberio/vector:0.64.0-alpine@sha256:VERIFIED \
   --bootstrap automq.example.internal:9092
 ```
 

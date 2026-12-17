@@ -24,7 +24,7 @@ def module(name):
 
 r = module('render-host-log-collector')
 b = module('render-host-log-backfill')
-image = os.environ.get('VECTOR_IMAGE', 'timberio/vector:0.58.0-alpine')
+image = os.environ.get('VECTOR_IMAGE', 'timberio/vector:0.64.0-alpine')
 name = 'php-backfill-test-' + uuid.uuid4().hex[:10]
 
 

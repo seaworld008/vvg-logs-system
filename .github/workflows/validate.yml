@@ -56,7 +56,7 @@ jobs:
             done
           }
           pull_with_retry "${grafana_image}"
-          pull_with_retry "timberio/vector:0.58.0-alpine"
+          pull_with_retry "timberio/vector:0.64.0-alpine"
           pull_with_retry "victoriametrics/victoria-logs:${vl_version}"
 
       - name: Run Compose and Vector validation
@@ -78,7 +78,7 @@ jobs:
       - name: Prepare pinned images and renderer
         run: |
           python3 -m pip install --disable-pip-version-check -r scripts/requirements-automq.txt
-          for image in timberio/vector:0.58.0-alpine victoriametrics/victoria-logs:v1.55.0 clickhouse/clickhouse-server:26.11.7.10-alpine; do
+          for image in timberio/vector:0.64.0-alpine victoriametrics/victoria-logs:v1.55.0 clickhouse/clickhouse-server:26.11.7.10-alpine; do
             docker pull "$image" || (sleep 10 && docker pull "$image")
           done
           lab=docker-compose/victorialogs/cluster-lab/compose.yaml

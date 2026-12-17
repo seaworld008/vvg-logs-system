@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-time Vector 0.58 file-source migration cutoff for existing files only."""
+"""One-time Vector 0.64 file-source migration cutoff for existing files only."""
 import argparse
 from datetime import datetime, timezone
 import glob
