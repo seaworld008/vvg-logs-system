@@ -132,10 +132,10 @@ validate_static() {
     "README explains the architecture decision"
   require_literal "README.md" '## 官方组件能力' \
     "README documents official component capabilities"
-  if [[ "$(grep -Fc '```mermaid' README.md)" -ge 2 ]]; then
-    pass "README includes the core and Gateway Mermaid architecture diagrams"
+  if [[ "$(grep -Fc '```mermaid' README.md)" -ge 3 ]]; then
+    pass "README includes the search, access analytics and monitoring diagrams"
   else
-    fail "README must include both Mermaid architecture diagrams"
+    fail "README must include diagrams for search, access analytics and monitoring"
   fi
   require_literal "README.md" 'AUTOMQ[可选 AutoMQ 集群' \
     "VVG architecture includes the optional AutoMQ cluster"
@@ -162,14 +162,14 @@ validate_static() {
   local readme_gateway_line
   readme_core_line="$(grep -nF '## VVG 核心架构' README.md | head -n 1 | cut -d: -f1)"
   readme_docs_line="$(grep -nF '## VVG 主系统文档' README.md | head -n 1 | cut -d: -f1)"
-  readme_gateway_line="$(grep -nF '## 附加方案：Gateway 结构化日志分析' README.md | head -n 1 | cut -d: -f1)"
+  readme_gateway_line="$(grep -nF '## Gateway 与 NGINX 日志分析' README.md | head -n 1 | cut -d: -f1)"
   if [[ -n "${readme_core_line}" && -n "${readme_docs_line}" \
       && -n "${readme_gateway_line}" \
       && "${readme_core_line}" -lt "${readme_gateway_line}" \
       && "${readme_docs_line}" -lt "${readme_gateway_line}" ]]; then
-    pass "README prioritizes the VVG log system before the Gateway add-on"
+    pass "README introduces VVG architecture and guides before Gateway and NGINX analysis"
   else
-    fail "README must place VVG architecture and documentation before the Gateway add-on"
+    fail "README must introduce VVG architecture and guides before Gateway and NGINX analysis"
   fi
   require_literal "README.md" 'docker-compose/mcp-victorialogs/README.md' \
     "README links the VictoriaLogs MCP deployment guide"

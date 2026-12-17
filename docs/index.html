@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VVG 日志系统 · 日志采集、检索分析与监控告警</title>
+  <meta name="description" content="用 Vector、VictoriaLogs 和 Grafana 从一条日志追查一次慢请求。体验交互演示，浏览日志检索、访问分析与夜莺监控大屏，获取开源部署配置。">
+  <meta name="theme-color" content="#080e17">
+  <meta property="og:title" content="VVG · 日志采集、检索分析与监控告警">
+  <meta property="og:description" content="从第一条可检索的日志，到一次可验证的告警恢复。开源主机与 Kubernetes 日志方案。">
+  <meta property="og:image" content="https://seaworld008.github.io/vvg-logs-system/images/access-overview.png">
+  <meta property="og:url" content="https://seaworld008.github.io/vvg-logs-system/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="images/vvg-mark.svg">
+  <link rel="alternate" hreflang="zh-Hans" href="https://seaworld008.github.io/vvg-logs-system/">
+  <link rel="alternate" hreflang="en" href="https://seaworld008.github.io/vvg-logs-system/?lang=en">
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9 0h7"/></symbol>
+    <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.2.8-.5v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.3 1 .1-.7.4-1.2.7-1.5-2.5-.3-5.2-1.2-5.2-5.7 0-1.2.5-2.2 1.2-3.1-.1-.3-.5-1.4.1-3 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.7.1 3a4.5 4.5 0 0 1 1.2 3.1c0 4.5-2.7 5.4-5.3 5.7.4.3.8 1 .8 2.1v3c0 .3.2.6.8.5A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></symbol>
+    <symbol id="signal" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+    <symbol id="point" viewBox="0 0 24 24"><path d="m4 3 17 7-7.4 3.4L10 21zM14 14l6 6"/></symbol>
+    <symbol id="collect" viewBox="0 0 24 24"><path d="M3 5h2m4 0h12M3 12h2m4 0h9M3 19h2m4 0h12"/></symbol>
+    <symbol id="store" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3.5"/><path d="M3 5v14a9 3.5 0 0 0 18 0V5M3 12a9 3.5 0 0 0 18 0"/></symbol>
+    <symbol id="bars" viewBox="0 0 24 24"><path d="M3 21V11m6 10V5m6 16V9m6 12V3" stroke-width="2.8"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-en="Skip to content">跳到正文</a>
+  <header id="top">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="images/vvg-mark.svg" width="79" height="33" alt="VVG"><span data-en="Log System">日志系统</span></a>
+      <nav>
+        <a href="#dashboards" data-en="Dashboards">大屏预览</a>
+        <a href="#architecture" data-en="Architecture">架构选型</a>
+        <a href="#performance" data-en="Performance">性能实测</a>
+        <a href="#start" data-en="Quick start">快速开始</a>
+      </nav>
+      <div class="tools">
+        <a id="language" href="https://github.com/seaworld008/vvg-logs-system/blob/main/README.en.md" hreflang="en"><svg aria-hidden="true"><use href="#globe"/></svg><span>English</span></a>
+        <a class="github" href="https://github.com/seaworld008/vvg-logs-system"><svg aria-hidden="true"><use href="#git"/></svg>GitHub<svg class="mini" aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="sky">
+      <canvas id="streams" aria-hidden="true"></canvas>
+      <div class="wrap hero">
+        <div class="intro">
+          <a class="release" href="https://github.com/seaworld008/vvg-logs-system/releases/latest"><i></i><span data-en="Open source · MIT">开源项目 · MIT</span><b data-en="Releases">版本记录</b><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <h1><span data-en="Trace a fault">从一条日志，</span><br><em data-en="back to its source.">追到故障源头。</em></h1>
+          <p data-en="Search host and Kubernetes logs. Analyze Gateway and NGINX traffic in Grafana and track alerts through recovery with Nightingale.">采集主机与 Kubernetes 日志，在 Grafana 中检索，<br class="zh-only">分析 Gateway 和 NGINX 的慢请求，<br class="zh-only">用夜莺跟踪告警与恢复。</p>
+          <div class="actions">
+            <a class="btn primary" href="#start"><svg aria-hidden="true"><use href="#terminal"/></svg><span data-en="Quick start">快速开始</span><svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="btn secondary" href="https://github.com/seaworld008/vvg-logs-system/blob/main/docs/README.md" data-href="https://github.com/seaworld008/vvg-logs-system/blob/main/README.en.md"><svg aria-hidden="true"><use href="#book"/></svg><span data-en="Read the guide">阅读文档</span></a>
+          </div>
+        </div>
+
+        <section class="demo" aria-labelledby="demo-heading" hidden>
+          <div class="console">
+            <div class="console-header">
+              <h2 id="demo-heading"><svg aria-hidden="true"><use href="#signal"/></svg><span data-en="Log volume">日志命中趋势</span></h2>
+              <span class="sample" data-en="Synthetic data">合成数据</span>
+            </div>
+            <div class="query"><svg aria-hidden="true"><use href="#terminal"/></svg><code>{<span>namespace</span>=<b>"demo"</b>, <span>container</span>=<b>"checkout"</b>}</code></div>
+            <div class="plot-head">
+              <div class="legend"><span>INFO</span><span>WARN</span><span>ERROR</span></div>
+              <span data-en="15 min">15 分钟</span>
+            </div>
+            <div class="chart">
+              <div class="axis" aria-hidden="true"><span>150</span><span>100</span><span>50</span><span>0</span></div>
+              <div class="plot">
+                <div id="bars-demo" aria-hidden="true"></div>
+                <span id="pin" aria-hidden="true"></span>
+                <input id="bucket" type="range" min="0" max="44" value="28" aria-label="选取日志时间段" data-label="Select a log interval" aria-describedby="hint">
+              </div>
+              <div class="times" aria-hidden="true"><span>14:00</span><span>14:05</span><span>14:10</span><span>14:15</span></div>
+            </div>
+            <div class="sample-head">
+              <strong data-en="Sample events">日志样本</strong>
+              <span id="summary" aria-live="polite"></span>
+            </div>
+            <ol class="events" id="logs"></ol>
+          </div>
+          <p id="hint"><svg aria-hidden="true"><use href="#point"/></svg><span data-en="Select a bar to inspect its events">点选柱形，查看对应时段的日志样本</span></p>
+        </section>
+        <noscript><img src="images/access-overview.png" alt="Grafana 访问分析大屏 · 合成流量"></noscript>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="wrap">
+        <div class="component"><svg aria-hidden="true"><use href="#collect"/></svg><div><strong>Vector</strong><span data-en="Collect and normalize">日志采集与清洗</span></div></div>
+        <span class="connector" aria-hidden="true"></span>
+        <div class="component"><svg aria-hidden="true"><use href="#store"/></svg><div><strong>VictoriaLogs</strong><span data-en="Store and search">日志存储与检索</span></div></div>
+        <span class="connector" aria-hidden="true"></span>
+        <div class="component"><svg aria-hidden="true"><use href="#bars"/></svg><div><strong>Grafana</strong><span data-en="Explore and analyze">可视化与分析</span></div></div>
+      </div>
+    </div>
+
+    <section class="wrap section gallery" id="dashboards">
+      <div class="eyebrow">01 / DASHBOARDS</div>
+      <h2 data-en="See where a request slowed down.">哪个接口拖慢了这次请求？</h2>
+      <p data-en="Compare latency and request volume, find a slow endpoint and follow its trace ID back to the logs. The previews below come from the repository.">先对照延迟和流量，再找到慢接口，用 Trace ID 回查日志。以下截图来自仓库已有的仪表盘。</p>
+      <div class="tabs" role="group" aria-label="选择大屏" data-label="Choose a dashboard" hidden>
+        <button aria-pressed="true" data-shot="access" data-image="images/access-overview.png" data-doc="docs/access-analytics.md" data-en="Gateway">Gateway 网关</button>
+        <button aria-pressed="false" data-shot="search" data-image="images/vvg-dashboard-overview.png" data-doc="docs/grafana-victorialogs-log-search-dashboard-guide.md" data-en="Log search">日志检索</button>
+        <button aria-pressed="false" data-shot="nginx" data-image="images/nginx-access-overview.png" data-doc="docs/nginx-access.md" data-en="NGINX">NGINX 多项目</button>
+        <button aria-pressed="false" data-shot="vl" data-image="images/victorialogs-dashboard-overview.png" data-doc="docker-compose/victorialogs/monitoring/README.md">VictoriaLogs</button>
+        <button aria-pressed="false" data-shot="mq" data-image="images/automq-dashboard-overview.png" data-doc="docker-compose/automq/monitoring/README.md">AutoMQ</button>
+      </div>
+      <figure>
+        <a id="zoom" href="images/access-overview.png">
+          <img id="shot" src="images/access-overview.png" alt="Gateway 请求量、延迟分布与慢接口排行，使用合成流量" width="1706" height="877" loading="lazy">
+          <span><svg aria-hidden="true"><use href="#expand"/></svg><span data-en="Enlarge">放大查看</span></span>
+        </a>
+        <figcaption>
+          <span id="caption" aria-live="polite">合成流量示例。44,173 次调用，平均耗时 180 ms，P99 达到 1,503 ms。</span>
+          <a id="guide" class="link" href="https://github.com/seaworld008/vvg-logs-system/blob/main/docs/access-analytics.md"><span data-en="Setup guide">接入手册</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+        </figcaption>
+      </figure>
+      <dialog aria-labelledby="large-label">
+        <div><span id="large-label"></span><button id="dismiss" type="button" aria-label="关闭大图" data-label="Close preview" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+        <a id="original" href="images/access-overview.png"><img id="large" alt=""></a>
+        <span data-en="Select the image to open the full resolution file.">点击图片可打开原始分辨率文件。</span>
+      </dialog>
+    </section>
+
+    <section id="architecture" class="section wrap">
+      <div class="eyebrow">02 / ARCHITECTURE</div>
+      <h2 data-en="Start with one path. Add what you need.">先跑通直写，再按需扩展。</h2>
+      <p data-en="Pick a scenario to see which components it needs and what to verify.">选择你的场景，查看需要部署的组件和上线前的验证重点。</p>
+      <div class="routes">
+        <div class="choices" role="group" aria-label="选择架构" data-label="Choose a route" hidden>
+          <button data-route="direct" data-doc="docs/getting-started.md" aria-pressed="true" data-en="Search application logs">应用日志检索</button>
+          <button data-route="analytics" data-doc="docs/access-analytics.md" aria-pressed="false" data-en="Gateway and NGINX">Gateway 与 NGINX 分析</button>
+          <button data-route="replay" data-doc="docs/automq-log-buffer-runbook.md" aria-pressed="false" data-en="Buffer and replay">集中缓冲与重放</button>
+          <button data-route="alerts" data-doc="docs/operations/monitoring.md" aria-pressed="false" data-en="Monitor and alert">采集监控与告警</button>
+        </div>
+        <div class="route" aria-live="polite">
+          <ol id="flow"><li>Vector</li><li>VictoriaLogs</li><li>Grafana</li></ol>
+          <p id="explain">先接入一台主机或一个 Kubernetes 节点。每份文件只由一个采集器读取，检查异常堆栈是否完整，以及文件轮转后能否继续查到新日志。</p>
+          <a id="route-link" class="link" href="https://github.com/seaworld008/vvg-logs-system/blob/main/docs/getting-started.md"><span data-en="Deployment guide">查看部署指南</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="performance" class="wrap section">
+      <div class="eyebrow">03 / PERFORMANCE</div>
+      <div class="duo">
+        <div>
+          <h2 data-en="Read fewer blocks.">让查询少扫一些数据。</h2>
+          <p data-en="A seven-day search for “error” in one service fell from 9.873 s to 0.381 s. Stream filtering, sorting changes and version upgrades reduced the scanned blocks from 476,066 to 696.">同一服务 7 天内的 error 关键词查询，耗时从 9.873 秒降到 0.381 秒。流索引过滤、明细排序与组件升级等优化后，扫描块从 476,066 减至 696。</p>
+          <a class="link" href="https://github.com/seaworld008/vvg-logs-system/blob/main/docs/grafana-victorialogs-query-performance-runbook.md"><span data-en="See the measurements">查看原始测量与复测方法</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+        <div class="timing">
+          <div class="timing-head"><span data-en="Seven days · One service">7 天 · 单服务关键词查询</span><strong>25.9×</strong></div>
+          <div><span data-en="Before">优化前</span><b>9.873 s</b></div>
+          <div class="line before"></div>
+          <div><span data-en="After">优化后</span><b>0.381 s</b></div>
+          <div class="line after"></div>
+        </div>
+      </div>
+      <p class="footnote" data-en="Historical sample · 2026-11-30 · One node with 3 CPUs, 12 GiB and about 10.975 billion entries. VictoriaLogs v1.55.0 and datasource plugin 0.35.0. Cold reads and concurrent workloads can differ. This sample carries no performance guarantee.">历史样本 · 2026-11-30 · 单节点容器 3 CPU、12 GiB，约 109.75 亿条存量日志。VictoriaLogs v1.55.0 与数据源插件 0.35.0。冷读与并发负载会影响结果，实际性能请在自己的环境复测。</p>
+    </section>
+
+    <section id="start" class="wrap section">
+      <div class="eyebrow">04 / QUICK START</div>
+      <h2 data-en="Find your first log.">写入并查回第一条日志。</h2>
+      <p data-en="Use Git, Docker Engine and Python 3 on Linux or WSL2. This isolated test uses a random marker and cleans up its containers and network. You can run it without Grafana or production data.">在配有 Git、Docker Engine 和 Python 3 的 Linux 或 WSL2 上运行。测试使用随机标记，无需 Grafana 或真实业务数据，结束后清理临时容器与网络。</p>
+      <div class="terminal">
+        <div><span><svg aria-hidden="true"><use href="#terminal"/></svg>Shell</span><button type="button" id="copy-btn" hidden><svg aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite" data-en="Copy commands">复制命令</span></button></div>
+        <pre tabindex="0"><code id="commands">git clone https://github.com/seaworld008/vvg-logs-system.git
+cd vvg-logs-system
+docker pull timberio/vector:0.64.0-alpine
+docker pull victoriametrics/victoria-logs:v1.56.0
+python3 scripts/smoke-direct.py</code></pre>
+        <p><span data-en="Expected output">预期输出</span><code>PASS: Vector -&gt; VictoriaLogs -&gt; LogsQL (one matching event)</code></p>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/seaworld008/vvg-logs-system/blob/main/docs/getting-started.md"><span data-en="Connect your logs">接入自己的日志</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="btn secondary" href="https://github.com/seaworld008/vvg-logs-system"><svg aria-hidden="true"><use href="#git"/></svg><span data-en="View on GitHub">查看 GitHub 仓库</span></a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#top"><img width="58" height="24" src="images/vvg-mark.svg" alt="VVG"><span>© seaworld008</span></a>
+      <div>
+        <a href="https://github.com/seaworld008/vvg-logs-system/releases/latest" data-en="Releases">版本记录</a>
+        <a href="https://github.com/seaworld008/vvg-logs-system/issues" data-en="Issues">反馈问题</a>
+        <a href="https://github.com/seaworld008/vvg-logs-system/blob/main/CONTRIBUTING.md" data-en="Contribute">参与贡献</a>
+        <a href="https://github.com/seaworld008/vvg-logs-system/blob/main/LICENSE">MIT</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

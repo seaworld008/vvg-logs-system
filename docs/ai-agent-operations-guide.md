@@ -19,10 +19,11 @@
 | 字段、导入、回滚 | `docs/grafana-victorialogs-log-search-dashboard-guide.md` |
 | 全仓库约束 | `AGENTS.md`、`scripts/validate-configs.sh` |
 
-### 附加 Gateway 方案
+### Gateway 与 NGINX 日志分析
 
 | 任务 | 首要文件 |
 | --- | --- |
+| Gateway 与 NGINX 访问分析、项目隔离与路由 | `docs/access-analytics.md`、`docs/nginx-access.md`、`docker-compose/vector/access-analytics/README.md` |
 | Gateway 日志写入 ClickHouse | `k8s-deployment/vector/gateway/README.md`、`docker-compose/clickhouse/README.md`、`docs/vector-clickhouse-gateway-runbook.md` |
 | KubeDoor Gateway Dashboard / GeoIP | `scripts/sanitize-clickhouse-gateway-dashboard.mjs`、`docker-compose/grafana/routes/gateway-clickhouse/`、`k8s-deployment/vector/gateway/geoip/NOTICE.md` |
 | VVG/Gateway 持久缓冲 | `docker-compose/automq/README.md`、`docs/automq-log-buffer-runbook.md` |

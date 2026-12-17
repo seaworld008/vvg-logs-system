@@ -4,9 +4,9 @@
 
 [![配置与回放验证](https://github.com/seaworld008/vvg-logs-system/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/seaworld008/vvg-logs-system/actions/workflows/validate.yml) [![最新版本](https://img.shields.io/github/v/release/seaworld008/vvg-logs-system)](https://github.com/seaworld008/vvg-logs-system/releases/latest) [![MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE) · **简体中文** / [English](README.en.md)
 
-**从一条日志追到一次慢请求，再确认告警为何触发、何时恢复。** VVG 提供主机与 Kubernetes 采集配置、Docker Compose、Grafana 大屏、夜莺告警模板和合成数据回放脚本。
+**查应用日志、分析 Gateway 与 NGINX 访问流量、追踪告警恢复。** VVG 以 Vector、VictoriaLogs 和 Grafana 为基础，提供主机与 Kubernetes 部署配置、仪表盘和可复现的验证脚本。
 
-[快速开始](#快速开始) · [架构与选型](#vvg-核心架构) · [查日志](#从报错找到请求) · [访问分析](#访问分析) · [监控告警](#监控与告警) · [性能实测](#性能优化与实测) · [文档地图](docs/README.md)
+**[在线体验 VVG](https://seaworld008.github.io/vvg-logs-system/)** · [快速开始](#快速开始) · [主系统文档](#vvg-主系统文档) · [架构选型](#vvg-核心架构) · [日志检索](#从报错找到请求) · [网关与 NGINX](#gateway-与-nginx-日志分析) · [监控告警](#监控与告警) · [性能实测](#性能优化与实测) · [组件速查](#官方组件能力)
 
 ## 项目背景
 
@@ -14,7 +14,7 @@
 
 ![Grafana 日志检索工作台，可按集群、服务、Pod 和级别筛选，观察命中趋势与错误数](docs/images/vvg-dashboard-overview.png)
 
-图中按级别展示日志命中趋势。可以从这里[追查一条请求](#从报错找到请求)，也可以直接看[缩短历史查询耗时的实测对照](#性能优化与实测)。
+**第一次接触日志系统？** 在[浏览器演示](https://seaworld008.github.io/vvg-logs-system/)里点一下错误高峰，就能看到对应的合成日志，无需安装。**准备部署或调优？** 直接看[部署选型](#为什么选择这套架构)和[历史性能对照](#性能优化与实测)。
 
 ## 快速开始
 
@@ -28,7 +28,7 @@ docker pull victoriametrics/victoria-logs:v1.56.0
 python3 scripts/smoke-direct.py
 ```
 
-看到以下输出，说明 Vector 发出的随机标记能通过 LogsQL 查到，恰好一条且正文一致。
+脚本用 Vector 写入一个随机标记，再用 VictoriaLogs 的查询语言 LogsQL 找回它。只有恰好查到一条、正文完全相同，才会输出下方的 `PASS`。
 
 ```text
 PASS: Vector -> VictoriaLogs -> LogsQL (one matching event)
@@ -36,9 +36,25 @@ PASS: Vector -> VictoriaLogs -> LogsQL (one matching event)
 
 [验证脚本](scripts/smoke-direct.py)使用临时网络和本机随机端口，完成后清理容器与网络。接下来按[单机部署指南](docs/getting-started.md)接入真实文件和 Grafana，再验证[文件轮转](docs/host-log-rotation-recovery.md)后能否查到下一条新日志。
 
+## VVG 主系统文档
+
+按任务直接打开手册。找配置目录、故障索引和历史版本请看[完整文档地图](docs/README.md)。
+
+| 任务 | 入口 |
+| --- | --- |
+| 接入新服务 | [主机格式](docs/host-log-format-rules.md) · [PHP 预检](docs/php-runtime-preflight.md) · [项目清单](docker-compose/vector/host-automq/README.md) · [Kubernetes](k8s-deployment/README.md) |
+| 查应用日志 | [检索大屏导入](docs/grafana-victorialogs-log-search-dashboard-guide.md) · [LogsQL 查询手册](docs/grafana-victorialogs-研发现场日志查询%20&%20过滤手册.md) |
+| 分析访问流量 | [Gateway 网关](docs/access-analytics.md) · [NGINX 多项目](docs/nginx-access.md) · [接入预检](docker-compose/vector/access-analytics/README.md) · [ClickHouse 运维](docs/vector-clickhouse-gateway-runbook.md) |
+| 部署监控与告警 | [夜莺部署](docker-compose/nightingale/README.md) · [指标与远写](docs/operations/monitoring.md) · [规则测试](docker-compose/nightingale/monitoring/README.md) |
+| 查缺失与延迟 | [服务目录](docker-compose/grafana/service-catalog/README.md) · [轮转漏读](docs/host-log-rotation-recovery.md) · [写入延迟](docs/vector-victorialogs-latency-runbook.md) · [故障索引](docs/troubleshooting.md) |
+| 升级与恢复 | [版本巡检与回退](docs/operations/upgrade.md) · [组件与故障记录](docs/operations/lessons.md) · [手动检查版本](https://github.com/seaworld008/vvg-logs-system/actions/workflows/review-versions.yml) |
+| AI 辅助排障 | [只读 MCP](docker-compose/mcp-victorialogs/README.md) · [Agent 任务入口](AGENTS.md) · [运维规范](docs/ai-agent-operations-guide.md) |
+
 ## VVG 核心架构
 
-**起步用直写。** 为每份文件指定一个读取者，Vector 负责多行合并和字段规范化，VictoriaLogs 保存正文，Grafana 通过 LogsQL 查询。需要跨维护窗口重放时，再将对应来源切到缓冲路径。
+**三条主线各自回答一个问题。** 应用日志记录「发生了什么」，Gateway 与 NGINX 的结构化访问事件说明「哪些请求受影响」，指标与告警用来判断「采集和存储是否正常」。三条链路可以分别部署、分别验收。
+
+**日志检索先从直写开始。** 每份文件只交给一个采集器。Vector 将跨多行的异常堆栈合成一条事件，统一字段后直接写入 VictoriaLogs。Grafana 通过 LogsQL 查询。需要跨维护窗口重放时，再将对应来源切到缓冲路径。
 
 ```mermaid
 flowchart TB
@@ -57,7 +73,7 @@ flowchart TB
     class G,A view
 ```
 
-同一来源的直写与缓冲清单**二选一**。切换时保留 source ID、fingerprint 和 checkpoint。缓冲区写满后会反压，源文件仍可能轮转，重试也可能造成重复。[迁移与对账](docs/vector-064-upgrade.md)
+同一来源的直写与缓冲清单**二选一**。切换时保留采集源 ID、文件指纹和读取位置（checkpoint）。缓冲写满后，采集器会放慢或暂停读取。此时源文件仍可能轮转，恢复重试也可能造成重复。[迁移与对账](docs/vector-064-upgrade.md)
 
 ## 为什么选择这套架构
 
@@ -65,7 +81,7 @@ flowchart TB
 | --- | --- | --- |
 | 主机文件、Java 堆栈、PHP 或 NGINX | [Vector 主机直写](docker-compose/vector/README.md) | 保留独立磁盘队列。验证多行边界、事件时间和轮转后续读 |
 | Pod 经常变化，节点会替换 | [DaemonSet 与四条采集路线](docs/log-pipeline-selection.md) | 每节点持久化位点。区分 CRI 分片与应用异常栈，避免重复读取 |
-| 后端维护超过本地缓冲，或多个消费组要重放 | [AutoMQ 与对象存储](docs/automq-log-buffer-runbook.md) | 按项目隔离 Topic、消费组和状态。验证断点续传与去重，单节点示例不具备集群高可用 |
+| 后端维护超过本地缓冲，或多个消费组要重放 | [AutoMQ 与对象存储](docs/automq-log-buffer-runbook.md) | 每个项目独立使用消息主题（Topic）、消费组和读取状态。验证断点续传和重放重复，单节点示例不具备集群高可用 |
 | 需要按入口、域名和业务码算延迟分布 | [ClickHouse 分析分支](docs/access-analytics.md) | 只保留批准的结构化字段，用原始时间窗对照汇总与明细 |
 | 单机容量不足，或整区中断仍要查完整历史 | [VictoriaLogs 分片与双副本](docs/cluster-ha.md) | 分片解决容量，跨区可用性需要独立完整副本、写入复制与读切换 |
 
@@ -75,7 +91,7 @@ flowchart TB
 
 1. **缩小范围。** 在[日志检索大屏](docs/grafana-victorialogs-log-search-dashboard-guide.md)选项目、命名空间和服务，从最近 15 分钟开始。趋势按日志级别分组，明细默认最多展示 500 行，总量用统计查询确认。
 2. **找共同特征。** 用原生 Filters 筛字段，用正文条件组合包含、排除和 AND/OR。编辑条件时不发起查询，点击「应用过滤」后再对照趋势、统计和明细。
-3. **回查同一请求。** 如果日志带有可识别的 SkyWalking TID，可跳转 Explore 查其他服务的上下文。保留原时间范围，放宽服务筛选，避免漏掉下游报错。
+3. **回查同一请求。** Trace ID 是串联一次请求在不同服务中产生的日志的标识。若正文含可识别的 SkyWalking TID，可跳转 Explore 跨服务检索。保留原时间范围，放宽服务筛选，避免漏掉下游报错。
 
 下面以 `demo` 命名空间、`checkout` 服务为例。先在 Explore 选择最近 15 分钟。请换成现场已有的流标签和值，最小验证脚本仅设置了 `job`。
 
@@ -100,37 +116,7 @@ flowchart TB
 
 </details>
 
-## VVG 主系统文档
-
-<details>
-<summary>按任务查找接入、排障、升级和只读 MCP 手册</summary>
-
-| 任务 | 入口 |
-| --- | --- |
-| 接入新服务 | [主机格式](docs/host-log-format-rules.md) · [PHP 预检](docs/php-runtime-preflight.md) · [项目清单](docker-compose/vector/host-automq/README.md) · [Kubernetes](k8s-deployment/README.md) |
-| 查缺失与延迟 | [服务目录](docker-compose/grafana/service-catalog/README.md) · [轮转漏读](docs/host-log-rotation-recovery.md) · [写入延迟](docs/vector-victorialogs-latency-runbook.md) · [故障索引](docs/troubleshooting.md) |
-| 升级与恢复 | [版本巡检与回退](docs/operations/upgrade.md) · [组件与故障记录](docs/operations/lessons.md) · [手动检查版本](https://github.com/seaworld008/vvg-logs-system/actions/workflows/review-versions.yml) |
-| AI 辅助排障 | [只读 MCP](docker-compose/mcp-victorialogs/README.md) · [Agent 任务入口](AGENTS.md) · [运维规范](docs/ai-agent-operations-guide.md) |
-
-</details>
-
-<details>
-<summary>使用 Agent 按任务查看手册和验收条件</summary>
-
-在仓库根目录使用 Python 3.10+ 和独立虚拟环境。把 `performance` 换成 `list` 列出的任务即可切换主题。版本检查由操作者手动发起。
-
-```bash
-python3 -m pip install -r scripts/requirements-automq.txt
-python3 scripts/ops.py list
-python3 scripts/ops.py plan performance
-python3 scripts/ops.py check
-```
-
-</details>
-
-<a name="访问分析"></a>
-
-## 附加方案：Gateway 结构化日志分析
+## Gateway 与 NGINX 日志分析
 
 **同一份访问日志只读一次。** 排障侧保留查错需要的上下文，分析侧从白名单字段计算流量、错误分布和延迟。采用[访问分流契约](docs/access-analytics.md)后，Gateway 原始 header/body 不会进入 AutoMQ 或对象存储。凭据遮蔽依赖输入格式，上线前需核对实际序列化结果、未知格式和失败分支，并限制原文访问。
 
@@ -151,18 +137,25 @@ flowchart TB
     class G view
 ```
 
+### Gateway 网关 · 从延迟分布定位慢接口
+
 ![Gateway 合成流量大屏，展示请求总量、成功率、慢请求、延迟分位和接口排行](docs/images/access-overview.png)
 
-**如何读图**　先看 P99 抬升时调用量是否同时变化，再按网关或站点找慢接口，最后回到请求明细。上图由隔离 Grafana 实例用合成流量生成。接口调用次数不能直接推导成功订单数。
+看这组**合成流量**。44,173 次调用，平均耗时只有 **180 ms**，P99 却达到 **1,503 ms**。P99 表示约 99% 的请求在这个时长内完成。平均值容易掩盖最慢的那部分请求。先看左下角慢请求排行，再对照右侧的 HTTP 状态码与业务码，最后从明细取 Trace ID 回查日志。
 
-- **统计口径**　慢请求严格大于 1,000 ms。P95、P99 与独立 IP 数是近似值。增强版每套含 13 个概览面板和 8 组共 65 个明细面板。
-- **控制扫描量**　总览在 6 小时内查询明细，更长窗口依次使用 5 分钟、小时、上海时区自然日汇总。不完整的首尾桶回到明细，避免多算边界请求。
-- **多项目接入**　[NGINX 分析](docs/nginx-access.md)按项目独立写入，通过清单限定可查询的站点与域名。单行 JSON 使用[示例格式](docker-compose/vector/nginx-access/log-format.conf)。[生成配置与部署预检](docker-compose/vector/access-analytics/README.md)
+- 图中有 **928 次慢请求**。阈值严格大于 1,000 ms，恰好 1 秒不计入。结算接口被调用也不代表订单已成功。
+- Gateway 和 NGINX 增强版各有 13 个概览面板和 8 组共 65 个明细面板。P95、P99 与独立 IP 数是近似值。
 
-<details>
-<summary>展开查看多项目 NGINX 和原版 Gateway 大屏</summary>
+### NGINX · 在多项目中找到异常站点
 
 ![多项目 NGINX 合成流量，可按站点、域名和项目筛选](docs/images/nginx-access-overview.png)
+
+同一台网关服务多个站点时，总体成功率可能掩盖某个小站点的异常。固定时间段，按项目、站点和域名逐层筛选，再对照状态码和异常路径。各项目独立写入，查询范围由[多项目清单](docs/nginx-access.md)限定。接入时核对[单行 JSON 格式](docker-compose/vector/nginx-access/log-format.conf)并运行[部署预检](docker-compose/vector/access-analytics/README.md)。错误日志继续走正文检索链路。
+
+**如何控制长时间窗的扫描量？** 两套大屏的总览在 6 小时内查明细，更长窗口依次使用 5 分钟、小时、上海时区自然日汇总。首尾不足一桶的部分回查明细，避免多算边界请求。
+
+<details>
+<summary>查看原版 Gateway 大屏和兼容入口</summary>
 
 [原版 Gateway 65 面板](docker-compose/grafana/routes/gateway-clickhouse/README.md)可独立部署。[ClickHouse 运维手册](docs/vector-clickhouse-gateway-runbook.md)
 
@@ -191,11 +184,12 @@ flowchart TB
 
 | 看到的信号 | 下一步检查 | 验收依据 |
 | --- | --- | --- |
+| 访问分析大屏停止更新 | [分析链路规则](docker-compose/vector/access-analytics/alerts.yaml)中的解析拒绝、消费积压和 ClickHouse 写入错误 | 逐段核对接收、解析和写入增量，对照同一时间窗的明细与汇总 |
 | 日志突然减少 | [VictoriaLogs 监控](docker-compose/victorialogs/monitoring/README.md)中的写入、拒写、查询并发和磁盘 | 用已知标记核对最新正文与时间，确认丢弃计数没有继续增长 |
 | 消费延迟持续上升 | [AutoMQ 规则](docker-compose/automq/monitoring/alert-rules.yml)与[大屏](docker-compose/automq/monitoring/README.md)的 Broker、发送错误和消费进度 | 恢复发送后确认积压持续下降，核对原时间窗是否有遗漏或重放 |
 | 采集目标在线，图上却没有新数据 | [远写规则](docker-compose/nightingale/monitoring/alert-rules.yml)中的 HTTP 413、队列停滞、丢弃和指标缺失 | 按目的端检查最新样本时间和发送增量，避免其他队列掩盖故障 |
 
-**例子**　模板中的 `VMAgentRemoteWriteBacklog` 在单队列待发数据超过 64 MiB 且持续 10 分钟时告警。按实际流量校准阈值。用[合成样本](docker-compose/nightingale/monitoring/alert-rules.test.yml)验证触发、保持和恢复，通知送达另行验收。为写入器保留独立观测路径，防止远写中断时告警也失去数据。[远写大屏与规则验证](docker-compose/nightingale/monitoring/README.md) · [413 故障处理](docs/operations/monitoring.md)
+**如何判断积压已经恢复？** 模板中的 `VMAgentRemoteWriteBacklog` 在单队列待发数据超过 64 MiB 且持续 10 分钟时告警。队列回落到阈值以下只能说明这条告警可以恢复。还需检查最老未发送时间和丢弃计数，确认历史样本已补齐。用[合成样本](docker-compose/nightingale/monitoring/alert-rules.test.yml)验证触发、保持和恢复，通知送达另行验收。为写入器保留独立观测路径，防止远写中断时告警也失去数据。[远写大屏与规则验证](docker-compose/nightingale/monitoring/README.md) · [413 故障处理](docs/operations/monitoring.md)
 
 | VictoriaLogs · 写入与容量 | AutoMQ · 消息与积压 |
 | --- | --- |
@@ -219,13 +213,35 @@ flowchart TB
 
 ## 官方组件能力
 
-| 组件 | 仓库中的用途 |
-| --- | --- |
-| [Vector](https://vector.dev/docs/introduction/) · [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) · [Grafana](https://grafana.com/docs/grafana/latest/) | 采集、存储、LogsQL 检索和大屏。Grafana 插件预先校验并只读挂载 |
-| [AutoMQ](https://docs.automq.com/automq/what-is-automq/overview) · [ClickHouse](https://clickhouse.com/docs/) | 可选的集中缓冲、消费组重放与结构化分析 |
-| [VictoriaMetrics](https://docs.victoriametrics.com/victoriametrics/) · [Nightingale 夜莺](https://github.com/ccfos/nightingale) | 指标存储、看板、告警与恢复验证 |
+左列直达官方资料。快速验证只需 Vector 和 VictoriaLogs，加入 Grafana 就可以看检索大屏。再根据业务需求选择分析、缓冲和告警组件。
 
-版本以[仓库组件清单](docs/operations/lessons.md)和各目录固定配置为准。官方公开 benchmark 仅供对照测试条件。部署前请用自己的日志和查询负载验证容量。
+| 组件与官方资料 | 在 VVG 中做什么 | 为什么选它 |
+| --- | --- | --- |
+| [Vector](https://vector.dev/docs/introduction/) | 读取主机文件与容器日志 | 合并异常堆栈、转换字段、按用途分流。保留读取位置，便于处理重启和轮转 |
+| [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) | 存储和检索日志正文 | 用 LogsQL 先按服务缩小扫描范围，再查关键词、上下文和命中数 |
+| [Grafana](https://grafana.com/docs/grafana/latest/) | 查看趋势与排查明细 | 联动时间范围与过滤条件，从异常峰值跳到 Explore 继续查日志 |
+| [ClickHouse](https://clickhouse.com/docs/) | 分析 Gateway 和 NGINX 请求 | 列式读取配合分时汇总，按入口、状态码和时间计算调用量与延迟分位数 |
+| [AutoMQ](https://docs.automq.com/automq/what-is-automq/overview) | 缓冲写入并支持重放 | 兼容 Kafka 协议，结合对象存储和独立消费组，让下游按自己的进度追赶 |
+| [Categraf](https://github.com/flashcatcloud/categraf) | 采集主机指标 | 通过输入插件观察 CPU、内存和应用指标，帮助区分日志异常和主机资源不足 |
+| [vmagent](https://docs.victoriametrics.com/victoriametrics/vmagent/) | 抓取和远程写入指标 | 可按目标筛选与重标记指标，持久队列帮助吸收短暂的网络中断 |
+| [Prometheus Agent](https://prometheus.io/docs/prometheus/latest/getting_started/) | 在已有 Prometheus 环境转发指标 | 沿用服务发现和抓取规则，将样本远写至集中存储。与 vmagent 按环境选用 |
+| [VictoriaMetrics](https://docs.victoriametrics.com/victoriametrics/) | 保存指标时间序列 | 用兼容 PromQL 的查询对比写入、积压和资源变化，为告警提供历史基线 |
+| [Nightingale](https://github.com/ccfos/nightingale) | 夜莺看板与告警 | 按业务组配置告警规则、持续时间和接收范围，跟踪触发与恢复 |
+| [vmauth](https://docs.victoriametrics.com/victoriametrics/vmauth/) | 控制查询入口 | 在 MCP 路径中限制可访问接口并固定租户，隔离不同环境的读取权限 |
+| [mcp-victorialogs](https://github.com/VictoriaMetrics/mcp-victorialogs) | 供 AI 助手只读查日志 | 在仓库模板中限定查询工具、返回行数和超时，避免授予助手写入能力 |
+
+版本以[仓库组件清单](docs/operations/lessons.md)和各目录固定配置为准。Grafana 插件预先校验后只读挂载。官方公开 benchmark 仅供对照测试条件，部署前请用自己的数据复测。
+
+## 按任务使用运维手册
+
+在仓库根目录使用 Python 3.10+ 和独立虚拟环境。将 `performance` 换成 `list` 中的任务名，就能查看对应手册与验收条件。版本检查由操作者手动发起。
+
+```bash
+python3 -m pip install -r scripts/requirements-automq.txt
+python3 scripts/ops.py list
+python3 scripts/ops.py plan performance
+python3 scripts/ops.py check
+```
 
 ## 贡献与许可
 

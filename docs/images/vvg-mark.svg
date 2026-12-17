@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 82" width="200" height="82">
+  <title>VVG</title>
+  <g fill="none" stroke-width="14" stroke-linejoin="round" transform="translate(3 5)">
+    <path d="M4 2 30 67 56 2" stroke="#59e6c9"/>
+    <path d="M68 2 94 67 120 2" stroke="#71c3ff"/>
+    <path d="M188 15a32 32 0 1 0 2 43V39h-29" stroke="#ffbc6b"/>
+  </g>
+</svg>
