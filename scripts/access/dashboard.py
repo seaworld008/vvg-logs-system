@@ -34,7 +34,7 @@ def custom(name, label, pairs, multi=False):
     )
 
 
-def build(source, store, table):
+def build(source, store, table, *, nginx_project=None, catalog=None):
     if not re.fullmatch(r"[A-Za-z_]\w*", table):
         raise ValueError("Invalid fixed table")
     j = copy.deepcopy(source)
@@ -60,6 +60,10 @@ def build(source, store, table):
     domain = "(${domain:singlequote} = '*' OR domain = ${domain:singlequote})"
     status = "(${status:singlequote}='All' OR toString(status)=${status:singlequote} OR concat(toString(intDiv(status,100)), 'XX')=${status:singlequote})"
     interval = "greatest(1,toUInt32OrZero(${cal_interval:singlequote}))"
+    if nginx_project:
+        from .nginx_dashboard import selectors
+
+        gate, domain, nginx_vars = selectors(catalog)
     window = f"FROM {table} PREWHERE $__timeFilter(timestamp) AND {gate}"
     scope = f"{window} AND {domain} AND {status}"
     variables = [custom("gateway", "网关", [(g, g) for g in GATES], True)] if store else []
@@ -136,6 +140,12 @@ def build(source, store, table):
             ],
         )
     )
+    if nginx_project:
+        variables = nginx_vars + [
+            x
+            for x in variables
+            if x["name"] not in ("gateway", "domain") or (not catalog and x["name"] == "domain")
+        ]
     j["templating"]["list"] = variables
     for p in walk(j):
         pid = p["id"]
@@ -207,6 +217,11 @@ def build(source, store, table):
     from .overview import integrate
     from .layout import style_gateway_curves
 
-    result = integrate(j, "store" if store else "saas", table, gate, domain, status)
+    project = nginx_project or ("store" if store else "saas")
+    result = integrate(j, project, table, gate, domain, status)
+    if nginx_project:
+        from .nginx_dashboard import adapt
+
+        adapt(result, table, gate, domain, status, catalog)
     style_gateway_curves(result)
     return result

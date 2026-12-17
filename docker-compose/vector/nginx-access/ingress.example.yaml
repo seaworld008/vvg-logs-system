@@ -1,0 +1,2 @@
+# Use the exact upstream captured between brackets. Only one destination per key.
+- {upstream: prod-school-80, project: academy, site: nginx-school, domain: school.example.org}

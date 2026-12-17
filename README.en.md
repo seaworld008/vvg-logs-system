@@ -25,6 +25,10 @@ python3 scripts/smoke-direct.py
 
 ![Gateway dashboard rendered with synthetic data](docs/images/access-overview.png)
 
+[NGINX analytics](docs/nginx-access.md) shares the 13 overview panels and 65 detail panels with both enhanced Gateway profiles. Use `nginx` for one project or `nginx-board` to query approved site and domain pairs across project tables. Unsupported business and device fields stay empty.
+
+The [deployment guide](docker-compose/vector/access-analytics/README.md) covers generated Compose files, per-project metrics ports and local preflight checks across consumers.
+
 One reader owns each file. The optional access route sends credential-filtered diagnostics to VictoriaLogs and selected fields to ClickHouse. Verify masking with your own formats before enabling it. Low-cardinality rollups use exact boundary windows and a strict slow threshold above 1000 ms.
 
 Sharding does not replicate a log. Run the two-cluster drill to see a strict query fail over and the offline replica catch up. The lab shares a host and cannot validate loss of a real availability zone. Most detailed operations guides are in Chinese.

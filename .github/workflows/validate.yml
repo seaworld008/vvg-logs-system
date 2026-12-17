@@ -85,6 +85,8 @@ jobs:
           docker compose -f "$lab" pull || (sleep 10 && docker compose -f "$lab" pull)
       - name: Check a real searchable body, analytics and failover
         run: |
+          python3 -m unittest discover -s scripts/tests -p 'test_access*.py' -v
+          python3 scripts/test-access-compose.py
           python3 scripts/smoke-direct.py
           python3 scripts/test-access-runtime.py
           python3 scripts/test-victorialogs-ha.py

@@ -179,7 +179,7 @@ initContainer 只在本地文件缺失或 SHA 不符时下载，先写随机临�
 
 Grafana 只读账号只能 `SELECT` 所需数据库和 system 元数据。禁止把 ClickHouse 管理账号放入 datasource。默认最近 15 分钟、自动刷新关闭、明细最多 500 行；大范围分析先扩大聚合间隔，不先扩大 ClickHouse 并发。
 
-验收完整 KubeDoor Gateway Dashboard：65 个面板全部加载，变量 All 不展开海量枚举，QPS/分位数查询命中时间过滤，慢接口和明细均有 LIMIT，两个 GeoIP 地图可查询，DB-IP 归属链接可见，浏览器控制台和 datasource health 无错误。完成后恢复最近 15 分钟和自动刷新关闭。
+验收独立 KubeDoor Gateway Dashboard 时检查 65 个面板。使用[增强模板](nginx-access.md)时分别核查首页 13 项和明细 65 项，变量 All 不展开海量枚举，QPS/分位数查询命中时间过滤，慢接口和明细均有 LIMIT，两个 GeoIP 地图可查询，DB-IP 归属链接可见，浏览器控制台和 datasource health 无错误。完成后恢复最近 15 分钟和自动刷新关闭。
 
 ## 9. 正式切换
 

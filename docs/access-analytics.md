@@ -11,7 +11,8 @@
 | Kubernetes 只做分析 | [直写](../k8s-deployment/vector/gateway/direct-containerd.yaml) 或从它派生的 [AutoMQ 生产者](../k8s-deployment/vector/gateway/automq-containerd-production.yaml) | 原有 `gateway_access` 和独立 65 面板大屏，无需装增强视图 |
 | Kubernetes 既要原文又要分析 | `ownership` 分阶段接管原文，`saas` 生成现有表的增强 SQL 和大屏 | 输入为两份实际 Vector 配置。必须与当前生成器的组件名、来源和解析结构匹配 |
 | 主机 Java 网关 | `store` 从现场采集器生成排障和结构化两路 | 示例解析器读取 `[统一网关日志：`、顶层两空格缩进、多行 JSON 和毫秒字符串。业务码 200 为成功，活动网关可回退到 status |
-| 主机 NGINX | `nginx`，为每个项目独立生成库表、消费者和域名分析 | 只处理[规定的单行 JSON access_log](../docker-compose/vector/nginx-access/log-format.conf)，error_log 和 combined 继续用已有检索路线 |
+| 主机 NGINX | `nginx`，为每个项目生成独立库表、消费者和完整增强版大屏 | 只处理[规定的单行 JSON access_log](../docker-compose/vector/nginx-access/log-format.conf)，error_log 和 combined 继续用已有检索路线 |
+| 多项目 NGINX | [nginx-board](nginx-access.md) 由清单生成普通视图和共用大屏 | 可选完整 CRI 访问行适配器。需对照实际日志格式，清单不创建采集源 |
 
 主机采集把已选服务的原文直写 VictoriaLogs。分析分支只发布结构化字段，其他应用保持原项目 Topic。源文件的 reader、ID、fingerprint 和 state 不变。独立缓冲区允许一侧短暂故障，任何 `block` 队列长时间写满仍可能反压同源的另一路。保留本地轮转窗口，监控两侧实际发送量。
 
@@ -33,7 +34,7 @@
 
 区间统一左闭右开。先按网关、域名、状态过滤，再合并 `uniq` 与 `quantilesTDigest` 状态。独立 IP 和 P95/P99 是近似量，平均耗时按总耗时除以调用次数。慢请求**严格大于 1000 ms**，恰好 1 秒不计入。每分钟占比以筛选后全部慢请求为分母，分母为零留空。有请求但没有慢请求时，数量为 0。延迟热力图仍保留 500 ms 档位。曲线平滑只影响点间绘制，P99、异常数量和每小时独立访客保留折线。
 
-增强网关大屏从 65 个模板面板派生，13 个概览、8 个折叠分组，共 86 个面板对象。明细上限 500 行，自动刷新默认关闭。高基数排行最多读所选末 24 小时，同期对比使用相同跨度。历史数据不足时不能用空窗口证明业务下降。示例业务关键词只说明接口被调用，登录、支付或报名完成要用独立业务事件核实。SaaS 示例的历史 0 码可能包含缺失值。
+增强 Gateway 和 NGINX 共用 13 个概览及 65 个明细面板，合计 78 个数据面板。加上 8 个折叠组标题，JSON 递归计数为 86。明细上限 500 行，自动刷新默认关闭。高基数排行最多读所选末 24 小时，同期对比使用相同跨度。历史数据不足时不能用空窗口证明业务下降。示例业务关键词只说明接口被调用，登录、支付或报名完成要用独立业务事件核实。SaaS 示例的历史 0 码可能包含缺失值。
 
 ## 首次上线与阈值迁移
 

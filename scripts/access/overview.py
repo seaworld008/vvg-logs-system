@@ -87,25 +87,7 @@ def panel(pid, title, sql, kind, x, y, w, h, desc=""):
 
 def overview(project, table, filters):
     wd = project == "store"
-    prefix = adaptive(project, table, filters)
     result, _ = outcomes(project)
-    desc = "按网关调用计数，内部调用也计入。IP 及分位数为近似统计。成功按 HTTP 与项目业务码共同判断。未提供业务码单列。"
-    head = (
-        prefix
-        + f"""SELECT sum(requests) AS "网关调用",uniqMerge(ips) AS "独立 IP",round(sum(elapsed)*1000/nullIf(sum(requests),0)) AS "平均 ms",
-        round(quantilesTDigestMerge(0.95,0.99)(latency)[1]*1000) AS "P95 ms",round(quantilesTDigestMerge(0.95,0.99)(latency)[2]*1000) AS "P99 ms",
-        sum(slow) AS "超 {SLOW_MS} ms" FROM volume"""
-    )
-    health = (
-        prefix
-        + """SELECT sum(accepted) AS "成功判定",sum(rejected) AS "异常或拒绝",sum(technical) AS "技术异常",sum(unknown) AS "业务码缺失",round(100*sum(accepted)/nullIf(sum(requests),0),2) AS "成功占比 %",sum(voice_fallback) AS "语音回退或空参数" FROM volume"""
-    )
-    if not wd:
-        health = health.replace(',sum(voice_fallback) AS "语音回退或空参数"', "")
-    trend = (
-        prefix
-        + """SELECT if(span>2678400,toStartOfDay(slot,'Asia/Shanghai'),toStartOfInterval(slot,toIntervalSecond(if(span<=172800,300,3600)),'Asia/Shanghai')) AS time,sum(requests) AS "调用",sum(slow) AS "慢请求",sum(rejected+technical) AS "异常或拒绝" FROM volume GROUP BY time ORDER BY time"""
-    )
     boundary = "timestamp>=greatest($__fromTime,$__toTime-86400) AND timestamp<$__toTime AND " + filters
     slow = f"""SELECT path AS "接口",countIf({SLOW_CONDITION}) AS "慢请求",count() AS "总数",round(quantileTDigest(0.95)(responsetime)*1000) AS "P95 ms",uniq(client_ip) AS "影响 IP" FROM {table} PREWHERE {boundary} GROUP BY path HAVING countIf({SLOW_CONDITION})>0 ORDER BY 2 DESC LIMIT 30""".replace(
         "ORDER BY 2 DESC", 'ORDER BY "慢请求" DESC'
@@ -121,9 +103,6 @@ def overview(project, table, filters):
         "GROUP BY 1,2,3,4", 'GROUP BY "分类",status,business_code,path'
     )
     return [
-        panel(310, "访问与时延", head, "stat", 0, 0, 24, 4, desc),
-        panel(311, "结果分布", health, "stat", 0, 4, 24, 4, desc),
-        panel(312, "调用趋势 · 5 分钟 / 小时 / 日", trend, "timeseries", 0, 8, 12, 8),
         panel(313, "慢接口影响排行 · 所选末 24 小时内", slow, "table", 12, 8, 12, 8),
         panel(314, "异常与缺失字段 · 所选末 24 小时内", errors, "table", 0, 16, 12, 8),
     ]
@@ -158,15 +137,18 @@ def slow_path_panel(p, table, bound):
 def integrate(dashboard, project, table, gate, domain, status):
     filters = f"{gate} AND {domain} AND {status}"
     wd = project == "store"
+    nginx = project.startswith("nginx_")
     front = overview(project, table, filters)
-    front[1]["fieldConfig"]["overrides"] = [
-        dict(matcher=dict(id="byName", options="成功占比 %"), properties=[dict(id="decimals", value=2)])
-    ]
     bound = "timestamp>=greatest($__fromTime,$__toTime-86400) AND timestamp<$__toTime AND " + filters
     dimension = "server_ip" if wd else "toString(tenant_id)"
     result, _ = outcomes(project)
 
     def ranking(key, alias):
+        if nginx:
+            return f"""SELECT {key} AS "{alias}",count() AS "调用",CAST(NULL AS Nullable(UInt64)) AS "成功判定",
+                CAST(NULL AS Nullable(UInt64)) AS "缺码",countIf(status>=500) AS "5xx",
+                round(quantileTDigest(0.95)(responsetime)*1000) AS "P95 ms" FROM {table} PREWHERE {bound}
+                GROUP BY {key} ORDER BY "调用" DESC LIMIT 30"""
         return f"""SELECT {key} AS "{alias}",count() AS "调用",countIf({result}='accepted') AS "成功判定",countIf({result}='unknown') AS "缺码",countIf(status>=500) AS "5xx",round(quantileTDigest(0.95)(responsetime)*1000) AS "P95 ms" FROM {table} PREWHERE {bound} GROUP BY {key} ORDER BY "调用" DESC LIMIT 30"""
 
     front.append(
@@ -203,6 +185,8 @@ def integrate(dashboard, project, table, gate, domain, status):
         periods.append(
             f"""SELECT '{name}' AS "区间",count() AS "请求",round(count()/greatest(1,least(86400,{SPAN})),2) AS "平均 QPS",uniq(client_ip) AS "独立 IP",countIf(status>=500) AS "5xx",countIf({SLOW_CONDITION}) AS "慢请求" FROM {table} PREWHERE timestamp>=greatest($__fromTime,$__toTime-86400)-{days*86400} AND timestamp<$__toTime-{days*86400} AND {filters}"""
         )
+        if nginx and days:
+            periods[-1] += " HAVING count()>0"
     front.append(
         panel(
             318,
@@ -225,10 +209,9 @@ def integrate(dashboard, project, table, gate, domain, status):
     front[-1]["fieldConfig"]["overrides"] = [
         dict(matcher=dict(id="byName", options="HTTP 2xx %"), properties=[dict(id="decimals", value=2)])
     ]
-    if project in ("store", "saas"):
-        from .layout import redesign
+    from .layout import redesign
 
-        front = redesign(front, project, table, filters)
+    front = redesign(front, project, table, filters)
     # Long queries only enumerate raw IP/path candidates over the last selected day.
     for v in dashboard["templating"]["list"]:
         if v["name"] in ("uri", "cip"):
@@ -246,7 +229,11 @@ def integrate(dashboard, project, table, gate, domain, status):
                 )
             )
     scope = "%5Estorefront%24" if project == "store" else "%5E%24"
-    trace = "/d/vvg-log-search/log-search?from=${__from}&to=${__to}&var-cluster=" + scope + "&var-namespace=$__all&var-service=$__all&var-level=$__all&var-pod=$__all&var-message=${__value.raw:percentencode}"
+    trace = (
+        "/d/vvg-log-search/log-search?from=${__from}&to=${__to}&var-cluster="
+        + scope
+        + "&var-namespace=$__all&var-service=$__all&var-level=$__all&var-pod=$__all&var-message=${__value.raw:percentencode}"
+    )
     groups = []
     for p in dashboard["panels"]:
         if p["id"] in range(301, 306):

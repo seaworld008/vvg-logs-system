@@ -1,6 +1,7 @@
 # VVG Production Hardening Implementation Plan
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
+> 历史设计，仅供追溯。此处的版本、命令及插件安装方式已由[当前部署指南](../../getting-started.md)和[操作规范](../../ai-agent-operations-guide.md)取代。
+
 
 **Goal:** 将生产验证过的 Grafana 查询体验、VictoriaLogs 指标驱动调优和 Vector 低延迟可靠采集基线沉淀到仓库，并用自动校验防止回归。
 

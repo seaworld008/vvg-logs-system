@@ -9,7 +9,7 @@
 | 单机检索 | [VictoriaLogs](../docker-compose/victorialogs/README.md) · [Vector](../docker-compose/vector/README.md) · [Grafana](../docker-compose/grafana/README.md) | 单组件 Compose 与最小回放 |
 | Kubernetes 应用和 Gateway | [四路线决策表](log-pipeline-selection.md) · [Kubernetes 部署](../k8s-deployment/README.md) | 两份 containerd 直写源及其缓冲派生版本。Docker CRI 兼容路径仅限 VVG 直写 |
 | 多项目主机 | [清单](../docker-compose/vector/host-automq/README.md) · [拓扑](host-vector-topology.md) · [标签](log-project-naming-and-labels.md) · [生命周期](host-log-inventory-lifecycle.md) | 项目隔离与单文件所有权 |
-| Gateway 和 NGINX | [访问分析](access-analytics.md) · [渲染命令](../docker-compose/vector/access-analytics/README.md) · [数据库](../docker-compose/clickhouse/README.md) | 原文与结构化事件分流，独立 SQL 与面板 |
+| Gateway 和 NGINX | [访问分析](access-analytics.md) · [多项目 NGINX](nginx-access.md) · [渲染与部署预检](../docker-compose/vector/access-analytics/README.md) · [数据库](../docker-compose/clickhouse/README.md) | 原文与结构化事件分流，独立 SQL 与面板 |
 | 跨区容灾 | [容量预算](capacity-planning.md) · [集群架构](cluster-ha.md) · [故障实验](../docker-compose/victorialogs/cluster-lab/README.md) | 生产参考方案和本机双集群验证，非多机交付包 |
 | 多消费者重放 | [AutoMQ 部署](../docker-compose/automq/README.md) · [缓冲手册](automq-log-buffer-runbook.md) | 单节点示例与迁移门禁 |
 | AI 检索 | [只读 MCP](../docker-compose/mcp-victorialogs/README.md) · [自动化规范](ai-agent-operations-guide.md) | 固定租户与白名单 |
@@ -31,6 +31,7 @@
 | `scripts/access/` | 可选访问分析的路由、所有权、汇总、查询和原生面板生成 |
 | `scripts/tests/` | 不依赖生产端点的回归样本和配置断言 |
 | `docs/decisions/` | [分析存储](decisions/0001-vector-clickhouse-gateway.md) · [集中缓冲](decisions/0002-automq-object-storage-log-buffer.md) · [目录规则](decisions/0003-service-oriented-log-deployment-layout.md) · [扩容与副本](decisions/0004-access-and-ha.md) |
-| `docs/releases/` | [本次变更](releases/v0.15.0.md) · [上一版本](releases/v0.14.0.md) · [全部版本](https://github.com/seaworld008/vvg-logs-system/releases) |
+| `docs/archive/plans/` | 早期设计留档，当前操作以服务目录及运行手册为准 |
+| `docs/releases/` | [本次变更](releases/v0.16.0.md) · [上一版本](releases/v0.15.0.md) · [全部版本](https://github.com/seaworld008/vvg-logs-system/releases) |
 
 单机默认 VictoriaLogs `v1.55.0`，MCP 配置中的 vmauth `v1.151.0` 保持独立。集群实验对照 2026-12-16 官方文档锁定 `v1.56.0` 与 `v1.158.0`。升级前按版本差异核验内部路由、告警标签和慢查询字段。不能把隔离实验结果直接当作真实区域切换、合规或 SLA 验收。

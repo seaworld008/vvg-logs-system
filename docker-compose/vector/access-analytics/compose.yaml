@@ -2,7 +2,7 @@ services:
   consumer:
     image: ${VECTOR_IMAGE:?pinned Vector image required}
     pull_policy: never
-    container_name: vector-access-analytics
+    container_name: ${ACCESS_CONTAINER_NAME:-vector-access-analytics}
     restart: unless-stopped
     stop_grace_period: 2m
     read_only: true
@@ -10,16 +10,37 @@ services:
     environment:
       VECTOR_THREADS: "2"
       VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION: "true"
-      AUTOMQ_BOOTSTRAP_SERVERS: automq:19092
+      AUTOMQ_BOOTSTRAP_SERVERS: ${AUTOMQ_BOOTSTRAP_SERVERS:-automq:19092}
       CLICKHOUSE_URL: ${CLICKHOUSE_URL:?required}
       CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:?required}
     networks: [automq]
     volumes:
-      - ./config:/etc/vector:ro
-      - ./secrets/kafka:/run/secrets/kafka:ro
-      - ./secrets/clickhouse:/run/secrets/clickhouse:ro
-      - ./state:/var/lib/vector
-    ports: ["127.0.0.1:19625:9599"]
+      - type: bind
+        source: ./config
+        target: /etc/vector
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./secrets/kafka
+        target: /run/secrets/kafka
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./secrets/clickhouse
+        target: /run/secrets/clickhouse
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./state
+        target: /var/lib/vector
+        bind: {create_host_path: false}
+    ports: ["127.0.0.1:${ACCESS_METRICS_PORT:-19625}:9599"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "3", "-O", "/dev/null", "http://127.0.0.1:9599/metrics"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     cpus: 1.0
     mem_limit: 768m
     memswap_limit: 768m
@@ -32,3 +53,4 @@ services:
 networks:
   automq:
     external: true
+    name: ${AUTOMQ_NETWORK:-automq}

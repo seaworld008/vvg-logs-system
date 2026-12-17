@@ -1,0 +1,4 @@
+# site matches the service label of an existing NGINX access source.
+- {project: portal, site: nginx-web, domain: web.example.org}
+- {project: portal, site: nginx-web, domain: m.example.org}
+- {project: academy, site: nginx-school, domain: school.example.org}

@@ -1,7 +1,9 @@
 # VVG 生产基线加固设计
 
+> 历史设计，仅供追溯。此处的版本、命令及插件安装方式已由[当前部署指南](../../getting-started.md)和[操作规范](../../ai-agent-operations-guide.md)取代。
+
 > 日期：2026-09-01
-> 状态：已批准
+> 状态：已归档
 > 范围：Vector -> VictoriaLogs -> Grafana
 
 ## 1. 背景

@@ -99,9 +99,17 @@ flowchart LR
     BOARD -.->|Trace 回查| VL
 ```
 
-- [原有 65 面板大屏](docker-compose/grafana/routes/gateway-clickhouse/README.md)可单独部署。增强版由同一模板生成，支持单选、多选和 All。选定时间段内未满的首尾桶从明细补齐。
+- [原有 65 面板大屏](docker-compose/grafana/routes/gateway-clickhouse/README.md)可单独部署。Gateway 与 NGINX 的增强版共用 13 个首页面板、8 组 65 个明细面板，支持单选、多选和 All。选定时间段内未满的首尾桶从明细补齐。
 - 慢请求严格大于 **1000 ms**。P99 和异常尖峰保留折线，趋势曲线只改变点间连接。按路径统计的接口调用不等于成功订单或活跃用户。
 - [主机网关](docker-compose/vector/access-analytics/README.md) · [NGINX JSON 格式](docker-compose/vector/nginx-access/log-format.conf) · [ClickHouse 运维](docs/vector-clickhouse-gateway-runbook.md)
+
+### 多项目 NGINX 访问分析
+
+使用[项目、站点和域名清单](docker-compose/vector/nginx-access/catalog.example.yaml)生成一张筛选大屏。各项目沿用独立明细和三级汇总，4 个普通视图只读取清单允许的入口。已有单项目用户可继续用 `nginx` 渲染。业务码、租户和设备信息缺失时保留空位。参阅[接入、核对与回退](docs/nginx-access.md)。
+
+主机访问分析会同时生成启动 YAML、环境示例和指标配置。可对同机多个目录一次执行[部署预检](docker-compose/vector/access-analytics/README.md#部署与维护)，核对容器名、端口、挂载和消费组。
+
+![使用合成流量在隔离 Grafana 中渲染的多项目 NGINX 首页](docs/images/nginx-access-overview.png)
 
 <details><summary>更多大屏与监控预览</summary>
 
