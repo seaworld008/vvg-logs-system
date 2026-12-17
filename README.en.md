@@ -4,9 +4,9 @@
 
 [![Validation and replay](https://github.com/seaworld008/vvg-logs-system/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/seaworld008/vvg-logs-system/actions/workflows/validate.yml) [![Release](https://img.shields.io/github/v/release/seaworld008/vvg-logs-system)](https://github.com/seaworld008/vvg-logs-system/releases/latest) [![MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE) · [简体中文](README.md) / **English**
 
-**Follow a slow request from the dashboard to its logs, then verify that collection has recovered.** VVG provides Docker Compose and Kubernetes configurations, Grafana dashboards, Nightingale monitoring assets and replay tests. Start with a searchable message. Add buffering, access analytics or a second replica as your failure scenarios demand.
+**Search logs, analyze Gateway and NGINX traffic, and verify alert recovery.** VVG combines Vector, VictoriaLogs and Grafana with deployment files, dashboards and tested examples for hosts and Kubernetes.
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [Log search](#find-the-request) · [Access analytics](#access-analytics) · [Monitoring](#monitoring-and-alerts) · [Performance](#performance-evidence) · [Documentation](docs/README.md)
+**[Try the interactive demo](https://seaworld008.github.io/vvg-logs-system/?lang=en)** · [Quick start](#quick-start) · [Guides](#operations-guides) · [Architecture](#architecture) · [Search](#find-the-request) · [Analytics](#gateway-and-nginx-analytics) · [Alerts](#monitoring-and-alerts) · [Performance](#performance-evidence) · [Components](#components)
 
 ## Why VVG
 
@@ -14,7 +14,7 @@ A customer reports a slow checkout, yet the dashboard shows no new errors. Is th
 
 ![Grafana log search with project, service, Pod and severity filters, a hits chart and error counts](docs/images/vvg-dashboard-overview.png)
 
-The Grafana search dashboard shows hits by severity. [Follow a request](#find-the-request) or jump to the [historical query measurements](#performance-evidence).
+**First time here?** [Select the error spike in the demo](https://seaworld008.github.io/vvg-logs-system/?lang=en) to explore synthetic messages in your browser. **Operating a deployment?** Go to the [routing decisions](#architecture) or [historical measurements](#performance-evidence).
 
 ## Quick start
 
@@ -28,7 +28,7 @@ docker pull victoriametrics/victoria-logs:v1.56.0
 python3 scripts/smoke-direct.py
 ```
 
-The [smoke test](scripts/smoke-direct.py) sends a unique marker through Vector, queries VictoriaLogs over loopback and checks for exactly one matching message with the same body. It removes the temporary containers and network.
+The [smoke test](scripts/smoke-direct.py) sends a unique marker through Vector. It uses LogsQL, the VictoriaLogs query language, over loopback to check for exactly one matching message with the same body. It removes the temporary containers and network.
 
 ```text
 PASS: Vector -> VictoriaLogs -> LogsQL (one matching event)
@@ -36,9 +36,25 @@ PASS: Vector -> VictoriaLogs -> LogsQL (one matching event)
 
 Next, [connect a file and Grafana](docs/getting-started.md). Check that a fresh line remains searchable after [file rotation](docs/host-log-rotation-recovery.md).
 
+## Operations guides
+
+Use the [documentation map](docs/README.md) to find deployment files and recovery steps. Most linked runbooks are in Chinese.
+
+| Task | Guides |
+| --- | --- |
+| Onboard a service | [File formats](docs/host-log-format-rules.md) · [PHP preflight](docs/php-runtime-preflight.md) · [Project inventory](docker-compose/vector/host-automq/README.md) · [Kubernetes](k8s-deployment/README.md) |
+| Search application logs | [Dashboard setup](docs/grafana-victorialogs-log-search-dashboard-guide.md) · [LogsQL examples](docs/grafana-victorialogs-研发现场日志查询%20&%20过滤手册.md) |
+| Analyze traffic | [Gateway](docs/access-analytics.md) · [NGINX](docs/nginx-access.md) · [Deployment preflight](docker-compose/vector/access-analytics/README.md) · [ClickHouse](docs/vector-clickhouse-gateway-runbook.md) |
+| Monitor and alert | [Nightingale](docker-compose/nightingale/README.md) · [Metrics and remote write](docs/operations/monitoring.md) · [Rule tests](docker-compose/nightingale/monitoring/README.md) |
+| Investigate gaps | [Service catalog](docker-compose/grafana/service-catalog/README.md) · [Missed rotation](docs/host-log-rotation-recovery.md) · [Ingestion latency](docs/vector-victorialogs-latency-runbook.md) · [Troubleshooting](docs/troubleshooting.md) |
+| Upgrade and recover | [Upgrade and rollback](docs/operations/upgrade.md) · [Components and incidents](docs/operations/lessons.md) · [Manual version review](https://github.com/seaworld008/vvg-logs-system/actions/workflows/review-versions.yml) |
+| Agent-assisted investigations | [Read-only MCP](docker-compose/mcp-victorialogs/README.md) · [Task entry points](AGENTS.md) · [Operations guide](docs/ai-agent-operations-guide.md) |
+
 ## Architecture
 
-**Start with direct ingestion.** Assign one reader per file. Vector reconstructs multiline events and normalizes fields. VictoriaLogs stores the message body. Grafana queries it using LogsQL. Introduce a broker only for sources that need independent replay or a longer outage window.
+The same platform answers three questions. **What happened?** Search the message in VictoriaLogs. **Which requests were slow?** Analyze structured events in ClickHouse. **Is the pipeline healthy?** Check time series and alerts in VictoriaMetrics and Nightingale. Each path has its own verification steps.
+
+**For log search, start with direct ingestion.** Assign one reader per file. Vector reconstructs multiline events and normalizes fields. VictoriaLogs stores the message body. Grafana queries it using LogsQL. Introduce a broker only for sources that need independent replay or a longer outage window.
 
 ```mermaid
 flowchart TB
@@ -73,7 +89,7 @@ Choose **one** production route per source. Preserve source IDs, fingerprints an
 
 1. **Narrow the scope.** In the [search dashboard](docs/grafana-victorialogs-log-search-dashboard-guide.md), choose the project, namespace and service. Start with the last 15 minutes. Check hits by level. The detail panel defaults to a maximum of 500 rows. Use statistics for totals.
 2. **Compare messages.** Use native Filters for fields. Combine includes, exclusions and AND/OR in the message builder. Editing conditions does not run a query. Apply them to compare trends, counts and details.
-3. **Follow the trace.** For messages containing a recognized SkyWalking TID, open Explore, keep the time range and relax the service filter to find downstream failures.
+3. **Follow the trace.** A trace ID links the messages generated by one request across services. For messages containing a recognized SkyWalking TID, open Explore, keep the time range and relax the service filter to find downstream failures.
 
 In Explore, select the last 15 minutes and substitute your stream labels and values for these examples. The smoke test only supplies the `job` label.
 
@@ -98,37 +114,7 @@ Try whole words for exception names. Substrings also find text inside a word, at
 
 </details>
 
-## Operations guides
-
-<details>
-<summary>Find deployment, troubleshooting, upgrade and MCP guides</summary>
-
-Most detailed runbooks are in Chinese.
-
-| Task | Guides |
-| --- | --- |
-| Onboard a service | [File formats](docs/host-log-format-rules.md) · [PHP preflight](docs/php-runtime-preflight.md) · [Project inventory](docker-compose/vector/host-automq/README.md) · [Kubernetes](k8s-deployment/README.md) |
-| Investigate gaps | [Service catalog](docker-compose/grafana/service-catalog/README.md) · [Missed rotation](docs/host-log-rotation-recovery.md) · [Ingestion latency](docs/vector-victorialogs-latency-runbook.md) · [Troubleshooting](docs/troubleshooting.md) |
-| Upgrade and recover | [Upgrade and rollback](docs/operations/upgrade.md) · [Components and incidents](docs/operations/lessons.md) · [Manual version review](https://github.com/seaworld008/vvg-logs-system/actions/workflows/review-versions.yml) |
-| Agent-assisted investigations | [Read-only MCP](docker-compose/mcp-victorialogs/README.md) · [Task entry points](AGENTS.md) · [Operations guide](docs/ai-agent-operations-guide.md) |
-
-</details>
-
-<details>
-<summary>Find the instructions and acceptance criteria for an operations task</summary>
-
-From the repository root, use Python 3.10+ in a virtual environment. Replace `performance` with a task from `list`. Version review runs only when requested.
-
-```bash
-python3 -m pip install -r scripts/requirements-automq.txt
-python3 scripts/ops.py list
-python3 scripts/ops.py plan performance
-python3 scripts/ops.py check
-```
-
-</details>
-
-## Access analytics
+## Gateway and NGINX analytics
 
 **Read once and route two outputs.** The diagnostic path retains context for investigation. The analytics path keeps approved fields for volume, error and latency analysis. Under the [routing contract](docs/access-analytics.md), raw Gateway headers and bodies stay out of AutoMQ and object storage. Masking depends on input format. Inspect serialized output, unknown formats and failure paths, and restrict access to diagnostics.
 
@@ -149,18 +135,25 @@ flowchart TB
     class G view
 ```
 
+### Gateway · Compare latency with business status
+
 ![Gateway overview with synthetic volume, success rate, slow requests, percentiles and endpoint rankings](docs/images/access-overview.png)
 
-When P99 rises, compare it with volume, isolate a gateway or site, then inspect individual requests. This screenshot uses synthetic traffic in an isolated Grafana instance. Endpoint calls alone cannot establish completed orders.
+The synthetic example shows **44,173 calls, 180 ms mean latency and a P99 of 1,503 ms**. P99 estimates the point at or below which 99% of requests complete. A low mean can still hide a slow group. Start with the slow endpoint ranking, compare business status with HTTP status, then follow the trace ID into the logs.
 
-- **Counting.** A slow request takes strictly more than 1,000 ms. P95, P99 and unique IP counts are approximate. Each enhanced dashboard contains 13 overview panels and 65 detail panels in eight groups.
-- **Scan cost.** Overview queries read detail rows for up to six hours. Longer ranges use five-minute, hourly or Shanghai calendar-day rollups. Partial buckets at both ends read detail rows to preserve the selected interval.
-- **Multiple projects.** [NGINX analytics](docs/nginx-access.md) separates writes by project and limits reads to configured sites and domains. See the [JSON format](docker-compose/vector/nginx-access/log-format.conf) and [deployment preflight](docker-compose/vector/access-analytics/README.md).
+- **928 requests exceeded 1,000 ms** in this sample. Exactly 1,000 ms does not count. A request to the checkout endpoint alone cannot establish a completed order.
+- The enhanced Gateway and NGINX dashboards each have 13 overview panels and 65 detail panels in eight groups. P95, P99 and unique IP counts are estimates.
 
-<details>
-<summary>Multi-project NGINX and original Gateway dashboards</summary>
+### NGINX · Isolate a site across projects
 
 ![NGINX dashboard using synthetic traffic across projects and domains](docs/images/nginx-access-overview.png)
+
+A healthy global success rate can hide an outage on a low-traffic site. Filter the same interval by project, site and domain before comparing status codes and paths. The [multi-project inventory](docs/nginx-access.md) limits reads to approved sites. Each project writes to its own tables. Use the [JSON access log format](docker-compose/vector/nginx-access/log-format.conf) and [deployment preflight](docker-compose/vector/access-analytics/README.md). Keep error logs in the search path.
+
+Overview queries read detail rows for up to six hours. Longer ranges use five-minute, hourly or Shanghai calendar-day rollups. Partial buckets at both ends read detail rows to preserve the selected interval.
+
+<details>
+<summary>Original Gateway dashboard and compatibility</summary>
 
 The [original 65-panel dashboard](docker-compose/grafana/routes/gateway-clickhouse/README.md) can run independently. [ClickHouse runbook](docs/vector-clickhouse-gateway-runbook.md)
 
@@ -189,11 +182,12 @@ flowchart TB
 
 | Signal | Inspect | Confirm recovery |
 | --- | --- | --- |
+| Stale access dashboard | [Analytics rules](docker-compose/vector/access-analytics/alerts.yaml) for parse rejections, backlog and failed inserts | Reconcile received, parsed and written events. Compare rollups to detail rows for the same window. |
 | Sudden drop in logs | [VictoriaLogs](docker-compose/victorialogs/monitoring/README.md) ingestion, drops, concurrent queries and disk | Query a known marker and timestamp. Check that dropped counters stop increasing. |
 | Growing consumer lag | [AutoMQ alerts](docker-compose/automq/monitoring/alert-rules.yml) and [broker dashboard](docker-compose/automq/monitoring/README.md) | Verify the backlog falls after delivery resumes. Check the original time range for gaps and duplicates. |
 | Healthy scrape target but stale charts | [Remote write rules](docker-compose/nightingale/monitoring/alert-rules.yml) for HTTP 413, stalled queues, drops and missing metrics | Compare sample freshness and bytes sent per destination. An active queue can hide a stalled one. |
 
-The example `VMAgentRemoteWriteBacklog` rule fires when a queue stays above 64 MiB for 10 minutes. Calibrate the threshold to your traffic. Use [synthetic tests](docker-compose/nightingale/monitoring/alert-rules.test.yml) to check firing, persistence and recovery. Verify notification delivery separately. Keep an independent observation path for writers. [Monitoring setup](docker-compose/nightingale/monitoring/README.md) · [HTTP 413 troubleshooting](docs/operations/monitoring.md)
+The example `VMAgentRemoteWriteBacklog` rule fires when a queue stays above 64 MiB for 10 minutes. A queue below the threshold can clear the alert even when older samples are missing. Check the oldest pending timestamp and drop counters before closing the incident. Use [synthetic tests](docker-compose/nightingale/monitoring/alert-rules.test.yml) to check firing, persistence and recovery. Verify notification delivery separately. Keep an independent observation path for writers. [Monitoring setup](docker-compose/nightingale/monitoring/README.md) · [HTTP 413 troubleshooting](docs/operations/monitoring.md)
 
 | VictoriaLogs · ingestion and capacity | AutoMQ · messages and backlog |
 | --- | --- |
@@ -215,12 +209,38 @@ Each row uses its own baseline in gray, with the tuned time in green. See the [m
 
 > These historical samples reflect several changes together. A cold query spanning a week still took 16.901 s in one observation. For your own measurements, fix the window, filters and row limit. Compare counts first. Record cold and warm latency, scan volume and P95 under concurrency separately. See [query performance](docs/grafana-victorialogs-query-performance-runbook.md) and [resource tuning](docs/performance-tuning-balanced-load-runbook.md).
 
-## Components and contributing
+## Components
 
-See the [component inventory](docs/operations/lessons.md) and pinned deployment files for current versions. Grafana loads pre-verified plugins from a read-only mount.
+Choose components by workload. The quick start uses only Vector and VictoriaLogs. Grafana adds interactive dashboards. See the [version inventory](docs/operations/lessons.md) for pinned versions.
 
-- **Core** · [Vector](https://vector.dev/docs/introduction/) · [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) · [Grafana](https://grafana.com/docs/grafana/latest/)
-- **Buffering and analytics** · [AutoMQ](https://docs.automq.com/automq/what-is-automq/overview) · [ClickHouse](https://clickhouse.com/docs/)
-- **Metrics and alerts** · [VictoriaMetrics](https://docs.victoriametrics.com/victoriametrics/) · [Nightingale](https://github.com/ccfos/nightingale)
+| Component | Role | Why it helps |
+| --- | --- | --- |
+| [Vector](https://vector.dev/docs/introduction/) | Read files and container logs | Reassemble stack traces, transform fields and route events. Checkpoints help the reader resume after a restart. |
+| [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) | Store and search logs | Narrow the search to streams before inspecting messages, context and counts with LogsQL. |
+| [Grafana](https://grafana.com/docs/grafana/latest/) | Investigate changes in a dashboard | Carry the time range and filters from a spike into detailed queries in Explore. |
+| [ClickHouse](https://clickhouse.com/docs/) | Analyze Gateway and NGINX requests | Combine columnar reads and rollups to compare volume and latency percentiles by endpoint, status and time. |
+| [AutoMQ](https://docs.automq.com/automq/what-is-automq/overview) | Buffer and replay events | Kafka-compatible clients and independent consumer groups let each downstream store catch up at its own pace. |
+| [Categraf](https://github.com/flashcatcloud/categraf) | Observe hosts | Input plugins collect host and application signals to distinguish resource pressure from ingestion failures. |
+| [vmagent](https://docs.victoriametrics.com/victoriametrics/vmagent/) | Scrape and forward metrics | Relabel samples and use persistent queues to absorb brief interruptions. |
+| [Prometheus Agent](https://prometheus.io/docs/prometheus/latest/getting_started/) | Forward metrics from Prometheus environments | Reuse existing discovery and scrape rules with remote storage. Choose this or vmagent per environment. |
+| [VictoriaMetrics](https://docs.victoriametrics.com/victoriametrics/) | Store time series | Compare write rates, backlog and resource use with PromQL-compatible queries. |
+| [Nightingale](https://github.com/ccfos/nightingale) | Evaluate alerts in Nightingale | Organize rules by business group, define notification scope and track firing and recovery. |
+| [vmauth](https://docs.victoriametrics.com/victoriametrics/vmauth/) | Control access to queries | Limit query paths and pin the tenant for each MCP environment. |
+| [mcp-victorialogs](https://github.com/VictoriaMetrics/mcp-victorialogs) | Connect AI assistants to logs | The repository restricts tools, response sizes and timeouts for read-only investigation. |
+
+Grafana loads verified plugins from a read-only mount. Compare benchmark conditions with your workload before sizing a deployment.
+
+## Operations tasks
+
+From the repository root, use Python 3.10+ in a virtual environment. Replace `performance` with a task from `list`. Version review runs only when requested.
+
+```bash
+python3 -m pip install -r scripts/requirements-automq.txt
+python3 scripts/ops.py list
+python3 scripts/ops.py plan performance
+python3 scripts/ops.py check
+```
+
+## Contributing and license
 
 Share reproductions with synthetic data, verification steps and a rollback plan. [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE) · [DB-IP attribution and license](k8s-deployment/vector/gateway/geoip/NOTICE.md)
