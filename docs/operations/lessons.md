@@ -34,6 +34,7 @@
 - [旧 Windows 启动新版 Categraf 返回错误 193](#windows-193)
 - [Agent 升级后服务就绪但 instance 标签或抓取目标发生变化](#agent-v3)
 - [目录数据源通用健康探测出现 400，但检索大屏仍可用](#grafana-catalog)
+- [金蝶审核慢，但 SQL Server 对象最近一次耗时可能早于反馈时段](#erp-audit-window)
 
 ### remote-write-413
 
@@ -114,3 +115,13 @@
 - **回退**　恢复同一版本的 SQLite、外置插件、目录服务和 Grafana 镜像。
 
 [grafana 手册](../../docker-compose/grafana/service-catalog/README.md)
+
+### erp-audit-window
+
+- **现象**　金蝶审核慢，但 SQL Server 对象最近一次耗时可能早于反馈时段
+- **取证**　对齐请求日志、IIS 五分钟窗口截止点、对象执行增量、阻塞与文件写等待。
+- **处理**　先排除过期采样和缓存重置。分开查看嵌套对象，避免合计耗时或按次数推算单据量。
+- **验收**　无执行时均值留空，最近耗时与距今并列，夜莺与 Grafana 使用同一时间范围。
+- **回退**　移除新增入口并恢复原仪表盘版本和权限，保留采集链路。
+
+[grafana 手册](../../docs/cases/kingdee-erp/README.md)
