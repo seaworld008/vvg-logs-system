@@ -10,7 +10,25 @@
 
 ## Why VVG
 
-A customer reports a slow checkout, yet the dashboard shows no new errors. Is the service still sending logs? Did one endpoint slow down? Could a spike be delayed traffic arriving from a queue? Start with [collection coverage](docs/service-coverage.md), compare [request latency](docs/access-analytics.md), then check [queue recovery](docs/operations/monitoring.md).
+**Without centralized logging, troubleshooting often starts with finding the right machine.** A request can cross a gateway and several services, leaving fragments on different hosts and containers. Engineers have to identify the instances, line up timestamps and follow a request ID across files. By the time they reproduce the fault, a container may have been replaced or the relevant file rotated away.
+
+**Centralizing logs brings a second challenge. How much history can the team keep and search within its infrastructure budget?** In a typical ELK deployment (Elasticsearch, Logstash and Kibana), indexes and replicas take disk space, ingestion and background merges consume CPU, and searches rely on heap memory and the filesystem cache. Longer retention, traffic spikes and concurrent investigations all put pressure on capacity.
+
+**VVG aims to keep more history searchable on a fixed infrastructure budget.** In the [verified stack](docs/operations/lessons.md), **Vector 0.64.0** reconstructs stack traces and extracts fields at the source. **VictoriaLogs 1.56.0** groups logs by stream and compresses each column. **Grafana 13.4.0** lets engineers follow a spike to the underlying messages. ClickHouse aggregates Gateway and NGINX traffic, while VictoriaMetrics and Nightingale track collection backlogs and alert recovery.
+
+### How much capacity does the same log volume need?
+
+The [VictoriaMetrics benchmark](https://github.com/VictoriaMetrics/logs-benchmark/tree/main/results/2026-10-ingest) sent the same structured logs to Elasticsearch 9.5.5 (ES) and VictoriaLogs 1.53.0 (VL). Each ran on its own node with 8 vCPUs and 32 GB of RAM. The figures are medians of three runs.
+
+| Resource | ES | VL | VL / ES |
+| --- | ---: | ---: | ---: |
+| Disk per million log lines | 266 MiB | 56 MiB | About 1/5 |
+| Average CPU | 5.2 cores | 1.6 cores | About 1/3 |
+| Peak memory | 16.8 GiB | 0.8 GiB | About 1/21 |
+
+CPU and memory were measured at 40,000 lines per second. Peak memory excludes the OS page cache and reflects the fixed heap reserved by Elasticsearch. These figures cover storage engines only. [Size the whole deployment](docs/capacity-planning.md) for your log formats, replica count and retention period.
+
+**Our own query measurements** compare VVG before and after tuning. On a single node holding about 10.975 billion entries, we searched seven days of logs for `error` in one service. After upgrading components and improving stream filtering and sorting, that query took **0.381 s instead of 9.873 s**, about **1/26 of its original duration**. [Test conditions and results](docs/grafana-victorialogs-query-performance-runbook.md)
 
 ![Grafana log search with project, service, Pod and severity filters, a hits chart and error counts](docs/images/vvg-dashboard-overview.png)
 
