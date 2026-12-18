@@ -25,7 +25,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "",
+      "description": "SQL Server 每秒收到的批请求数。取最近 3 分钟批请求累计值的平均每秒速率。一个批次可含多条语句，判断负载变化时可同时看编译速率和活动请求。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -167,7 +167,8 @@
         }
       ],
       "title": "用户连接",
-      "type": "stat"
+      "type": "stat",
+      "description": "采样时 SQL Server 已建立的用户连接数，直接读取实例计数器。连接池中的空闲连接也在内。连接上升而活动请求平稳时，先核对连接池规模和连接回收。"
     },
     {
       "datasource": {
@@ -245,7 +246,8 @@
         }
       ],
       "title": "阻塞请求",
-      "type": "stat"
+      "type": "stat",
+      "description": "当前被其他会话阻塞的 SQL 请求数，取采集快照中的计数。持续非零时对照最长阻塞时间和锁等待会话，沿阻塞链查找占用资源的事务。"
     },
     {
       "datasource": {
@@ -319,14 +321,15 @@
         }
       ],
       "title": "表单请求 · 5m",
-      "type": "stat"
+      "type": "stat",
+      "description": "IIS 日志中动态表单请求的条数，统计采样前第 6 分钟至第 1 分钟。相邻窗口重叠，不能把各点累加成总量。零值先核对日志读取和窗口完整性。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "动态表单最近 5 分钟 P95，以毫秒显示。IIS 统计截止采样前 1 分钟。无请求时显示横线。",
+      "description": "动态表单请求按耗时排序后的第 95 百分位，取采样前一分钟结束的 5 分钟统计值，秒乘 1000 转为毫秒。无请求时显示横线。样本少时对照请求数和最大耗时。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -479,14 +482,15 @@
         }
       ],
       "title": "IIS 请求 / 秒",
-      "type": "stat"
+      "type": "stat",
+      "description": "所有采集站点每秒收到的 HTTP 请求数。先对各请求计数求 3 分钟平均每秒速率，再求和。范围包含静态资源和其他接口，可与动态表单请求量区分负载来源。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "按采样状态显示。绿色正常，红色异常，缺口表示未取得有效采样。",
+      "description": "分别检查业务库在线、SQL 连接、Web 探测和 IIS 站点状态。各取近 2 分钟最后一次观测，采集快照须新于 180 秒。1 表示正常，0 表示异常，缺值先查采集链路。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -722,14 +726,15 @@
         }
       ],
       "title": "主机资源使用率",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "CPU 使用率取 100% 减去各逻辑处理器近 3 分钟平均空闲率。内存使用率取 1 减可用物理内存占比，再转为百分比。两项同时升高时核对进程和分页活动。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "表单统计为 IIS 近 5 分钟口径。没有表单请求时只显示 Web 探测曲线。",
+      "description": "Web 探测展示单次探测用时。表单曲线取采样前一分钟结束的 5 分钟请求耗时 P95 与最大值，单位为秒。探测快而表单慢时，优先核对业务接口和 SQL 等待。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -847,7 +852,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "批请求为 SQL Server 实例级，事务统计覆盖实际采集的数据库。",
+      "description": "对批请求数与各库事务数分别计算 3 分钟平均每秒速率，事务按库汇总。一个批次可能开启多个事务，两线分离时可检查事务边界和批量任务。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -952,7 +957,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "折线为各文件 10 分钟内每次写操作的平均等待毫秒数。右轴为写入速率，窗口内没有对应操作时仅显示 IOPS，延迟留空。",
+      "description": "每类 SQL 文件近 10 分钟的写等待秒速率除以写操作速率，乘 1000 得每次写等待毫秒数。右轴为各文件每秒写次数之和。无写入时延迟留空，低写入量时均值易波动。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1093,7 +1098,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "动态表单最近 5 分钟的异常请求数，窗口截止采样前 1 分钟。",
+      "description": "按采样前一分钟结束的 5 分钟窗口统计表单 4xx、5xx 和用时至少 10 秒的请求数。慢请求也可能返回错误，各线有交集。结合请求总量判断影响范围。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1224,7 +1229,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · USER CONNECTIONS · 面板 64，按当前采集版本适配。",
+      "description": "SQL Server 实例当前的用户连接总数，每个采样点读取一次，包含空闲连接。结合登录、登出和连接重置速率，可区分连接频繁重建与存量持续累积。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1366,7 +1371,8 @@
         }
       ],
       "title": "活动请求",
-      "type": "stat"
+      "type": "stat",
+      "description": "采集快照内处于活动状态的 SQL 请求数量。请求执行或等待都可能占用时间。与批请求速率同看，吞吐平稳而活动数升高时检查阻塞和资源等待。"
     },
     {
       "datasource": {
@@ -1444,14 +1450,15 @@
         }
       ],
       "title": "长请求",
-      "type": "stat"
+      "type": "stat",
+      "description": "采样时已达到采集脚本长请求阈值的 SQL 请求数。阈值由采集端定义。持续增长时对照最久请求时间，并按同一时刻的会话记录追查具体语句。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · Memory Grant Pending · 面板 55，按当前采集版本适配。",
+      "description": "当前仍在排队等待查询执行内存授权的请求数，直接读取内存管理器计数。持续大于零时，核对排序、哈希计算和并发大查询的内存需求。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1530,7 +1537,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · PLE · 面板 56，按当前采集版本适配。",
+      "description": "缓冲池内数据页在未被再次访问时预计保留的时长，取页生存期秒数除以 3600。若相对日常基线骤降，同时物理读和空闲页停滞增加，再检查缓存压力。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1605,7 +1612,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · SQL DEADLOCKS / sec · 面板 29，按当前采集版本适配。",
+      "description": "对每类锁的死锁累计次数计算近 5 分钟增量后求和。非零说明窗口出现死锁，应查死锁图中的资源、访问顺序和被终止的事务。相邻点可能覆盖同一事件。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1684,7 +1691,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · SQL Server Activity · 面板 70，按当前采集版本适配。",
+      "description": "分别取批请求、编译和重编译累计次数近 3 分钟的平均每秒速率。请求量稳定而编译显著增加时，检查计划复用、参数化与统计信息变化。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1811,7 +1818,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · Databases Activity · 面板 71，按当前采集版本适配。",
+      "description": "各库事务、写事务和事务日志刷新次数分别按近 3 分钟求每秒速率，再跨库相加。一次日志刷新可以服务多个事务，结合写延迟判断提交是否受限。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2048,14 +2055,15 @@
         }
       ],
       "title": "并发连接与事务",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "同时读取用户连接、活动事务和活动请求的当前数量。连接可空闲，事务也可跨多个请求。请求回落而事务仍多时，检查未提交的会话。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · LOGINS-LOGOUTS · 面板 35，按当前采集版本适配。",
+      "description": "登录、登出和连接重置累计数分别取近 3 分钟的每秒变化量。重置可来自连接池复用。登录登出同时激增时，核对应用重启和连接池配置。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2173,7 +2181,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "SQL 注意事件包括客户端取消或超时等中断，不能直接等同于数据库故障。",
+      "description": "SQL Attention 事件与 User Errors 计数各取近 3 分钟的每秒速率。Attention 可由客户端取消或超时触发。需与应用超时日志、错误号和请求时长交叉核对。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2278,7 +2286,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · Ratios · 面板 75，按当前采集版本适配。",
+      "description": "各取最近 3 分钟编译、重编译及页拆分速率，除以同期批请求速率再乘 100。表示每百批请求对应的事件次数，可超过 100。没有批请求时留空。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2406,7 +2414,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "架构锁等待可能影响查询编译与表访问，结合最长阻塞和元数据锁趋势判断。",
+      "description": "当前等待架构锁的会话数，由 SQL 采集快照统计。持续有等待时，核对同期表结构变更、索引维护、长事务和阻塞链，确认相互等待的对象。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2556,7 +2564,8 @@
         }
       ],
       "title": "当前锁等待",
-      "type": "stat"
+      "type": "stat",
+      "description": "采样时正在等待锁的会话数量。它反映当时积压的规模，短暂等待可能落在两次采样之间。配合近 5 分钟新增等待次数判断是否频繁发生。"
     },
     {
       "datasource": {
@@ -2634,14 +2643,15 @@
         }
       ],
       "title": "最长阻塞时间",
-      "type": "stat"
+      "type": "stat",
+      "description": "当前被阻塞请求中最长的等待秒数，由采集端取最大值。连续增长时核对阻塞链首个会话及其事务开始时间，区分长阻塞与短阻塞反复出现。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · LONGEST TRANSACT RUN · 面板 38，按当前采集版本适配。",
+      "description": "从当前最早启动且仍活动的事务开始算起的秒数，读取 SQL Server 事务计数器。长事务可能拖延日志复用和版本清理，可同时观察日志使用率及版本存储。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2787,7 +2797,8 @@
         }
       ],
       "title": "锁升级 · 近 5 分钟",
-      "type": "stat"
+      "type": "stat",
+      "description": "表锁升级计数近 5 分钟的增量之和。大量细粒度锁升级为粗粒度锁后可能扩大阻塞范围。若与等待同时增加，核对大批量写入和扫描任务。"
     },
     {
       "datasource": {
@@ -2865,7 +2876,8 @@
         }
       ],
       "title": "锁超时 · 近 5 分钟",
-      "type": "stat"
+      "type": "stat",
+      "description": "各资源的锁等待超时累计数取近 5 分钟增量再汇总，排除 NOWAIT 立即返回的请求。与客户端命令超时口径不同，定位时核对锁超时设置和错误日志。"
     },
     {
       "datasource": {
@@ -2995,7 +3007,8 @@
         }
       ],
       "title": "阻塞与锁等待",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "并列展示被阻塞请求、锁等待会话、架构锁等待会话和实例阻塞进程的快照计数。统计对象有重叠，不宜相加。结合最长阻塞时间判断积压是否扩大。"
     },
     {
       "datasource": {
@@ -3112,7 +3125,8 @@
         }
       ],
       "title": "最久请求与阻塞时间",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "取当前最久请求的运行时间、最长阻塞等待和 SQL 探测用时，单位为秒。探测快而业务请求长时查语句和锁，三者同升时检查实例整体压力。"
     },
     {
       "datasource": {
@@ -3230,14 +3244,15 @@
         }
       ],
       "title": "锁事件 · 近 5 分钟",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "各锁资源的等待、超时和死锁累计数分别取 5 分钟增量并求和，超时排除 NOWAIT。等待可正常结束，不能把三个计数相加作为失败次数。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · Lock Requests · 面板 74，按当前采集版本适配。",
+      "description": "对每类锁资源的请求计数求近 3 分钟每秒速率，每个采样点保留最高 5 类。请求多只说明访问频繁，需结合等待比例判断竞争程度。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3338,7 +3353,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "按资源类型统计前五项。Object 是对象锁，Key 是索引键锁，Page 是页锁，Metadata 是元数据锁。 \n\nGrafana Labs 社区模板 #25883 · Lock Wait Time · 面板 94，按当前采集版本适配。",
+      "description": "对各资源累计锁等待秒数求 5 分钟增量，逐点选出最高 5 类。并发等待会叠加，总秒数可能超过 300。用等待次数区分频繁短等待和少量长等待。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3439,7 +3454,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · Lock Timeouts · 面板 96，按当前采集版本适配。",
+      "description": "按资源计算近 5 分钟锁超时次数增量，排除 NOWAIT，每个采样点取最高 5 类。若集中在某类资源，结合等待时长和阻塞链缩小排查范围。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3540,7 +3555,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "按资源类型统计前五项。Object 是对象锁，Key 是索引键锁，Page 是页锁，Metadata 是元数据锁。",
+      "description": "各资源需要等待的锁请求计数取近 5 分钟增量，按采样点展示前 5 类。排名会变化，曲线中断也可能是该类跌出前五。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3633,7 +3648,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "按资源类型统计前五项。Object 是对象锁，Key 是索引键锁，Page 是页锁，Metadata 是元数据锁。",
+      "description": "按锁资源统计最近 5 分钟死锁累计数增量，每个点保留最高 5 类。用于定位涉及的资源类型，具体冲突语句和受害事务仍以死锁图为准。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3726,7 +3741,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "5 分钟锁等待总毫秒数除以等待次数。无等待时显示 0。",
+      "description": "近 5 分钟累计锁等待秒数增量之和乘 1000，除以同期等待次数增量之和，分母最小取 1。结果为毫秒。等待次数为零时不能用零值推断等待性能。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3819,7 +3834,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "近 5 分钟内等待次数除以锁请求次数。无请求时显示 0。",
+      "description": "近 5 分钟发生等待的锁请求增量除以全部锁请求增量，再乘 100%。分母最小取 1。请求量很小时单次等待就会拉高比例，请同时看绝对次数。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4037,14 +4052,15 @@
         }
       ],
       "title": "等待耗时 · 平均值",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "读取 SQL Server 等待统计中锁、日志写入、数据页 I/O 闩锁和网络 I/O 的平均等待毫秒数。按类别比较，并结合新增等待频率判断哪类等待影响较大。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "SQL Server 实例级等待计数器。不能直接定位阻塞源会话或 SQL 文本。",
+      "description": "读取锁、日志写入、页 I/O、内存授权、工作线程和网络各类正在等待的任务数。持续堆积表示该环节处理跟不上，结合新增等待速率定位瓶颈。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4201,7 +4217,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "SQL Server 实例级等待计数器。不能直接定位阻塞源会话或 SQL 文本。",
+      "description": "直接读取六类等待的每秒新发计数。与当前等待任务数对照，频率高但积压低通常说明等待消退快，持续积压时再看相应的平均等待时间。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4358,7 +4374,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · Buffer Cache - Disk · 面板 72，按当前采集版本适配。",
+      "description": "缓冲池查页、读页、写页和预读页计数各取最近 3 分钟平均每秒速率。查页可由内存满足。物理读与预读同时走高时核对大范围扫描。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4498,7 +4514,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · ACTIVE TEMP TABLES · 面板 37，按当前采集版本适配。",
+      "description": "当前仍在使用的临时表数量，直接取实例计数。和临时表创建速率一起看，创建速率已回落而存量仍高时，检查长会话和临时表生命周期。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4573,7 +4589,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · tempDB FREE SPACE · 面板 39，按当前采集版本适配。",
+      "description": "读取 tempdb 当前可用空间，原始单位为字节。持续下降时同时看版本存储大小、工作表创建和最长事务时间，并核对所在卷剩余空间。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4648,7 +4664,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · SQL Target Memory · 面板 52，按当前采集版本适配。",
+      "description": "SQL Server 内存管理器当前希望获得的内存量，按字节显示。目标会随负载和系统可用内存调整。将实际已提交量与目标对照，结合授权等待判断压力。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4723,7 +4739,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · SQL Connection Memory · 面板 65，按当前采集版本适配。",
+      "description": "SQL Server 当前为连接管理分配的内存字节数。随连接增长时核对连接池规模。连接数不变而内存持续增长时，再查会话相关的内存分配。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4798,7 +4814,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · Buffer Cache Hit Ratio · 面板 50，按当前采集版本适配。",
+      "description": "缓冲池命中计数除以查询计数再乘 100%，查询计数为零时留空。这里使用计数器当前比值，短时读压力还要看物理读页速率和页生存期。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -4873,7 +4889,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · Free List Stalls/sec · 面板 51，按当前采集版本适配。",
+      "description": "对缓冲池等待空闲页的累计次数求近 3 分钟平均每秒速率。持续出现时，结合页生存期、脏页写回及磁盘延迟判断空闲页补充是否滞后。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -5071,14 +5087,15 @@
         }
       ],
       "title": "SQL Server 内存",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "按字节对照 SQL 内存管理器已提交量、目标量、数据库页缓存和 SQL 缓存。后两者属于内存用途，不能再加到已提交量上。结合主机可用内存看变化。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · Memory Manager · 面板 73，按当前采集版本适配。",
+      "description": "分别读取 SQL 缓存、优化器、日志池、锁和连接占用的内存字节数。用于识别增长来源。锁内存与连接内存上升时，分别对照大事务和连接规模。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -5329,7 +5346,8 @@
         }
       ],
       "title": "缓冲池与目标内存",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "同时展示命中次数占查页次数的百分比，以及已提交 SQL 内存占目标内存的百分比。分母为零时留空。后者接近 100% 仅说明已接近目标量。"
     },
     {
       "datasource": {
@@ -5446,7 +5464,8 @@
         }
       ],
       "title": "表扫描与索引查找",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "全扫描、索引搜索和范围扫描次数分别按近 3 分钟计算每秒速率。扫描增多且读页激增时，核对查询计划、过滤选择性和索引覆盖范围。"
     },
     {
       "datasource": {
@@ -5563,7 +5582,8 @@
         }
       ],
       "title": "页拆分与转发读取",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "对页拆分、转发记录读取和预读页计数分别求近 3 分钟每秒速率。前两项可提示写入或堆表访问代价，预读增加还需结合扫描和物理读判断。"
     },
     {
       "datasource": {
@@ -5680,7 +5700,8 @@
         }
       ],
       "title": "临时工作区创建",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "工作表、工作文件和临时表创建次数分别取 3 分钟平均每秒速率。排序、哈希和临时结果集可能推高创建量，结合 tempdb 空间及写入等待判断影响。"
     },
     {
       "datasource": {
@@ -5771,7 +5792,8 @@
         }
       ],
       "title": "活动事务与数据库",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "按数据库读取采样时仍活动的事务数。某库长期偏高时对照事务速率和最长事务时间，确认是正常并发还是事务迟迟未结束。"
     },
     {
       "datasource": {
@@ -5862,7 +5884,8 @@
         }
       ],
       "title": "数据库事务速率",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "每个数据库的事务累计次数按最近 3 分钟计算平均每秒速率。定位事务负载来自哪个库，再同写事务、日志刷盘量和业务请求变化对照。"
     },
     {
       "datasource": {
@@ -5966,7 +5989,8 @@
         }
       ],
       "title": "tempdb 可用空间与版本存储",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "按字节并列展示 tempdb 剩余空间与版本存储占用。若前者下降且后者上升，核对长事务和行版本保留。其他临时对象也会消耗空间。"
     },
     {
       "datasource": {
@@ -6042,14 +6066,15 @@
         }
       ],
       "title": "数据库文件容量",
-      "type": "bargauge"
+      "type": "bargauge",
+      "description": "读取被采集 SQL 数据文件和日志文件的当前分配大小，按数据库与文件类型展示字节数。文件扩大时需再查内部使用量和宿主卷余量。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · Database | Log Size · 面板 78，按当前采集版本适配。",
+      "description": "各数据库事务日志文件已分配的总容量，单位为字节。容量阶梯上升时核对自动增长事件和日志使用率，判断是临时扩容还是持续积累。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -6150,7 +6175,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · Database | Log Used · 面板 92，按当前采集版本适配。",
+      "description": "每个库已使用的事务日志字节数除以已分配日志容量，再乘 100%。只计算容量大于零的库。持续升高时查长事务、日志备份和复用等待原因。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -6253,7 +6278,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "折线为各文件 10 分钟内每次读操作的平均等待毫秒数。右轴为读取速率，窗口内没有对应操作时仅显示 IOPS，延迟留空。",
+      "description": "各文件近 10 分钟读等待秒速率除以读操作速率，再乘 1000 得每次读等待毫秒数。右轴为所有文件每秒读次数之和。无读取时延迟留空。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -6491,14 +6516,15 @@
         }
       ],
       "title": "数据库文件吞吐量",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "对各文件累计读写字节分别求近 3 分钟平均每秒速率，再按方向求和。结合 IOPS 与平均等待，可区分大块顺序读写和高频小操作。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · Log | Bytes · 面板 91，按当前采集版本适配。",
+      "description": "各库已刷入事务日志的累计字节数取最近 3 分钟平均每秒速率。流量升高时结合日志刷新次数和文件写等待，判断写入量和提交频率的影响。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -6599,7 +6625,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · Log | Pool Activities · 面板 90，按当前采集版本适配。",
+      "description": "日志池请求、缓存未命中和磁盘读取计数各取最近 3 分钟每秒速率，再跨库求和。若未命中和磁盘读同时增加，检查日志读取负载。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -6824,14 +6850,15 @@
         }
       ],
       "title": "事务日志增长与收缩 · 近 5 分钟",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "按库分别计算近 5 分钟事务日志增长和收缩的次数增量。曲线表示事件次数，文件大小变化需看容量图。频繁交替时检查收缩任务与增长设置。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · Database | Bulk Copy Rows/s · 面板 77，按当前采集版本适配。",
+      "description": "对各库批量复制的累计行数求最近 3 分钟平均每秒速率。用于识别集中导入时段，与事务日志增长、写吞吐及锁升级对照评估并发影响。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -6945,7 +6972,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "ExampleERP · database_id 7。将鼠标悬停在业务名称左上角查看对象标识。采集每 60 秒执行，抓取周期 30 秒。均值按 10 分钟计数增量计算。",
+      "description": "按对象取最近 10 分钟执行次数增量。耗时、CPU 和逻辑读的同期增量各除以次数，时间换算为毫秒，读按页计。无执行时均值留空。最近一次用时须结合距今时间，缓存重置或采集异常时暂停比较。悬停业务名称查看别名、全名、类型和 ID。",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -7489,14 +7516,15 @@
         "mode": "markdown"
       },
       "title": "统计口径与使用说明",
-      "type": "text"
+      "type": "text",
+      "description": "读表时先核实快照时效和缓存状态，再看对象执行次数及每次成本。同一单据可触发多次，父子调用耗时可重叠。表单请求和 SQL 对象统计无法逐笔匹配。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "各对象独立统计。计数回落、缓存中断及采集异常窗口不参与比较。",
+      "description": "按对象计算计划缓存执行计数近 10 分钟的增量。触发器一次可处理多行，执行次数不能换算为单据量。采集过期、缓存中断或计数回落的点不参与比较。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -7666,7 +7694,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "每条线代表一个对象，含嵌套调用。各线不相加。",
+      "description": "每个对象的累计执行秒数取最近 10 分钟增量。若耗时和次数同步上升，先比较每次均值。嵌套调用可能重复计时，四条线不可加成用户等待时间。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -7835,7 +7863,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "CPU 增量包含各并行线程的 CPU 时间。",
+      "description": "按对象取最近 10 分钟累计 CPU 秒数的增量。并行线程的 CPU 时间会累加，可能超过执行耗时。结合执行次数判断单次计算成本是否上升。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -8004,7 +8032,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "逻辑读页数与磁盘 IOPS 含义不同。",
+      "description": "统计各对象近 10 分钟逻辑读页数的增量，包含从缓存访问的数据页。每次读取页数上升时核对执行计划和扫描范围，物理磁盘负载另看 IOPS。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -8173,7 +8201,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "IIS 5 分钟滚动统计截止采样前 1 分钟。仅反映表单请求，不能用作 SQL 对象分位耗时。",
+      "description": "展示动态表单请求在采样前第 6 至第 1 分钟的最大耗时和 P95，单位为秒。无请求可留空。该窗口覆盖多种表单，定位销售出库审核还需对应的请求日志。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -8278,7 +8306,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "IIS 窗口截至快照前 1 分钟。横轴为指标采样时刻，不能推算单次请求开始时间。",
+      "description": "统计截至采样前 1 分钟的 5 分钟内，用时达到 10 秒的动态表单请求条数。相邻点有重叠。结合表单总量判断慢请求是否集中，按请求日志定位具体动作。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -8371,7 +8399,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "取采样前 1 至 6 分钟的累计耗时增量，与表单统计近似对齐。按对象分开，嵌套调用不能加总。计数回落窗口留空。",
+      "description": "各对象累计执行秒数取 5 分钟增量，窗口向前移 1 分钟对齐 IIS。排除缓存重置等无效窗口。峰值重合只表明同时变慢，不能直接认定调用关系。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -8540,7 +8568,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "与 IIS 窗口对齐。按采样可见的 5 分钟最大值，短于采集周期的等待可能未捕获。",
+      "description": "取采样前第 6 至第 1 分钟内，所有 SQL 最长阻塞快照的最大秒数。与表单慢请求同峰时查阻塞链。采样间隙中的短阻塞可能未被记录。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -8633,7 +8661,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "与 IIS 窗口对齐。按采样可见的 5 分钟最大值，短于采集周期的等待可能未捕获。",
+      "description": "与 IIS 窗口对齐，取采样前第 6 至第 1 分钟内架构锁等待会话数的峰值。它表示同一快照的等待规模，窗口内一共多少会话受影响需查明细。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -8726,7 +8754,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "与 IIS 窗口对齐，5 分钟写入等待总时长除以写入次数。",
+      "description": "截至采样前 1 分钟，按 SQL 文件将近 5 分钟写等待秒数增量乘 1000，再除以写次数增量。无写入时留空。高值先查写入量与存储延迟，再判断对审核的影响。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -8893,7 +8921,8 @@
         }
       ],
       "title": "HTTP 状态码",
-      "type": "stat"
+      "type": "stat",
+      "description": "读取最近一次金蝶 Web 主动探测返回的 HTTP 状态码。它只覆盖探测地址。即使返回 200，仍要结合实际表单请求中的 4xx、5xx 和耗时判断用户体验。"
     },
     {
       "datasource": {
@@ -8967,7 +8996,8 @@
         }
       ],
       "title": "表单请求 · 5 分钟",
-      "type": "stat"
+      "type": "stat",
+      "description": "统计 IIS 日志里截至采样前 1 分钟的 5 分钟动态表单请求数。与全站每秒请求数的范围和单位不同。分析错误占比时应使用这个窗口的表单请求数。"
     },
     {
       "datasource": {
@@ -9045,7 +9075,8 @@
         }
       ],
       "title": "慢请求 ≥ 10 秒",
-      "type": "stat"
+      "type": "stat",
+      "description": "截至采样前 1 分钟，统计 5 分钟内耗时大于等于 10 秒的动态表单请求。与总请求数及 P95 一起看，区分个别长尾请求和整体变慢。"
     },
     {
       "datasource": {
@@ -9123,7 +9154,8 @@
         }
       ],
       "title": "表单 4xx",
-      "type": "stat"
+      "type": "stat",
+      "description": "统计采样前第 6 至第 1 分钟内返回 HTTP 4xx 的动态表单请求数。上升时按状态码、子状态和路径核对认证、权限、参数或资源访问问题。"
     },
     {
       "datasource": {
@@ -9201,7 +9233,8 @@
         }
       ],
       "title": "表单 5xx",
-      "type": "stat"
+      "type": "stat",
+      "description": "统计截至采样前 1 分钟的 5 分钟内返回 HTTP 5xx 的动态表单请求数。按时间和路径关联 IIS 子状态、应用异常与数据库超时，确认失败发生的环节。"
     },
     {
       "datasource": {
@@ -9279,14 +9312,15 @@
         }
       ],
       "title": "Win32 错误",
-      "type": "stat"
+      "type": "stat",
+      "description": "读取 IIS 动态表单日志中近 5 分钟的 Win32 错误计数，窗口截止采样前 1 分钟。系统错误码可与 HTTP 错误重叠，需回查具体代码确认连接中断等原因。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "绿色运行，橙色停止。可选服务停止时需结合业务部署角色判断。",
+      "description": "对每个金蝶组件及依赖服务读取运行状态标记，1 表示正常，0 表示异常。状态变化时核对重启记录、依赖顺序及同期 Web 探测结果，缺值先查采集器。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -9519,7 +9553,8 @@
         }
       ],
       "title": "表单请求与错误 · 滚动 5 分钟",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "同一 5 分钟窗口并列表单总量、耗时至少 10 秒、4xx、5xx 和 Win32 错误请求数，截止采样前 1 分钟。各类可重叠，先比较总量再查具体错误。"
     },
     {
       "collapsed": false,
@@ -9606,7 +9641,8 @@
         }
       ],
       "title": "当前连接",
-      "type": "stat"
+      "type": "stat",
+      "description": "汇总各采集站点在采样时仍打开的 IIS 连接数。长连接可暂时空闲，一个连接也能承载多次请求。结合请求速率和排队深度判断并发压力。"
     },
     {
       "datasource": {
@@ -9680,14 +9716,15 @@
         }
       ],
       "title": "请求速率",
-      "type": "stat"
+      "type": "stat",
+      "description": "各站点和请求方法的累计请求量分别取 3 分钟平均每秒速率，再求全站合计。若入口流量稳定而应用池处理速率下降，核对队列和工作进程。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #26088 · Running · 面板 4，按当前采集版本适配。",
+      "description": "对所有应用池的 Running 状态标志求和，得到当前处于运行状态的池数。数量下降时用分池状态定位具体对象，并核对是否计划停止。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -9762,7 +9799,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #26088 · Current Worker Processes · 面板 8，按当前采集版本适配。",
+      "description": "各应用池当前工作进程数之和。回收交接期间同一池可短时存在多个进程，空闲回收则可能归零。结合队列、处理速率和异常退出判断影响。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -9908,7 +9945,8 @@
         }
       ],
       "title": "排队请求",
-      "type": "stat"
+      "type": "stat",
+      "description": "汇总各 IIS 请求队列采样时等待处理的请求数。持续上升且处理速率没有同步增长时，检查应用池容量、线程占用和下游响应时间。"
     },
     {
       "datasource": {
@@ -9986,7 +10024,8 @@
         }
       ],
       "title": "拒绝请求 · 近 5 分钟",
-      "type": "stat"
+      "type": "stat",
+      "description": "对每个请求队列的拒绝计数取近 5 分钟增量，再求和。出现拒绝时检查队列上限、应用池可用性和 HTTP 错误日志，避免只看已进入应用的请求。"
     },
     {
       "datasource": {
@@ -10077,7 +10116,8 @@
         }
       ],
       "title": "HTTP 方法 · 请求速率前 5",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "对每条 HTTP 方法请求序列计算近 3 分钟平均每秒速率，逐点保留前 5 条。不同站点可能有相同方法名，分析单站流量时要核对原始标签。"
     },
     {
       "datasource": {
@@ -10181,7 +10221,8 @@
         }
       ],
       "title": "站点收发流量",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "按站点分别计算累计接收、发送字节数近 3 分钟的平均每秒速率。与请求速率对照，识别上传增加、大响应或下载流量集中出现的时段。"
     },
     {
       "datasource": {
@@ -10298,14 +10339,15 @@
         }
       ],
       "title": "站点连接与用户数",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "各站点当前连接数与匿名、非匿名用户计数并列显示。连接复用和认证方式会影响三者关系，不能据此推算金蝶独立在线人数。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #26088 · Current application pool state · 面板 27，按当前采集版本适配。",
+      "description": "按应用池读取 Running 状态指示值。1 表示运行，0 表示未处于运行态，具体为启动中还是已停止需查 IIS。结合进程数及拒绝请求判断影响。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -10402,7 +10444,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "按需启动的应用池在空闲时可能没有工作进程。",
+      "description": "按应用池读取当前工作进程数量。短时多进程可来自重叠回收。若请求排队而进程数为零，优先查启动失败、快速故障保护与服务状态。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -10563,7 +10605,8 @@
         }
       ],
       "title": "应用池排队深度",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "每条应用池请求队列当前尚未处理的请求数。定位积压集中在哪个池，再对照该池每秒处理量、工作进程和回收时间。"
     },
     {
       "datasource": {
@@ -10654,14 +10697,15 @@
         }
       ],
       "title": "应用池处理速率",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "对各 IIS 工作进程的请求计数取近 3 分钟每秒速率，再按应用池汇总。队列加深而处理速率走低时，核对进程异常和后端依赖耗时。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #26088 · Total Application Pool Recycles · 面板 62，按当前采集版本适配。",
+      "description": "每个应用池的累计回收次数取近 5 分钟增量。先与定时回收策略核对。若短时间反复出现，检查内存上限、配置变更和进程异常。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -10754,7 +10798,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #26088 · Total Worker Process Failures · 面板 63，按当前采集版本适配。",
+      "description": "分别汇总最近 5 分钟工作进程故障、启动失败与健康探测失败次数增量。三种事件可能相关，按发生顺序核对 IIS 事件日志和应用池状态。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -10873,7 +10917,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #26088 · Not Found Errors total · 面板 42，按当前采集版本适配。",
+      "description": "分站点展示近 5 分钟资源未找到和资源锁定错误的累计增量。这里只覆盖两类错误。按请求路径和 IIS 子状态定位缺失资源或访问限制。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -10978,7 +11022,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #26088 · Total Connection Attempts All Instances · 面板 23，按当前采集版本适配。",
+      "description": "分别取连接尝试、登录尝试累计数近 3 分钟的每秒速率。尝试次数包含未成功的操作。若连接尝试陡增而请求量平稳，检查连接复用和重试。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -11083,7 +11127,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #26088 · File cache hits total · 面板 47，按当前采集版本适配。",
+      "description": "IIS 文件缓存查询、命中次数分别取最近 3 分钟平均每秒速率。两者差距扩大表示更多查询未命中，结合缓存容量和磁盘读取判断影响。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -11188,7 +11232,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #26088 · File cache memory bytes · 面板 52，按当前采集版本适配。",
+      "description": "读取文件缓存、输出缓存当前内存占用以及文件缓存的最大内存计数，单位为字节。对照命中与清理速率评估缓存变化，最大值不应再计入当前占用。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -11306,7 +11350,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #26088 · uri cache · 面板 61，按当前采集版本适配。",
+      "description": "URI 缓存查询、命中和清理计数分别取近 3 分钟每秒速率。清理频繁且命中下降时，核对应用池回收、内容变化或缓存压力。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -11424,7 +11468,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #26088 · Current Application Pool Uptime · 面板 28，按当前采集版本适配。",
+      "description": "按应用池读取本次运行已经持续的秒数。数值突然回落提示运行周期发生变化，结合回收计数和系统事件区分计划维护与异常重启。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -11529,7 +11573,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Start-up time · 面板 33，按当前采集版本适配。",
+      "description": "用查询时刻的 Unix 时间减去 Windows 启动时间戳，再除以 3600 得开机小时数。数值回落时核实主机重启，再解释同期服务和计数器变化。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -11604,7 +11648,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Number of CPU cores · 面板 35，按当前采集版本适配。",
+      "description": "直接读取 Windows 报告的逻辑处理器数量，包含系统可见的硬件线程。用于解释 CPU 平均值和处理器队列压力，虚拟机调整规格后应核对该值。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -11679,7 +11723,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · CPU Utilization · 面板 19，按当前采集版本适配。",
+      "description": "各逻辑处理器空闲秒数按 3 分钟求速率后取平均，用 100% 减去空闲占比并限制在 0 至 100%。总值低时仍可能有单核饱和，需查看分核心曲线。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -11761,7 +11805,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Total Memory · 面板 37，按当前采集版本适配。",
+      "description": "读取 Windows 报告的物理内存总字节数，按 1024 进制换算显示。它是计算内存使用率的容量基数。判断内存紧张程度应同时看可用内存、提交率和分页活动。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -11903,14 +11947,15 @@
         }
       ],
       "title": "可用内存",
-      "type": "stat"
+      "type": "stat",
+      "description": "直接读取 Windows 可立即分配给程序和系统的物理内存字节数，包含可回收的待机页。持续下降时对照 SQL 内存、系统提交量和分页活动。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Utilization by sector · 面板 23，按当前采集版本适配。",
+      "description": "各有效卷分别用 1 减去可用空间与总容量之比，再转为百分比，展示其中最高值。小卷也可能居首，应查看具体卷与剩余字节数。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -11992,7 +12037,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · CPU Utilization · 面板 25，按当前采集版本适配。",
+      "description": "对每个逻辑处理器取近 3 分钟空闲时间速率，换算成非空闲时间百分比，最低为零。少数核心持续繁忙时核对串行任务及线程分布。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -12095,7 +12140,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #14694 · CPU Load · 面板 4，按当前采集版本适配。",
+      "description": "取最近 3 分钟各处理器在不同运行模式下的时间速率，按模式跨核心平均并转为百分比。用户态与特权态变化可帮助区分应用计算和系统开销。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -12292,14 +12337,15 @@
         }
       ],
       "title": "处理器队列深度",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "读取当前就绪但仍等待 CPU 调度的线程数。队列持续增长时，结合逻辑处理器数、分核利用率和线程总数判断调度压力。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Memory Details · 面板 14，按当前采集版本适配。",
+      "description": "已用物理内存按总量减可用量计算。其余曲线读取可用量、系统已提交字节和提交上限。提交量涵盖需内存或页面文件支持的分配，不能与物理占用相加。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -12497,7 +12543,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Memory Utilization · 面板 21，按当前采集版本适配。",
+      "description": "物理内存使用率取 1 减可用量占比，提交率取已提交字节除以提交上限，均以百分比展示。提交率逼近上限时，即使仍有物理内存也要检查分配压力。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -12603,7 +12649,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "",
+      "description": "缺页和按需零填充缺页分别取最近 3 分钟平均每秒速率。缺页包含可在内存中处理的情况，判定磁盘换页还需结合磁盘读取与可用内存。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -12708,7 +12754,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Number of processes · 面板 27，按当前采集版本适配。",
+      "description": "采样时 Windows 系统中的进程总数。若持续增长，结合线程总数、工作进程和进程清单查找反复启动或未能退出的程序。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -12811,7 +12857,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · system_threads · 面板 12，按当前采集版本适配。",
+      "description": "采样时系统所有进程的线程总数，包含等待中的线程。与进程数、CPU 和处理器队列一起看，区分线程池扩张与实际调度拥堵。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -12933,7 +12979,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · System exception dispatches · 面板 13，按当前采集版本适配。",
+      "description": "对 Windows 异常分派累计次数取近 3 分钟平均每秒速率。程序可以自行捕获异常，数值上升时要结合应用错误日志及 CPU 开销判断影响。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -13055,7 +13101,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Utilization by sector · 面板 23，按当前采集版本适配。",
+      "description": "按各逻辑卷总容量减去可用容量，再除以总容量并转为百分比，排除容量为零的卷。增长较快时确认数据、日志和临时文件分别位于哪个卷。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -13142,7 +13188,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Remaining Disk Space · 面板 15，按当前采集版本适配。",
+      "description": "按逻辑卷读取当前可用字节数。与各卷使用率一起看，评估剩余容量能否支撑数据库扩容、日志增长和临时文件峰值。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -13323,14 +13369,15 @@
         }
       ],
       "title": "磁盘排队请求",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "读取采样时各逻辑卷仍未完成的磁盘请求数量。这个瞬时值可能波动，持续堆积时结合 IOPS、吞吐量和读写响应时间判断存储压力。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Disk Read/Write · 面板 8，按当前采集版本适配。",
+      "description": "按卷对累计读写字节数分别求 3 分钟平均每秒速率。读写方向分开看，再结合每秒操作次数判断负载来自大块传输还是大量小请求。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -13483,7 +13530,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Disk IO · 面板 9，按当前采集版本适配。",
+      "description": "每个逻辑卷的读写操作累计次数分别求最近 3 分钟平均每秒速率。与磁盘吞吐量、队列和响应时间对照，判断操作频率上升是否已造成排队。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -13636,7 +13683,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "",
+      "description": "各卷近 3 分钟读耗时速率之和除以读操作速率之和，再乘 1000 得毫秒，写入同理。结果按操作量加权。无对应操作时留空，繁忙卷对均值影响更大。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -13741,7 +13788,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Network Details · 面板 11，按当前采集版本适配。",
+      "description": "各网卡累计收发字节数分别取 3 分钟每秒速率，再乘 8 转为比特每秒，排除名称匹配 isatap 或 VPN 前缀的接口。按方向核对入站和出站流量。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -13894,7 +13941,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Network Utilization · 面板 29，按当前采集版本适配。",
+      "description": "每块网卡最近 3 分钟收发总字节速率除以接口报告的带宽，再转为百分比。只计算带宽为正的接口。双向合计及虚拟网卡标称值会影响读数。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -13998,7 +14045,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Network discarded/error packets · 面板 10，按当前采集版本适配。",
+      "description": "按网卡和方向将近 3 分钟每秒丢弃包与错误包相加，排除指定隧道接口。升高时对照带宽、TCP 重传及接口状态，必要时区分拥塞与物理错误。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -14151,7 +14198,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "",
+      "description": "分别汇总 TCP 已建立连接数和观察到的已用动态端口数。两者统计对象不同，判断端口耗尽还需对照动态端口范围及连接状态分布。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -14256,7 +14303,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "",
+      "description": "重传报文段、连接失败及连接重置计数各求 3 分钟平均每秒速率后汇总。三条线单位分别对应段和事件，不能相加。与接口丢包和应用超时交叉核对。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -14374,7 +14421,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #24390 · Service Status · 面板 7，按当前采集版本适配。",
+      "description": "将被采集 Windows 服务的状态指示值按状态相加，得到每种状态的服务数量。停止的服务可能是按需启动项，判断业务影响时核对金蝶依赖服务。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -14507,7 +14554,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "",
+      "description": "同时检查两项抓取状态、SQL 采集与权限、IIS 日志读取与窗口完整性、Web 采集。各项 1 为正常，0 为异常。抓取成功时仍应逐项确认业务指标是否完整。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -14682,7 +14729,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "",
+      "description": "用查询时间减采集器快照时间戳得到快照年龄，另读取 IIS 日志年龄，单位为秒。快照超过 180 秒时暂停解读对象指标。日志较旧也可能源于业务空闲。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -14897,14 +14944,15 @@
         }
       ],
       "title": "采集与抓取时长",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "展示 Windows Exporter 和 vmagent 端点单次抓取耗时，以及金蝶脚本单次运行耗时，单位为秒。脚本运行与抓取周期独立，比较哪一段接近自身间隔。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "采集端仅保留选定指标，过滤前后的差值不是网络丢包。",
+      "description": "分别读取两个目标每次抓取的原始样本数和指标重标记后保留数。差值反映过滤规模，不能当作远写丢失。样本数突降时核对采集器和过滤规则。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -15120,7 +15168,8 @@
         }
       ],
       "title": "远写积压",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "对 vmagent 各远写目标当前待发送的数据字节数求和。积压持续增加说明发送跟不上进入速度，结合重试、发送行速率和接收端响应排查。"
     },
     {
       "datasource": {
@@ -15251,14 +15300,15 @@
         }
       ],
       "title": "远写异常 · 近 5 分钟",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "分别汇总最近 5 分钟远写错误、重试、样本丢弃和推送失败计数的增量。重试可能成功，丢弃按样本计。结合积压和响应码判断是否存在数据缺口。"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "",
+      "description": "按 Windows Exporter 采集器读取最近一次执行结果，1 为成功，0 为失败。某一项失败时，其负责的指标可能缺失，即使整体抓取仍正常。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -15355,7 +15405,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "Grafana Labs 社区模板 #25883 · MSSQL COLLECTOR HEALTH · 面板 28，按当前采集版本适配。",
+      "description": "逐项显示 SQL Server 子采集器最近一次执行结果。1 为成功，0 为失败。个别模块失败时优先检查计数器可用性、读取权限及对应图表的数据缺口。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -15452,7 +15502,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "",
+      "description": "按监控进程读取当前驻留在物理内存中的工作集字节数。持续增长时与采集时长和样本量对照，工作集可包含共享页，直接相加可能重复计算。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -15544,7 +15594,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "",
+      "description": "对 vmagent 远写重标记后的推送行计数求近 3 分钟平均每秒速率，再跨目标求和。该值反映发送侧流量，接收端是否已入库还需检查响应和最新样本。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -15637,7 +15687,7 @@
         "type": "prometheus",
         "uid": "erp-demo-metrics"
       },
-      "description": "",
+      "description": "按响应状态码汇总 vmagent 远写请求计数近 3 分钟的平均每秒速率。一次请求可包含多行样本。错误响应升高时结合重试、积压与样本丢弃判断影响。",
       "fieldConfig": {
         "defaults": {
           "color": {
