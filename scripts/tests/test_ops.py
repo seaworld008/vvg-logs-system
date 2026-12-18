@@ -95,26 +95,68 @@ class Operations(unittest.TestCase):
         self.assertEqual(list(doc["on"]), ["workflow_dispatch"])
         self.assertEqual(doc["permissions"], {"contents": "read"})
 
-    def test_erp_case_is_scoped_and_linked(self):
+    def test_erp_case_native_panels_and_scoped_queries(self):
         import json
-        from urllib.parse import urlsplit
 
         case = ops.ROOT / "docs/cases/kingdee-erp"
         grafana = json.loads((case / "grafana.json").read_text(encoding="utf8"))
-        board = json.loads((case / "nightingale.json").read_text(encoding="utf8"))
-        self.assertEqual(board["configs"]["mode"], "iframe")
-        link = urlsplit(board["configs"]["iframe_url"])
-        self.assertEqual(link.netloc, "grafana.example.org")
-        self.assertEqual(link.path.split("/")[2], grafana["uid"])
+        raw = (case / "nightingale.json").read_text(encoding="utf8")
+        board = json.loads(raw)
+        config = board["configs"]
+        self.assertNotIn("iframe", raw)
+        self.assertNotIn("__token", raw)
+        self.assertNotIn("https://", raw)
         self.assertEqual(board["name"], grafana["title"])
         self.assertEqual(grafana["time"], {"from": "now-10m", "to": "now"})
-        self.assertEqual(sum(p["type"] == "row" for p in grafana["panels"]), 6)
+        self.assertEqual(config["graphTooltip"], "sharedCrosshair")
+        rows = [p for p in config["panels"] if p["type"] == "row"]
+        self.assertEqual([r["collapsed"] for r in rows], [False] + [True] * 5)
+        self.assertEqual([len(r["panels"]) for r in rows[1:]], [56, 20, 21, 27, 11])
+        panels = config["panels"] + [p for row in rows for p in row.get("panels", [])]
+        self.assertEqual(len(panels), 153)
+        by_id = {p["id"]: p for p in panels}
+        self.assertEqual(set(by_id), {str(p["id"]) for p in grafana["panels"]})
+        charts = [p for p in panels if p["type"] == "timeseries"]
+        self.assertEqual(len(charts), 132)
+        self.assertTrue(all(p["options"]["tooltip"]["mode"] == "all" for p in charts))
+        self.assertEqual(by_id["401"]["options"]["legend"]["columns"], ["last"])
+        table = by_id["40"]
+        self.assertTrue(table["custom"]["cellOptions"]["wrapText"])
+        details = next(o for o in table["overrides"] if o["matcher"]["value"] == "对象资料")
+        self.assertNotIn("width", details["properties"])
+        self.assertEqual(len(details["properties"]["valueMappings"]), 4)
+
+        descriptions = set()
+        queries = 0
         for panel in grafana["panels"]:
-            for target in panel.get("targets", []):
-                self.assertEqual(target["datasource"]["uid"], "erp-demo-metrics")
-                expr = target["expr"]
-                if panel["type"] == "table" and target["refId"] == "H":
-                    continue  # constant lookup for the four tooltip labels
-                scope = 'customer="demo-erp",ident="DEMO-ERP-01",job="'
-                self.assertIn(scope, expr)
-                self.assertEqual(expr.count("{"), expr.count(scope))
+            native = by_id[str(panel["id"])]
+            if panel["type"] == "row":
+                self.assertEqual(native["type"], "row")
+                continue
+            with self.subTest(title=panel["title"]):
+                text = panel["description"].strip()
+                self.assertGreaterEqual(len(text), 30)
+                self.assertNotRegex(text, "社区模板|按当前采集版本适配|Grafana Labs")
+                self.assertTrue(native["description"].startswith(text.split("悬停")[0]))
+                descriptions.add(text)
+                self.assertEqual(native["datasourceValue"], 0)
+                targets = panel.get("targets", [])
+                self.assertEqual(len(native.get("targets", [])), len(targets))
+                for target, query in zip(targets, native.get("targets", [])):
+                    queries += 1
+                    self.assertEqual(target["datasource"]["uid"], "erp-demo-metrics")
+                    self.assertEqual(query["datasource"]["id"], 0)
+                    self.assertEqual(query["refId"], target["refId"])
+                    self.assertIn(target["expr"], query["expr"])
+                    if panel["type"] == "table" and target["refId"] == "H":
+                        self.assertNotIn("{", query["expr"])  # Constant object lookup
+                        continue
+                    scope = 'customer="demo-erp",ident="DEMO-ERP-01",job="'
+                    for expr in (target["expr"], query["expr"]):
+                        self.assertIn(scope, expr)
+                        self.assertEqual(expr.count("{"), expr.count(scope))
+        self.assertEqual(queries, 262)
+        self.assertEqual(len(descriptions), 147)
+        for key, phrase in {"101": "物理内存总字节数", "69": "10 分钟", "47": "第 6 至第 1 分钟",
+                            "40": "执行次数增量", "401": "空闲连接", "174": "180 秒"}.items():
+            self.assertIn(phrase, by_id[key]["description"])

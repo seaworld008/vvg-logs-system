@@ -70,3 +70,11 @@ erp-audit-window:
   verify: 无执行时均值留空，最近耗时与距今并列，夜莺与 Grafana 使用同一时间范围。
   rollback: 移除新增入口并恢复原仪表盘版本和权限，保留采集链路。
   guide: docs/cases/kingdee-erp/README.md
+erp-native-sharing:
+  component: nightingale
+  symptom: 外部查看者打不开内嵌图，或移动光标时所有已加载曲线同时刷新导致卡顿
+  evidence: 核对浏览器请求的目标、已加载曲线数量、共享十字线范围和悬停提示。
+  action: 使用受限只读源和原生面板，默认只展开总览，按需展开相关分区。按实际查询编写指标说明。
+  verify: 未登录浏览器可按授权查看暗色页面、切换时间，展开分区后时序值与对象表正常，收起后联动曲线减少。
+  rollback: 恢复原生大屏备份及原分享权限，失效链接单独注销，保留采集与告警配置。
+  guide: docs/cases/kingdee-erp/README.md

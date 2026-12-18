@@ -2,7 +2,7 @@
 
 业务人员反馈销售出库单审核偶尔很慢。值班人员首先要确认，慢的是哪个请求，数据库当时是否有阻塞，还是历史上一次执行耗时较长。这个案例展示了如何从 VVG 的请求日志出发，用已有的指标缩小排查范围。
 
-[Grafana 仪表盘 JSON](grafana.json) · [夜莺链接模板](nightingale.json) · [返回 VVG](../../../README.md)
+[Grafana 仪表盘 JSON](grafana.json) · [夜莺原生仪表盘 JSON](nightingale.json) · [返回 VVG](../../../README.md)
 
 图中数据为隔离环境生成的合成样本。模板使用虚构的客户、主机和 SQL 对象，未附带现场配置、凭据或告警规则。
 
@@ -46,16 +46,32 @@
 
 ## 如何复用本例
 
-本例假设已有 Windows Exporter、金蝶自定义采集、vmagent 和 VictoriaMetrics。VVG 的日志链路继续使用 VictoriaLogs。Grafana 通过独立只读的 Prometheus 兼容数据源查询指标，[夜莺](../../../docker-compose/nightingale/README.md)引用同一份 Grafana 大屏。两份 JSON 不安装采集器，也不修改 SQL Server。
+两个模板使用独立的 Prometheus 兼容只读数据源访问同一组指标，日志继续由 VVG 的 VictoriaLogs 提供。夜莺原生模板不需要浏览器访问 Grafana。模板不安装采集器，不修改数据库，也不创建告警。
 
-1. 在本地复制模板。为每个客户使用独立、受限制的数据源。用真实值替换 Grafana 示例中的数据源 UID `erp-demo-metrics`、客户标签 `demo-erp` 和主机标签 `DEMO-ERP-01`，同时核对两个任务 `windows_exporter`、`vmagent` 的标签。使用 JSON 工具修改字段，避免对含转义字符的值做全文替换。查询里的标签只是筛选条件，仍须在数据源或授权代理上强制限定范围。
-2. 核对 `windows_mssql_*`、`windows_iis_*`、`windows_cpu_time_seconds_total` 和 `vmagent_remotewrite_*` 等指标。金蝶侧另需 `kingdee_sql_*`、`kingdee_iis_*`、`kingdee_dynamicform_*`、`kingdee_web_*`、`kingdee_service_up` 和 `kingdee_collector_timestamp_seconds`。对象指标前缀为 `kingdee_module_`，保留 `operation` 维度，提供 `cached`、`executions_total`、`elapsed_seconds_total`、`cpu_seconds_total`、`logical_reads_total`、`last_seconds` 和 `last_age_seconds`。缺少自定义指标时不能宣称已覆盖金蝶业务。
-3. 为新客户设置唯一仪表盘 UID。核对数据库名和 ID、业务名称映射、隐藏列“对象资料”中的四个示例对象和 ID。用临时目录导入，悬停检查映射、单位和空闲时的显示。移入团队目录前核对权限，保留原看板备份。Grafana 的 [My team folders](https://grafana.com/docs/grafana/latest/administration/team-management/team-folders/) 根据团队归属展示。
-4. 在夜莺选定有权访问的业务组，选择“导入 → Grafana 仪表盘链接（推荐）”，填入实际大屏链接。也可先替换夜莺 JSON 的 `ident` 与 `configs.iframe_url`，再用“导入夜莺仪表盘 JSON”。保留非公开设置。要求浏览器可访问两端、Grafana 允许受信任站点嵌入且查看者具备相应权限。不要用公开链接、凭据或 URL 令牌绕过登录。
-5. 夜莺可能覆盖内嵌页面时间。分享时用 `/dashboards/<夜莺编号>?__from=now-10m&__to=now&__refresh=60`，核实两端都是近十分钟、每分钟刷新。若无法加载，先检查两端授权和嵌入策略。需要回退时仅撤下新入口、恢复原 Grafana 版本与目录，不改动采集服务。
+1. 在本地复制模板，为每个客户设置独立的仪表盘标识和受限数据源。由服务端限定客户与实例，禁止从浏览器改写授权范围。先用该数据源查 `up`，确认只有目标主机允许的任务。再验证其他客户的查询返回空结果。
+2. 核对 `windows_exporter` 和 `vmagent` 的抓取标签。检查 `windows_mssql_*`、`windows_iis_*`、`windows_cpu_time_seconds_total` 和 `vmagent_remotewrite_*`。金蝶自定义采集还要提供 `kingdee_sql_*`、`kingdee_iis_*`、`kingdee_dynamicform_*`、`kingdee_web_*`、`kingdee_service_up` 和 `kingdee_collector_timestamp_seconds`。按 `operation` 检查 `kingdee_module_*` 下的缓存、次数、耗时、CPU、逻辑读和最近一次记录。
+3. 在两份副本中用 JSON 工具替换 PromQL 中的示例标签 `demo-erp` 和 `DEMO-ERP-01`，按实际值转义。Grafana 的数据源 UID 为 `erp-demo-metrics`。夜莺原生模板的数字 0 是占位符，需遍历 `configs.panels` 及折叠分区内的 `panels`，将非分组面板的 `datasourceValue` 与查询的 `datasource.id` 一并换成只读数据源 ID。不要全局替换数字 0，阈值和状态映射也会用到它。
+4. 逐一核实对象的实际类型、完整名称、对象 ID 和业务别名，对齐对象资料映射。保留本地导出作为回退点。Grafana 先导入临时目录，夜莺在目标业务组选择「导入夜莺仪表盘 JSON」，首次验收保持非公开。分别核对时间窗口、四行对象、空值和数据源范围。若需回退，恢复对应平台原版本并核对分享权限。
+5. 现场副本和分享地址留在授权环境，仓库只保留示例标签、虚构对象和合成样本。需要匿名分享时单独审批访问范围和有效期，失效前可在夜莺注销链接。
+
+## 如何读图和验收分享页
+
+点击图表标题旁的信息图标或悬停，查看指标来源、计算方式和解读边界。下图摘录了夜莺三个面板的说明。
+
+![物理内存、SQL 文件写延迟和最长阻塞时间的说明](../../images/kingdee-tips.png)
+
+- **总览与联动**。夜莺默认展开总览，其他五区点标题展开。39 张迷你波形已改为可悬停的时序图，图例保留当前值。把光标从一个采样点移到另一个，核对时间和值是否跟随，其他已展开曲线应在同一时间对齐。夜莺 9.4 的共享十字线覆盖所有已加载曲线，屏幕外的图也会参与。对比时只展开相关分区，结束后收起。
+- **对象表**。夜莺用 `operation` 外连接各列，给对象资料留出剩余宽度，窄屏自动换行。在普通视图与放大视图分别核对四行、单位、最近一次耗时和距今。Grafana 的对象资料从业务名称悬停查看。Grafana 的六张状态时间线在夜莺显示为当前状态条，历史可用时长不能从当前状态推断。
+- **分享页**。夜莺生成有期限的匿名链接时选暗色，保留系统生成的完整地址。已有查询串时可追加下列参数，已有同名参数要覆盖。全屏模式保留页头、时间选择和变量区域，默认北京时间最近十分钟，每分钟刷新。只读界面不能代替服务端数据隔离。
+
+```text
+&themeMode=dark&viewMode=fullscreen&__show_header=true&__show_variables=true&__readonly=true&__from=now-10m&__to=now&__refresh=60&__timezone=Asia%2FShanghai
+```
+
+在系统偏好浅色的未登录浏览器验证分享页，切换到最近六小时，再切回十分钟。检查 SQL、IIS、Windows、对象表和采集器，确认浏览器不向 Grafana 发请求。无表单请求时耗时图可以为空，先查请求量和日志完整性。
 
 ## 验证与来源
 
-本例用 Grafana 13.4.0、VictoriaMetrics 1.158.0 验证六区模板，在夜莺 9.4.0 验证同源链接。隔离环境使用合成指标实查 262 条查询，并检查了无执行、计数回落、缓存丢失、采集失败和过期快照。复用时请再按[采集和远写核查步骤](../../operations/monitoring.md)确认实时覆盖。
+Grafana 13.4.0 和夜莺 9.4.0 各有 6 个分区、147 个非分组面板、262 条查询。运行 `python3 -m unittest discover -s scripts/tests -p 'test_ops.py'` 检查模板结构、说明、查询范围和交互配置。静态校验通过后，按[采集和远写核查步骤](../../operations/monitoring.md)确认数据确实到达，并测试无执行、计数回落、缓存丢失、采集失败和过期快照。
 
-参考并适配 Grafana 社区的 [MSSQL 25883](https://grafana.com/grafana/dashboards/25883-mssql-windows-exporter/)、[Windows 24390](https://grafana.com/grafana/dashboards/24390-windows-exporter-dashboard-2025/)、[Windows 14694](https://grafana.com/grafana/dashboards/14694-windows-exporter-dashboard/) 和 [IIS 26088](https://grafana.com/grafana/dashboards/26088-windows-exporter-iis/)。原模板编号与面板标题保存在对应图表说明中。
+核对计算口径时，参考 [Prometheus 的 rate 和 increase](https://prometheus.io/docs/prometheus/latest/querying/functions/)、[SQL Server 锁计数器](https://learn.microsoft.com/en-us/sql/relational-databases/performance-monitor/sql-server-locks-object)、[缓冲池计数器](https://learn.microsoft.com/en-us/sql/relational-databases/performance-monitor/sql-server-buffer-manager-object)、[Windows 性能排查指南](https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows)及 [windows_exporter 网卡指标](https://github.com/prometheus-community/windows_exporter/blob/master/docs/collector.net.md)。计数器增量按时间窗口估计，边界可能出现小数。保留[社区面板来源对照](sources.md)供后续核对和升级。
