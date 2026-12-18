@@ -10,7 +10,25 @@
 
 ## 项目背景
 
-用户反馈「刚才结算很慢」，Grafana 却没有新报错。先核对[结算服务有没有漏采](docs/service-coverage.md)，再看[哪个入口的延迟升高](docs/access-analytics.md)，最后确认图上的尖峰来自实时流量还是[历史积压补写](docs/operations/monitoring.md)。
+**没有统一的日志系统，排障往往从找机器开始。** 一次请求经过网关和多个微服务，日志散落在不同主机和容器里。研发人员要逐台查文件、对齐时间戳，再用请求 ID 拼出调用过程。等到收到故障反馈，容器可能已经重建，关键日志也可能已被清理。
+
+**日志集中后，留存和检索又成了成本问题。** 以常见的 ELK（Elasticsearch、Logstash、Kibana）为例，索引和副本占用磁盘，持续写入和后台合并消耗 CPU，检索还需要堆内存和文件系统缓存。业务增长后，高峰期多人同时查日志，响应可能变慢。扩容会推高成本，缩短留存又可能查不到上周的故障。
+
+**VVG 的设计目标是让日志存得更久，查询时扫描得更少。** [当前验证的组合](docs/operations/lessons.md)采用 **Vector 0.64.0** 合并堆栈、提取字段，**VictoriaLogs 1.56.0** 按日志流组织数据并按列压缩。研发人员在 **Grafana 13.4.0** 中按服务和时间缩小范围，再从趋势图回查原文。Gateway 和 NGINX 的访问统计交给 ClickHouse，VictoriaMetrics 与夜莺负责监控采集积压和告警恢复。
+
+### 相同的日志量，需要多少资源？
+
+[VictoriaMetrics 团队的公开基准](https://github.com/VictoriaMetrics/logs-benchmark/tree/main/results/2026-10-ingest)使用相同的结构化日志。Elasticsearch 9.5.5（ES）和 VictoriaLogs 1.53.0（VL）各用一台 8 vCPU、32 GB 内存的机器。下表为三轮测试的中位数。
+
+| 资源用量 | ES | VL | VL / ES |
+| --- | ---: | ---: | ---: |
+| 每百万条日志占用的磁盘 | 266 MiB | 56 MiB | 约 1/5 |
+| 平均 CPU | 5.2 核 | 1.6 核 | 约 1/3 |
+| 峰值内存 | 16.8 GiB | 0.8 GiB | 约 1/21 |
+
+CPU 和内存取每秒写入 4 万条时的数据。内存不含操作系统页缓存，且 ES 预留了固定大小的堆。表中只比较存储引擎，整套系统的成本还取决于日志格式、副本数和留存周期。[如何估算自己的容量](docs/capacity-planning.md)
+
+**VVG 调优实例。** 在存有约 109.75 亿条日志的单节点上，我们选取同一服务连续 7 天的日志，检索关键词 `error`。升级组件并优化流过滤和排序后，查询耗时从 **9.873 秒降至 0.381 秒**，约为优化前的 **1/26**。[查看测试条件与完整结果](docs/grafana-victorialogs-query-performance-runbook.md)
 
 ![Grafana 日志检索工作台，可按集群、服务、Pod 和级别筛选，观察命中趋势与错误数](docs/images/vvg-dashboard-overview.png)
 
