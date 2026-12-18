@@ -1,0 +1,13 @@
+{
+  "name": "SQL server 数据库监控",
+  "ident": "erp-demo-sqlserver",
+  "tags": "ERP",
+  "note": "Grafana 同源仪表盘，需已有查看权限。",
+  "configs": {
+    "mode": "iframe",
+    "iframe_url": "https://grafana.example.org/d/erp-demo-sqlserver/sql-server?from=now-10m&to=now&timezone=Asia%2FShanghai&refresh=1m",
+    "hideHeader": false,
+    "showTimePicker": false,
+    "version": "4.2.0"
+  }
+}

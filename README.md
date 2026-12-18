@@ -183,6 +183,8 @@ flowchart TB
 
 ## 监控与告警
 
+[金蝶 ERP 监控案例](docs/cases/kingdee-erp/README.md) · [大屏模板](docs/cases/kingdee-erp/grafana.json)
+
 日志负责解释请求发生了什么，指标负责发现采集、存储或监控链路本身的故障。使用这套监控方案时，先配置[夜莺与 VictoriaMetrics](docker-compose/nightingale/README.md)，再按部署范围导入大屏、规则，选择业务组和数据源。父级 Compose 不会自动安装告警。
 
 ```mermaid

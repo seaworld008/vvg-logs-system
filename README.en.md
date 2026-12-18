@@ -181,6 +181,8 @@ The [original 65-panel dashboard](docker-compose/grafana/routes/gateway-clickhou
 
 ## Monitoring and alerts
 
+[Kingdee ERP monitoring case](docs/cases/kingdee-erp/README.md) · [Dashboard template](docs/cases/kingdee-erp/grafana.json)
+
 Observe the log pipeline independently. For this monitoring option, set up [Nightingale and VictoriaMetrics](docker-compose/nightingale/README.md), select a business group and datasource, then import the applicable dashboards and rules. The parent Compose stack does not install alerts automatically.
 
 ```mermaid

@@ -94,3 +94,27 @@ class Operations(unittest.TestCase):
         doc = ops.yaml.load(workflow.read_text(encoding="utf8"), Loader=ops.yaml.BaseLoader)
         self.assertEqual(list(doc["on"]), ["workflow_dispatch"])
         self.assertEqual(doc["permissions"], {"contents": "read"})
+
+    def test_erp_case_is_scoped_and_linked(self):
+        import json
+        from urllib.parse import urlsplit
+
+        case = ops.ROOT / "docs/cases/kingdee-erp"
+        grafana = json.loads((case / "grafana.json").read_text(encoding="utf8"))
+        board = json.loads((case / "nightingale.json").read_text(encoding="utf8"))
+        self.assertEqual(board["configs"]["mode"], "iframe")
+        link = urlsplit(board["configs"]["iframe_url"])
+        self.assertEqual(link.netloc, "grafana.example.org")
+        self.assertEqual(link.path.split("/")[2], grafana["uid"])
+        self.assertEqual(board["name"], grafana["title"])
+        self.assertEqual(grafana["time"], {"from": "now-10m", "to": "now"})
+        self.assertEqual(sum(p["type"] == "row" for p in grafana["panels"]), 6)
+        for panel in grafana["panels"]:
+            for target in panel.get("targets", []):
+                self.assertEqual(target["datasource"]["uid"], "erp-demo-metrics")
+                expr = target["expr"]
+                if panel["type"] == "table" and target["refId"] == "H":
+                    continue  # constant lookup for the four tooltip labels
+                scope = 'customer="demo-erp",ident="DEMO-ERP-01",job="'
+                self.assertIn(scope, expr)
+                self.assertEqual(expr.count("{"), expr.count(scope))
