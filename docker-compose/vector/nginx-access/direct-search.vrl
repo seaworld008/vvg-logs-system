@@ -1,0 +1,15 @@
+# Both outputs start from the same allowlisted event.
+.timestamp = parse_timestamp!(string!(del(.access_time)), "%+")
+.cluster = "__PROJECT__"
+.namespace = "web"
+.container = .server_ip
+.service = .container
+.pod = "__POD__"
+.instance = .pod
+.log_type = "access"
+.level = "info"
+s = int!(.status)
+if s >= 500 || s < 100 { .level = "error" } else if s >= 400 { .level = "warn" }
+.file = del(.source_topic)
+del(.source_partition)
+._msg = join([string!(.request_method), string!(.domain), string!(.path), to_string(s), to_string!(.responsetime), string!(.trace_id)], " ")

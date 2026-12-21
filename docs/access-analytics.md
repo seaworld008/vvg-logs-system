@@ -4,17 +4,20 @@
 
 ![独立 Grafana 和 ClickHouse 合成流量演示](images/access-overview.png)
 
-## 先选一条真实的数据路径
+## 先按日志来源选路线
+
+NGINX 记录入口 HTTP 请求。应用 Gateway 另按调用链、业务码和项目规则统计。两者独立建表、独立看板，禁止按同一业务事件累加。
 
 | 入口 | 路线 | 适用边界 |
 |---|---|---|
 | Kubernetes 只做分析 | [直写](../k8s-deployment/vector/gateway/direct-containerd.yaml) 或从它派生的 [AutoMQ 生产者](../k8s-deployment/vector/gateway/automq-containerd-production.yaml) | 原有 `gateway_access` 和独立 65 面板大屏，无需装增强视图 |
 | Kubernetes 既要原文又要分析 | `ownership` 分阶段接管原文，`saas` 生成现有表的增强 SQL 和大屏 | 输入为两份实际 Vector 配置。必须与当前生成器的组件名、来源和解析结构匹配 |
 | 主机 Java 网关 | `store` 从现场采集器生成排障和结构化两路 | 示例解析器读取 `[统一网关日志：`、顶层两空格缩进、多行 JSON 和毫秒字符串。业务码 200 为成功，活动网关可回退到 status |
-| 主机 NGINX | `nginx`，为每个项目生成独立库表、消费者和完整增强版大屏 | 只处理[规定的单行 JSON access_log](../docker-compose/vector/nginx-access/log-format.conf)，error_log 和 combined 继续用已有检索路线 |
+| 主机 NGINX 直写 | [nginx-direct](nginx-direct.md) | 新建独立文件，按域名输出 24 个字段，一次解析写入两端，无需消息队列 |
+| 主机 NGINX 缓冲 | `nginx`，为每个项目生成独立库表、消费者和完整增强版大屏 | 只处理[规定的单行 JSON access_log](../docker-compose/vector/nginx-access/log-format.conf)，error_log 和 combined 继续用已有检索路线 |
 | 多项目 NGINX | [nginx-board](nginx-access.md) 由清单生成普通视图和共用大屏 | 可选完整 CRI 访问行适配器。需对照实际日志格式，清单不创建采集源 |
 
-主机采集把已选服务的原文直写 VictoriaLogs。分析分支只发布结构化字段，其他应用保持原项目 Topic。源文件的 reader、ID、fingerprint 和 state 不变。独立缓冲区允许一侧短暂故障，任何 `block` 队列长时间写满仍可能反压同源的另一路。保留本地轮转窗口，监控两侧实际发送量。
+以下缓冲路线的主机采集把已选服务的原文直写 VictoriaLogs。分析分支只发布结构化字段，其他应用保持原项目 Topic。源文件的 reader、ID、fingerprint 和 state 不变。独立缓冲区允许一侧短暂故障，任何 `block` 队列长时间写满仍可能反压同源的另一路。保留本地轮转窗口，监控两侧实际发送量。
 
 ### 原文与访问事件的边界
 

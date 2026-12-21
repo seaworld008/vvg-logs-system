@@ -31,7 +31,7 @@ class NginxBoard(unittest.TestCase):
                     p["gridPos"],
                     p.get("collapsed"),
                     p.get("options"),
-                    p.get("transformations"),
+                    [tr["id"] for tr in p.get("transformations", [])],
                 )
                 for p in dashboard.walk(j)
             ]
@@ -73,9 +73,9 @@ class NginxBoard(unittest.TestCase):
                     if panel["id"] in edge.DETAILS:
                         self.assertIn(edge.DAY, q)
                         self.assertIn("limit 500" if panel["id"] == 180 else "limit 100", q.lower())
-        self.assertEqual(len(edge.MISSING), 12)
+        self.assertEqual(len(edge.MISSING), 10)
         self.assertIn(
-            'CAST(NULL AS Nullable(Float64)) AS "业务成功率"', self.panels[310]["targets"][0]["rawSql"]
+            'AS "HTTP 2xx 占比"', self.panels[310]["targets"][0]["rawSql"]
         )
         for i in edge.GEO:
             self.assertIn("isNotNull(client_longitude)", self.panels[i]["targets"][0]["rawSql"])

@@ -11,6 +11,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts/tests"))
 from test_access_pipeline import fixtures, handoff, CUT
+import access_direct_replay
 from access import pipeline, nginx, dashboard, rollups, nginx_dashboard
 
 VECTOR = "timberio/vector:0.64.0-alpine"
@@ -266,11 +267,12 @@ def nginx_queries(sql, j, board=False):
                 ({"project": "'academy','portal'", "domain": "'web.example.org'"}, 3, 1),
             ]:
                 checks.append(bind(q, span, **kw))
-                expected_rows.append([str(expected), str(int(expected > 0)), r"\N", str(slow)])
+                ratio = {0: r"\N", 1: "0", 3: "100", 4: "75"}[expected]
+                expected_rows.append([str(expected), str(int(expected > 0)), ratio, str(slow)])
         for pid in [180, 315, 317, 137]:
             query = bind(panels[pid]["targets"][0]["rawSql"])
             checks.append(f"SELECT count() FROM ({query})")
-            expected_rows.append(["4" if pid == 180 else "0"])
+            expected_rows.append([{180: "4", 315: "2", 317: "1", 137: "0"}[pid]])
         actual = sql("USE demo;SET max_threads=2;" + ";\n".join(checks))
         assert [line.split("\t") for line in actual.splitlines()] == expected_rows, actual
     print("NGINX", len(queries), "queries OK", flush=True)
@@ -392,6 +394,7 @@ def database():
             sql(";\n".join(tests))
             print(project, "SQL, grants, 999/1000/1001 ms and three tiers OK")
         combined(sql)
+        nginx_queries(sql, access_direct_replay.run(docker, vector, sql))
     finally:
         docker("stop", "-t", "25", cid)
 

@@ -2,6 +2,8 @@
 
 [架构与回填手册](../../../docs/access-analytics.md) · [主机采集](../host-automq/README.md) · [Kubernetes](../../../k8s-deployment/vector/gateway/README.md)
 
+单机 NGINX 直接写入两个后端时，选 [nginx-direct](../../../docs/nginx-direct.md)。下面的 nginx、store 属于缓冲路线，不能和直写重复读取同一文件。
+
 在仓库根目录执行。需要 Python 3.10+ 和 `python3 -m pip install -r scripts/requirements-automq.txt`。仅渲染配置，不连接服务，不部署，不覆盖已有输出目录。以下使用合成 inventory，现场必须换为实际导出。`consumer.template.yaml` 由生成器注入 GeoIP 处理，不可直接部署。
 
 ```bash

@@ -1,6 +1,8 @@
 # NGINX 访问分析与多项目大屏
 
-单个项目用 `nginx`，多个独立项目共用一张大屏时再用 `nginx-board`。两者都从 [Gateway 模板](../docker-compose/grafana/routes/gateway-clickhouse/README.md) 派生。默认最近 15 分钟，关闭自动刷新。只更新大屏时不用重启 Grafana。
+新建独立 reader 并直写两个后端时，使用[分域名 24 字段 JSON 和直写步骤](nginx-direct.md)。应用 Gateway 使用[独立路线](access-analytics.md)。
+
+已有主机缓冲链路上，单个项目用 `nginx`，多个独立项目共用一张大屏时再用 `nginx-board`。两者都从 [Gateway 模板](../docker-compose/grafana/routes/gateway-clickhouse/README.md) 派生。默认最近 15 分钟，关闭自动刷新。只更新大屏时不用重启 Grafana。
 
 ![隔离 Grafana 实例与合成访问事件](images/nginx-access-overview.png)
 

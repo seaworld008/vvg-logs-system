@@ -1,0 +1,29 @@
+# The shared parser has already replaced the event. Only read bounded metadata.
+assert!(row.schema_version == "vvg-nginx-v2" && id != "")
+assert!(includes(__DOMAINS__, string!(.domain)))
+base = "/var/log/nginx/vvg-" + string!(.domain) + "-access.log"
+assert!(replace(filename, r'-\d{8}$', "") == base)
+assert!(match(string!(row.msec), r'^\d{10}\.\d{3}$'))
+ms = to_int!(replace(string!(row.msec), ".", ""))
+.access_time = format_timestamp!(from_unix_timestamp!(ms, unit: "milliseconds"), "%+")
+.path = replace(uri, r'(?i)/(?:token|secret|password|openid|session|authkey|access_token)/[^/]+', "/_/")
+.path = replace(.path, r'/[A-Za-z0-9_.%=-]{40,}', "/_")
+.top_path = "/" + (string(split(.path, "/")[1]) ?? "")
+.source_topic = filename
+.source_partition = 0
+.source_offset = position
+del(._automq_partition_key)
+del(.business_code)
+del(.business_code_source)
+del(.version)
+.scheme = string!(row.scheme)
+.server_port = to_int!(row.server_port)
+.tls_version = string(row.tls_version) ?? ""
+.cache_status = string(row.cache_status) ?? ""
+.upstream_status = string(row.upstream_status) ?? ""
+.upstream_connect_s = to_float(string(row.upstream_connect_time) ?? "-") ?? null
+.upstream_header_s = to_float(string(row.upstream_header_time) ?? "-") ?? null
+.connection_requests = to_int(row.connection_requests) ?? null
+.client_browser_family = string(row.browser) ?? "Other"
+.client_os_family = string(row.os) ?? "Other"
+.schema_version = "vvg-nginx-v2"

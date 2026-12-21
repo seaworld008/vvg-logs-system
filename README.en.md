@@ -62,7 +62,7 @@ Use the [documentation map](docs/README.md) to find deployment files and recover
 | --- | --- |
 | Onboard a service | [File formats](docs/host-log-format-rules.md) · [PHP preflight](docs/php-runtime-preflight.md) · [Project inventory](docker-compose/vector/host-automq/README.md) · [Kubernetes](k8s-deployment/README.md) |
 | Search application logs | [Dashboard setup](docs/grafana-victorialogs-log-search-dashboard-guide.md) · [LogsQL examples](docs/grafana-victorialogs-研发现场日志查询%20&%20过滤手册.md) |
-| Analyze traffic | [Gateway](docs/access-analytics.md) · [NGINX](docs/nginx-access.md) · [Deployment preflight](docker-compose/vector/access-analytics/README.md) · [ClickHouse](docs/vector-clickhouse-gateway-runbook.md) |
+| Analyze traffic | [Gateway](docs/access-analytics.md) · [NGINX direct delivery](docs/nginx-direct.md) · [Multi-project NGINX](docs/nginx-access.md) · [Deployment preflight](docker-compose/vector/access-analytics/README.md) · [ClickHouse](docs/vector-clickhouse-gateway-runbook.md) |
 | Monitor and alert | [Nightingale](docker-compose/nightingale/README.md) · [Metrics and remote write](docs/operations/monitoring.md) · [Rule tests](docker-compose/nightingale/monitoring/README.md) |
 | Investigate gaps | [Service catalog](docker-compose/grafana/service-catalog/README.md) · [Missed rotation](docs/host-log-rotation-recovery.md) · [Ingestion latency](docs/vector-victorialogs-latency-runbook.md) · [Troubleshooting](docs/troubleshooting.md) |
 | Upgrade and recover | [Upgrade and rollback](docs/operations/upgrade.md) · [Components and incidents](docs/operations/lessons.md) · [Manual version review](https://github.com/seaworld008/vvg-logs-system/actions/workflows/review-versions.yml) |
@@ -165,6 +165,8 @@ The synthetic example shows **44,173 calls, 180 ms mean latency and a P99 of 1,5
 ### NGINX · Isolate a site across projects
 
 ![NGINX dashboard using synthetic traffic across projects and domains](docs/images/nginx-access-overview.png)
+
+For a new host, use [nginx-direct](docs/nginx-direct.md) to log HTTP and HTTPS to one JSON file per domain while retaining existing access logs. One Vector reader delivers structured events to VictoriaLogs and ClickHouse. NGINX measures HTTP requests. The application Gateway measures calls and business codes. A request may appear at both layers, so never add these counts.
 
 A healthy global success rate can hide an outage on a low-traffic site. Filter the same interval by project, site and domain before comparing status codes and paths. The [multi-project inventory](docs/nginx-access.md) limits reads to approved sites. Each project writes to its own tables. Use the [JSON access log format](docker-compose/vector/nginx-access/log-format.conf) and [deployment preflight](docker-compose/vector/access-analytics/README.md). Keep error logs in the search path.
 

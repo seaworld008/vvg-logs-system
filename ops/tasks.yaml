@@ -1,3 +1,8 @@
+nginx-direct:
+  title: NGINX 单机多域名访问日志直写
+  guides: [docs/nginx-direct.md, docs/nginx-access.md, docs/operations/upgrade.md]
+  check: python3 scripts/test-access-compose.py
+  accept: 每个域名分别验证 HTTP、HTTPS、脱敏、轮转和两个后端的请求 ID，另验应用网关未受影响。
 deploy:
   title: 新建日志链路
   guides: [docs/getting-started.md, docs/log-pipeline-selection.md, docs/host-log-inventory-lifecycle.md]

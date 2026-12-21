@@ -36,6 +36,7 @@ PR_BODY.md
 
 # Local analytics deployments and rendered manifests
 .access-build/
+docker-compose/vector/nginx-access/direct.yaml
 docker-compose/vector/nginx-access/catalog.yaml
 docker-compose/vector/nginx-access/ingress.yaml
 docker-compose/vector/access-analytics/config/

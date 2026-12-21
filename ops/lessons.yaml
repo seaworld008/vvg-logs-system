@@ -86,3 +86,28 @@ erp-native-sharing:
   verify: 未登录浏览器可按授权查看暗色页面、切换时间，展开分区后时序值与对象表正常，收起后联动曲线减少。
   rollback: 恢复原生大屏备份及原分享权限，失效链接单独注销，保留采集与告警配置。
   guide: docs/cases/kingdee-erp/README.md
+
+nginx-http-vs-application:
+  component: vector
+  symptom: NGINX 访问面板出现应用业务码、租户或同一请求被计数两次
+  evidence: 核对实际文件内容、读取者、入口域名、请求 ID 和应用 Trace，分别定位分析表及查询。
+  action: 按来源独立采集。每域名的 HTTP 与 HTTPS 各追加一次 JSON，应用 Gateway 继续按项目解析业务码。
+  verify: 用合成请求对照原日志、新 JSON、检索正文和分析明细。检查站点错配、脱敏与去重数。
+  rollback: 恢复原站点配置，平滑加载并排空新增队列，保留文件及位点。
+  guide: docs/nginx-direct.md
+dashboard-upgrade-drift:
+  component: grafana
+  symptom: 镜像已经更新但界面仍旧，或正文有错误而面板显示为零
+  evidence: 分别核对大屏定义、实际数据源、运行采集规则、日志字段与级别，不用跨环境修订号判断。
+  action: 保留现场 UID 和历史查询入口，先用副本验证解析和查询，再按归属逐项切换。
+  verify: 检查正文搜索、空条件恢复、错误级别与原文件同窗对账。数据源健康后再执行实际并发查询。
+  rollback: 仅回退异常层，恢复对应定义或配置。确认磁盘队列和当前位点，不重放原目录。
+  guide: docs/nginx-direct.md
+clickhouse-grafana-timeout:
+  component: clickhouse
+  symptom: 数据源健康但面板间歇报错 164，不能修改 max_execution_time
+  evidence: 比对实际 Grafana 查询、连接池旧会话、只读账号授权、驱动超时与 ClickHouse 设置约束。
+  action: 保留只读和表级授权，只允许在上限内变更必要的超时设置。等待连接池更新。
+  verify: 通过 Grafana 并发执行变量与面板 SQL，再核对非授权写入仍被拒绝。
+  rollback: 恢复原有设置约束和数据源，不给查询账号授写权限。
+  guide: docs/nginx-direct.md

@@ -1,0 +1,19 @@
+<clickhouse>
+    <!-- Supplemental rules for the isolated 26.8 LTS profile. -->
+    <text_log>
+        <level>warning</level>
+        <ttl>event_date + INTERVAL 3 DAY DELETE</ttl>
+        <flush_interval_milliseconds>30000</flush_interval_milliseconds>
+    </text_log>
+    <backup_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></backup_log>
+    <crash_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></crash_log>
+    <delta_lake_metadata_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></delta_lake_metadata_log>
+    <iceberg_metadata_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></iceberg_metadata_log>
+    <opentelemetry_span_log>
+        <engine replace="replace">ENGINE = MergeTree PARTITION BY toYYYYMM(finish_date)
+            ORDER BY (finish_date, finish_time_us) TTL finish_date + INTERVAL 7 DAY DELETE</engine>
+    </opentelemetry_span_log>
+    <query_thread_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></query_thread_log>
+    <s3queue_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></s3queue_log>
+    <instrumentation_trace_log remove="1"/>
+</clickhouse>
