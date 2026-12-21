@@ -6,7 +6,15 @@
 
 图中数据为隔离环境生成的合成样本。模板使用虚构的客户、主机和 SQL 对象，未附带现场配置、凭据或告警规则。
 
-![Grafana 中的 ERP 运行总览，使用合成指标](../../images/kingdee-overview.png)
+![Grafana 总览，光标所在时间的连接数与图例最新值对照](../../images/kingdee-overview.png)
+
+## 在 Grafana 中对照历史采样和最新值
+
+Grafana 和夜莺各有 132 张可交互时序图，其中 39 张紧凑面板同时显示最新值。以总览中的「用户连接」为例，上图光标停在 09:20，提示框显示当时有 37 个连接。图例里的 `Last *` 为 31，表示所选时间范围内最后一个非空采样值。移动光标时，提示框跟着采样点变化，图例仍显示 31。
+
+复用时给有历史曲线的指标选择 **Time series** 和范围查询，启用悬停提示。图例选择 `Last *`，对应 JSON 中的 `lastNotNull`。把光标移到两个相隔数分钟的位置，核对时间、数值和单位，再看相邻图的十字线是否对齐。即使两次采样数值相同，提示框的时间也应变化。
+
+「表单 P95 · 5m」只查询当前窗口，保留 **Stat** 单值卡。没有请求时显示横线。查看历史 P95 可用总览中的「金蝶响应时间」。
 
 ## 一次排查怎么做
 
@@ -60,7 +68,7 @@
 
 ![物理内存、SQL 文件写延迟和最长阻塞时间的说明](../../images/kingdee-tips.png)
 
-- **总览与联动**。夜莺默认展开总览，其他五区点标题展开。39 张迷你波形已改为可悬停的时序图，图例保留当前值。把光标从一个采样点移到另一个，核对时间和值是否跟随，其他已展开曲线应在同一时间对齐。夜莺 9.4 的共享十字线覆盖所有已加载曲线，屏幕外的图也会参与。对比时只展开相关分区，结束后收起。
+- **总览与联动**。夜莺默认展开总览，其他五区点标题展开。夜莺 9.4 的共享十字线覆盖所有已加载曲线，屏幕外的图也会参与。对比时只展开相关分区，结束后收起。
 - **对象表**。夜莺用 `operation` 外连接各列，给对象资料留出剩余宽度，窄屏自动换行。在普通视图与放大视图分别核对四行、单位、最近一次耗时和距今。Grafana 的对象资料从业务名称悬停查看。Grafana 的六张状态时间线在夜莺显示为当前状态条，历史可用时长不能从当前状态推断。
 - **分享页**。夜莺生成有期限的匿名链接时选暗色，保留系统生成的完整地址。已有查询串时可追加下列参数，已有同名参数要覆盖。全屏模式保留页头、时间选择和变量区域，默认北京时间最近十分钟，每分钟刷新。只读界面不能代替服务端数据隔离。
 
@@ -72,6 +80,6 @@
 
 ## 验证与来源
 
-Grafana 13.4.0 和夜莺 9.4.0 各有 6 个分区、147 个非分组面板、262 条查询。运行 `python3 -m unittest discover -s scripts/tests -p 'test_ops.py'` 检查模板结构、说明、查询范围和交互配置。静态校验通过后，按[采集和远写核查步骤](../../operations/monitoring.md)确认数据确实到达，并测试无执行、计数回落、缓存丢失、采集失败和过期快照。
+Grafana 13.4.0 和夜莺 9.4.0 各有 6 个分区、147 个非分组面板、262 条查询。运行 `python3 -m unittest discover -s scripts/tests -p 'test_ops.py'` 检查模板结构、说明、查询范围、悬停选项、图例和布局重叠。静态校验通过后，按[采集和远写核查步骤](../../operations/monitoring.md)确认数据确实到达，并测试无执行、计数回落、缓存丢失、采集失败和过期快照。
 
 核对计算口径时，参考 [Prometheus 的 rate 和 increase](https://prometheus.io/docs/prometheus/latest/querying/functions/)、[SQL Server 锁计数器](https://learn.microsoft.com/en-us/sql/relational-databases/performance-monitor/sql-server-locks-object)、[缓冲池计数器](https://learn.microsoft.com/en-us/sql/relational-databases/performance-monitor/sql-server-buffer-manager-object)、[Windows 性能排查指南](https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/troubleshoot-performance-problems-in-windows)及 [windows_exporter 网卡指标](https://github.com/prometheus-community/windows_exporter/blob/master/docs/collector.net.md)。计数器增量按时间窗口估计，边界可能出现小数。保留[社区面板来源对照](sources.md)供后续核对和升级。

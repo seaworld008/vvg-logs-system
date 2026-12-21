@@ -70,6 +70,14 @@ erp-audit-window:
   verify: 无执行时均值留空，最近耗时与距今并列，夜莺与 Grafana 使用同一时间范围。
   rollback: 移除新增入口并恢复原仪表盘版本和权限，保留采集链路。
   guide: docs/cases/kingdee-erp/README.md
+erp-grafana-hover:
+  component: grafana
+  symptom: 用户连接卡有波形，但移动光标无法读出历史采样时间和数值
+  evidence: 检查面板类型、查询模式、提示开关与图例计算方式。Stat 的迷你波形只展示趋势。
+  action: 对已有历史数据的卡片使用 Time series 范围查询，图例显示最后一个非空值。保留单位、颜色和单点指标。
+  verify: 在两个采样点核对时间与数值，检查共享十字线和图例。确认无请求的表单 P95 仍显示横线。
+  rollback: 恢复改动前的仪表盘导出，核对 UID、目录、标签和查询，不改采集配置。
+  guide: docs/cases/kingdee-erp/README.md
 erp-native-sharing:
   component: nightingale
   symptom: 外部查看者打不开内嵌图，或移动光标时所有已加载曲线同时刷新导致卡顿

@@ -44,12 +44,46 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 0,
         "y": 1
@@ -58,24 +92,19 @@
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -93,7 +122,7 @@
         }
       ],
       "title": "SQL 批请求 / 秒",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -118,12 +147,46 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 4,
         "y": 1
@@ -132,24 +195,19 @@
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -167,7 +225,7 @@
         }
       ],
       "title": "用户连接",
-      "type": "stat",
+      "type": "timeseries",
       "description": "采样时 SQL Server 已建立的用户连接数，直接读取实例计数器。连接池中的空闲连接也在内。连接上升而活动请求平稳时，先核对连接池规模和连接回收。"
     },
     {
@@ -197,12 +255,46 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 8,
         "y": 1
@@ -211,24 +303,19 @@
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -246,7 +333,7 @@
         }
       ],
       "title": "阻塞请求",
-      "type": "stat",
+      "type": "timeseries",
       "description": "当前被其他会话阻塞的 SQL 请求数，取采集快照中的计数。持续非零时对照最长阻塞时间和锁等待会话，沿阻塞链查找占用资源的事务。"
     },
     {
@@ -272,12 +359,46 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 12,
         "y": 1
@@ -286,24 +407,19 @@
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -321,7 +437,7 @@
         }
       ],
       "title": "表单请求 · 5m",
-      "type": "stat",
+      "type": "timeseries",
       "description": "IIS 日志中动态表单请求的条数，统计采样前第 6 分钟至第 1 分钟。相邻窗口重叠，不能把各点累加成总量。零值先核对日志读取和窗口完整性。"
     },
     {
@@ -364,7 +480,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 16,
         "y": 1
@@ -433,12 +549,46 @@
               }
             ]
           },
-          "unit": "reqps"
+          "unit": "reqps",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 20,
         "y": 1
@@ -447,24 +597,19 @@
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -482,7 +627,7 @@
         }
       ],
       "title": "IIS 请求 / 秒",
-      "type": "stat",
+      "type": "timeseries",
       "description": "所有采集站点每秒收到的 HTTP 请求数。先对各请求计数求 3 分钟平均每秒速率，再求和。范围包含静态资源和其他接口，可与动态表单请求量区分负载来源。"
     },
     {
@@ -544,7 +689,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 5
+        "y": 6
       },
       "id": 132,
       "interval": "30s",
@@ -679,7 +824,7 @@
         "h": 7,
         "w": 8,
         "x": 8,
-        "y": 5
+        "y": 6
       },
       "id": 8,
       "interval": "30s",
@@ -785,7 +930,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 5
+        "y": 6
       },
       "id": 10,
       "interval": "30s",
@@ -903,7 +1048,7 @@
         "h": 7,
         "w": 8,
         "x": 0,
-        "y": 12
+        "y": 13
       },
       "id": 9,
       "interval": "30s",
@@ -1044,7 +1189,7 @@
         "h": 7,
         "w": 8,
         "x": 8,
-        "y": 12
+        "y": 13
       },
       "id": 69,
       "interval": "30s",
@@ -1149,7 +1294,7 @@
         "h": 7,
         "w": 8,
         "x": 16,
-        "y": 12
+        "y": 13
       },
       "id": 133,
       "interval": "30s",
@@ -1217,7 +1362,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 19
+        "y": 20
       },
       "id": 11,
       "panels": [],
@@ -1248,38 +1393,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 0,
-        "y": 20
+        "y": 21
       },
       "id": 12,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -1297,7 +1471,7 @@
         }
       ],
       "title": "用户连接数",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -1322,38 +1496,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 4,
-        "y": 20
+        "y": 21
       },
       "id": 13,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -1371,7 +1574,7 @@
         }
       ],
       "title": "活动请求",
-      "type": "stat",
+      "type": "timeseries",
       "description": "采集快照内处于活动状态的 SQL 请求数量。请求执行或等待都可能占用时间。与批请求速率同看，吞吐平稳而活动数升高时检查阻塞和资源等待。"
     },
     {
@@ -1401,38 +1604,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 8,
-        "y": 20
+        "y": 21
       },
       "id": 14,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -1450,7 +1682,7 @@
         }
       ],
       "title": "长请求",
-      "type": "stat",
+      "type": "timeseries",
       "description": "采样时已达到采集脚本长请求阈值的 SQL 请求数。阈值由采集端定义。持续增长时对照最久请求时间，并按同一时刻的会话记录追查具体语句。"
     },
     {
@@ -1481,38 +1713,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 12,
-        "y": 20
+        "y": 21
       },
       "id": 15,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -1530,7 +1791,7 @@
         }
       ],
       "title": "等待内存授权",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -1556,38 +1817,67 @@
               }
             ]
           },
-          "unit": "suffix: h"
+          "unit": "suffix: h",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 16,
-        "y": 20
+        "y": 21
       },
       "id": 16,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -1605,7 +1895,7 @@
         }
       ],
       "title": "页预期寿命",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -1635,38 +1925,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 20,
-        "y": 20
+        "y": 21
       },
       "id": 17,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -1684,7 +2003,7 @@
         }
       ],
       "title": "死锁 · 近 5 分钟",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -1751,7 +2070,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 24
+        "y": 26
       },
       "id": 134,
       "interval": "30s",
@@ -1878,7 +2197,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 24
+        "y": 26
       },
       "id": 135,
       "interval": "30s",
@@ -1995,7 +2314,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 24
+        "y": 26
       },
       "id": 18,
       "interval": "30s",
@@ -2114,7 +2433,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 32
+        "y": 34
       },
       "id": 59,
       "interval": "30s",
@@ -2232,7 +2551,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 32
+        "y": 34
       },
       "id": 58,
       "interval": "30s",
@@ -2347,7 +2666,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 32
+        "y": 34
       },
       "id": 136,
       "interval": "30s",
@@ -2437,38 +2756,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 0,
-        "y": 40
+        "y": 42
       },
       "id": 25,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -2486,7 +2834,7 @@
         }
       ],
       "title": "架构锁等待会话",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -2515,38 +2863,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 4,
-        "y": 40
+        "y": 42
       },
       "id": 26,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -2564,7 +2941,7 @@
         }
       ],
       "title": "当前锁等待",
-      "type": "stat",
+      "type": "timeseries",
       "description": "采样时正在等待锁的会话数量。它反映当时积压的规模，短暂等待可能落在两次采样之间。配合近 5 分钟新增等待次数判断是否频繁发生。"
     },
     {
@@ -2594,38 +2971,67 @@
               }
             ]
           },
-          "unit": "suffix: s"
+          "unit": "suffix: s",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 8,
-        "y": 40
+        "y": 42
       },
       "id": 27,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -2643,7 +3049,7 @@
         }
       ],
       "title": "最长阻塞时间",
-      "type": "stat",
+      "type": "timeseries",
       "description": "当前被阻塞请求中最长的等待秒数，由采集端取最大值。连续增长时核对阻塞链首个会话及其事务开始时间，区分长阻塞与短阻塞反复出现。"
     },
     {
@@ -2670,38 +3076,67 @@
               }
             ]
           },
-          "unit": "suffix: s"
+          "unit": "suffix: s",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 12,
-        "y": 40
+        "y": 42
       },
       "id": 28,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -2719,7 +3154,7 @@
         }
       ],
       "title": "最长事务时间",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -2748,38 +3183,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 16,
-        "y": 40
+        "y": 42
       },
       "id": 29,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -2797,7 +3261,7 @@
         }
       ],
       "title": "锁升级 · 近 5 分钟",
-      "type": "stat",
+      "type": "timeseries",
       "description": "表锁升级计数近 5 分钟的增量之和。大量细粒度锁升级为粗粒度锁后可能扩大阻塞范围。若与等待同时增加，核对大批量写入和扫描任务。"
     },
     {
@@ -2827,38 +3291,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 20,
-        "y": 40
+        "y": 42
       },
       "id": 30,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -2876,7 +3369,7 @@
         }
       ],
       "title": "锁超时 · 近 5 分钟",
-      "type": "stat",
+      "type": "timeseries",
       "description": "各资源的锁等待超时累计数取近 5 分钟增量再汇总，排除 NOWAIT 立即返回的请求。与客户端命令超时口径不同，定位时核对锁超时设置和错误日志。"
     },
     {
@@ -2934,7 +3427,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 44
+        "y": 47
       },
       "id": 20,
       "interval": "30s",
@@ -3065,7 +3558,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 44
+        "y": 47
       },
       "id": 21,
       "interval": "30s",
@@ -3184,7 +3677,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 44
+        "y": 47
       },
       "id": 22,
       "interval": "30s",
@@ -3312,7 +3805,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 52
+        "y": 55
       },
       "id": 34,
       "interval": "30s",
@@ -3413,7 +3906,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 52
+        "y": 55
       },
       "id": 32,
       "interval": "30s",
@@ -3514,7 +4007,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 52
+        "y": 55
       },
       "id": 137,
       "interval": "30s",
@@ -3607,7 +4100,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 60
+        "y": 63
       },
       "id": 31,
       "interval": "30s",
@@ -3700,7 +4193,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 60
+        "y": 63
       },
       "id": 33,
       "interval": "30s",
@@ -3793,7 +4286,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 60
+        "y": 63
       },
       "id": 36,
       "interval": "30s",
@@ -3888,7 +4381,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 68
+        "y": 71
       },
       "id": 35,
       "interval": "30s",
@@ -3979,7 +4472,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 68
+        "y": 71
       },
       "id": 23,
       "interval": "30s",
@@ -4111,7 +4604,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 68
+        "y": 71
       },
       "id": 37,
       "interval": "30s",
@@ -4268,7 +4761,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 76
+        "y": 79
       },
       "id": 38,
       "interval": "30s",
@@ -4434,7 +4927,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 76
+        "y": 79
       },
       "id": 138,
       "interval": "30s",
@@ -4533,38 +5026,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 0,
-        "y": 84
+        "y": 87
       },
       "id": 139,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -4582,7 +5104,7 @@
         }
       ],
       "title": "活动临时表",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -4608,38 +5130,67 @@
               }
             ]
           },
-          "unit": "bytes"
+          "unit": "bytes",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 4,
-        "y": 84
+        "y": 87
       },
       "id": 140,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -4657,7 +5208,7 @@
         }
       ],
       "title": "tempdb 可用空间",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -4683,38 +5234,67 @@
               }
             ]
           },
-          "unit": "bytes"
+          "unit": "bytes",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 8,
-        "y": 84
+        "y": 87
       },
       "id": 141,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -4732,7 +5312,7 @@
         }
       ],
       "title": "SQL 目标内存",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -4758,38 +5338,67 @@
               }
             ]
           },
-          "unit": "bytes"
+          "unit": "bytes",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 12,
-        "y": 84
+        "y": 87
       },
       "id": 142,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -4807,7 +5416,7 @@
         }
       ],
       "title": "连接内存",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -4833,38 +5442,67 @@
               }
             ]
           },
-          "unit": "percent"
+          "unit": "percent",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 16,
-        "y": 84
+        "y": 87
       },
       "id": 143,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -4882,7 +5520,7 @@
         }
       ],
       "title": "缓冲池命中率",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -4908,38 +5546,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 20,
-        "y": 84
+        "y": 87
       },
       "id": 144,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -4957,7 +5624,7 @@
         }
       ],
       "title": "空闲页停滞 / 秒",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -5014,7 +5681,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 88
+        "y": 92
       },
       "id": 62,
       "interval": "30s",
@@ -5155,7 +5822,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 88
+        "y": 92
       },
       "id": 145,
       "interval": "30s",
@@ -5299,7 +5966,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 88
+        "y": 92
       },
       "id": 63,
       "interval": "30s",
@@ -5404,7 +6071,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 96
+        "y": 100
       },
       "id": 52,
       "interval": "30s",
@@ -5522,7 +6189,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 96
+        "y": 100
       },
       "id": 53,
       "interval": "30s",
@@ -5640,7 +6307,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 96
+        "y": 100
       },
       "id": 54,
       "interval": "30s",
@@ -5758,7 +6425,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 104
+        "y": 108
       },
       "id": 55,
       "interval": "30s",
@@ -5850,7 +6517,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 104
+        "y": 108
       },
       "id": 56,
       "interval": "30s",
@@ -5942,7 +6609,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 104
+        "y": 108
       },
       "id": 57,
       "interval": "30s",
@@ -6022,7 +6689,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 112
+        "y": 116
       },
       "id": 65,
       "interval": "30s",
@@ -6134,7 +6801,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 112
+        "y": 116
       },
       "id": 146,
       "interval": "30s",
@@ -6237,7 +6904,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 112
+        "y": 116
       },
       "id": 66,
       "interval": "30s",
@@ -6365,7 +7032,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 120
+        "y": 124
       },
       "id": 68,
       "interval": "30s",
@@ -6469,7 +7136,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 120
+        "y": 124
       },
       "id": 70,
       "interval": "30s",
@@ -6584,7 +7251,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 120
+        "y": 124
       },
       "id": 67,
       "interval": "30s",
@@ -6685,7 +7352,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 128
+        "y": 132
       },
       "id": 147,
       "interval": "30s",
@@ -6803,7 +7470,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 128
+        "y": 132
       },
       "id": 60,
       "interval": "30s",
@@ -6918,7 +7585,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 128
+        "y": 132
       },
       "id": 148,
       "interval": "30s",
@@ -6960,7 +7627,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 136
+        "y": 140
       },
       "id": 39,
       "panels": [],
@@ -7344,7 +8011,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 137
+        "y": 141
       },
       "id": 40,
       "options": {
@@ -7508,7 +8175,7 @@
         "h": 4,
         "w": 24,
         "x": 0,
-        "y": 145
+        "y": 149
       },
       "id": 41,
       "options": {
@@ -7653,7 +8320,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 149
+        "y": 153
       },
       "id": 42,
       "interval": "30s",
@@ -7822,7 +8489,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 149
+        "y": 153
       },
       "id": 43,
       "interval": "30s",
@@ -7991,7 +8658,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 157
+        "y": 161
       },
       "id": 44,
       "interval": "30s",
@@ -8160,7 +8827,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 157
+        "y": 161
       },
       "id": 45,
       "interval": "30s",
@@ -8252,7 +8919,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 165
+        "y": 169
       },
       "id": 46,
       "interval": "30s",
@@ -8358,7 +9025,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 165
+        "y": 169
       },
       "id": 49,
       "interval": "30s",
@@ -8527,7 +9194,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 165
+        "y": 169
       },
       "id": 50,
       "interval": "30s",
@@ -8620,7 +9287,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 173
+        "y": 177
       },
       "id": 47,
       "interval": "30s",
@@ -8713,7 +9380,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 173
+        "y": 177
       },
       "id": 420,
       "interval": "30s",
@@ -8805,7 +9472,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 173
+        "y": 177
       },
       "id": 48,
       "interval": "30s",
@@ -8872,38 +9539,67 @@
               }
             ]
           },
-          "unit": "none"
+          "unit": "none",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 0,
-        "y": 181
+        "y": 185
       },
       "id": 72,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -8921,7 +9617,7 @@
         }
       ],
       "title": "HTTP 状态码",
-      "type": "stat",
+      "type": "timeseries",
       "description": "读取最近一次金蝶 Web 主动探测返回的 HTTP 状态码。它只覆盖探测地址。即使返回 200，仍要结合实际表单请求中的 4xx、5xx 和耗时判断用户体验。"
     },
     {
@@ -8947,38 +9643,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 4,
-        "y": 181
+        "y": 185
       },
       "id": 73,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -8996,7 +9721,7 @@
         }
       ],
       "title": "表单请求 · 5 分钟",
-      "type": "stat",
+      "type": "timeseries",
       "description": "统计 IIS 日志里截至采样前 1 分钟的 5 分钟动态表单请求数。与全站每秒请求数的范围和单位不同。分析错误占比时应使用这个窗口的表单请求数。"
     },
     {
@@ -9026,38 +9751,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 8,
-        "y": 181
+        "y": 185
       },
       "id": 74,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -9075,7 +9829,7 @@
         }
       ],
       "title": "慢请求 ≥ 10 秒",
-      "type": "stat",
+      "type": "timeseries",
       "description": "截至采样前 1 分钟，统计 5 分钟内耗时大于等于 10 秒的动态表单请求。与总请求数及 P95 一起看，区分个别长尾请求和整体变慢。"
     },
     {
@@ -9105,38 +9859,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 12,
-        "y": 181
+        "y": 185
       },
       "id": 75,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -9154,7 +9937,7 @@
         }
       ],
       "title": "表单 4xx",
-      "type": "stat",
+      "type": "timeseries",
       "description": "统计采样前第 6 至第 1 分钟内返回 HTTP 4xx 的动态表单请求数。上升时按状态码、子状态和路径核对认证、权限、参数或资源访问问题。"
     },
     {
@@ -9184,38 +9967,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 16,
-        "y": 181
+        "y": 185
       },
       "id": 76,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -9233,7 +10045,7 @@
         }
       ],
       "title": "表单 5xx",
-      "type": "stat",
+      "type": "timeseries",
       "description": "统计截至采样前 1 分钟的 5 分钟内返回 HTTP 5xx 的动态表单请求数。按时间和路径关联 IIS 子状态、应用异常与数据库超时，确认失败发生的环节。"
     },
     {
@@ -9263,38 +10075,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 20,
-        "y": 181
+        "y": 185
       },
       "id": 77,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -9312,7 +10153,7 @@
         }
       ],
       "title": "Win32 错误",
-      "type": "stat",
+      "type": "timeseries",
       "description": "读取 IIS 动态表单日志中近 5 分钟的 Win32 错误计数，窗口截止采样前 1 分钟。系统错误码可与 HTTP 错误重叠，需回查具体代码确认连接中断等原因。"
     },
     {
@@ -9374,7 +10215,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 185
+        "y": 190
       },
       "id": 149,
       "interval": "30s",
@@ -9467,7 +10308,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 185
+        "y": 190
       },
       "id": 78,
       "interval": "30s",
@@ -9562,7 +10403,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 195
+        "y": 200
       },
       "id": 81,
       "panels": [],
@@ -9592,38 +10433,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 0,
-        "y": 196
+        "y": 201
       },
       "id": 82,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -9641,7 +10511,7 @@
         }
       ],
       "title": "当前连接",
-      "type": "stat",
+      "type": "timeseries",
       "description": "汇总各采集站点在采样时仍打开的 IIS 连接数。长连接可暂时空闲，一个连接也能承载多次请求。结合请求速率和排队深度判断并发压力。"
     },
     {
@@ -9667,38 +10537,67 @@
               }
             ]
           },
-          "unit": "reqps"
+          "unit": "reqps",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 4,
-        "y": 196
+        "y": 201
       },
       "id": 83,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -9716,7 +10615,7 @@
         }
       ],
       "title": "请求速率",
-      "type": "stat",
+      "type": "timeseries",
       "description": "各站点和请求方法的累计请求量分别取 3 分钟平均每秒速率，再求全站合计。若入口流量稳定而应用池处理速率下降，核对队列和工作进程。"
     },
     {
@@ -9743,38 +10642,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 8,
-        "y": 196
+        "y": 201
       },
       "id": 84,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -9792,7 +10720,7 @@
         }
       ],
       "title": "运行中的应用池",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -9818,38 +10746,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 12,
-        "y": 196
+        "y": 201
       },
       "id": 85,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -9867,7 +10824,7 @@
         }
       ],
       "title": "工作进程",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -9896,38 +10853,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 16,
-        "y": 196
+        "y": 201
       },
       "id": 86,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -9945,7 +10931,7 @@
         }
       ],
       "title": "排队请求",
-      "type": "stat",
+      "type": "timeseries",
       "description": "汇总各 IIS 请求队列采样时等待处理的请求数。持续上升且处理速率没有同步增长时，检查应用池容量、线程占用和下游响应时间。"
     },
     {
@@ -9975,38 +10961,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 20,
-        "y": 196
+        "y": 201
       },
       "id": 87,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -10024,7 +11039,7 @@
         }
       ],
       "title": "拒绝请求 · 近 5 分钟",
-      "type": "stat",
+      "type": "timeseries",
       "description": "对每个请求队列的拒绝计数取近 5 分钟增量，再求和。出现拒绝时检查队列上限、应用池可用性和 HTTP 错误日志，避免只看已进入应用的请求。"
     },
     {
@@ -10082,7 +11097,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 200
+        "y": 206
       },
       "id": 88,
       "interval": "30s",
@@ -10174,7 +11189,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 200
+        "y": 206
       },
       "id": 89,
       "interval": "30s",
@@ -10279,7 +11294,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 200
+        "y": 206
       },
       "id": 90,
       "interval": "30s",
@@ -10401,7 +11416,7 @@
         "h": 9,
         "w": 8,
         "x": 0,
-        "y": 208
+        "y": 214
       },
       "id": 150,
       "interval": "30s",
@@ -10470,7 +11485,7 @@
         "h": 9,
         "w": 8,
         "x": 8,
-        "y": 208
+        "y": 214
       },
       "id": 92,
       "interval": "30s",
@@ -10571,7 +11586,7 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 208
+        "y": 214
       },
       "id": 93,
       "interval": "30s",
@@ -10663,7 +11678,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 217
+        "y": 223
       },
       "id": 94,
       "interval": "30s",
@@ -10757,7 +11772,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 217
+        "y": 223
       },
       "id": 95,
       "interval": "30s",
@@ -10850,7 +11865,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 217
+        "y": 223
       },
       "id": 96,
       "interval": "30s",
@@ -10968,7 +11983,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 225
+        "y": 231
       },
       "id": 151,
       "interval": "30s",
@@ -11073,7 +12088,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 225
+        "y": 231
       },
       "id": 152,
       "interval": "30s",
@@ -11178,7 +12193,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 225
+        "y": 231
       },
       "id": 153,
       "interval": "30s",
@@ -11283,7 +12298,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 233
+        "y": 239
       },
       "id": 154,
       "interval": "30s",
@@ -11401,7 +12416,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 233
+        "y": 239
       },
       "id": 155,
       "interval": "30s",
@@ -11519,7 +12534,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 233
+        "y": 239
       },
       "id": 156,
       "interval": "30s",
@@ -11561,7 +12576,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 241
+        "y": 247
       },
       "id": 97,
       "panels": [],
@@ -11592,38 +12607,67 @@
               }
             ]
           },
-          "unit": "suffix: h"
+          "unit": "suffix: h",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 0,
-        "y": 242
+        "y": 248
       },
       "id": 157,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -11641,7 +12685,7 @@
         }
       ],
       "title": "开机时长",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -11667,38 +12711,67 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "short",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 4,
-        "y": 242
+        "y": 248
       },
       "id": 99,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -11716,7 +12789,7 @@
         }
       ],
       "title": "逻辑处理器",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -11756,10 +12829,10 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 8,
-        "y": 242
+        "y": 248
       },
       "id": 100,
       "interval": "30s",
@@ -11824,38 +12897,67 @@
               }
             ]
           },
-          "unit": "bytes"
+          "unit": "bytes",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 12,
-        "y": 242
+        "y": 248
       },
       "id": 101,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -11873,7 +12975,7 @@
         }
       ],
       "title": "物理内存",
-      "type": "stat"
+      "type": "timeseries"
     },
     {
       "datasource": {
@@ -11898,38 +13000,67 @@
               }
             ]
           },
-          "unit": "bytes"
+          "unit": "bytes",
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 19,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
         },
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 16,
-        "y": 242
+        "y": 248
       },
       "id": 102,
       "interval": "30s",
       "maxDataPoints": 240,
       "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "orientation": "horizontal",
-        "reduceOptions": {
+        "legend": {
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "",
-          "values": false
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "showPercentChange": false,
-        "text": {
-          "titleSize": 12,
-          "valueSize": 23
-        },
-        "textMode": "value",
-        "wideLayout": true
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "targets": [
         {
@@ -11947,7 +13078,7 @@
         }
       ],
       "title": "可用内存",
-      "type": "stat",
+      "type": "timeseries",
       "description": "直接读取 Windows 可立即分配给程序和系统的物理内存字节数，包含可回收的待机页。持续下降时对照 SQL 内存、系统提交量和分页活动。"
     },
     {
@@ -11988,10 +13119,10 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 20,
-        "y": 242
+        "y": 248
       },
       "id": 103,
       "interval": "30s",
@@ -12098,7 +13229,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 246
+        "y": 253
       },
       "id": 104,
       "interval": "30s",
@@ -12192,7 +13323,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 246
+        "y": 253
       },
       "id": 158,
       "interval": "30s",
@@ -12303,7 +13434,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 246
+        "y": 253
       },
       "id": 112,
       "interval": "30s",
@@ -12405,7 +13536,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 254
+        "y": 261
       },
       "id": 105,
       "interval": "30s",
@@ -12595,7 +13726,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 254
+        "y": 261
       },
       "id": 159,
       "interval": "30s",
@@ -12700,7 +13831,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 254
+        "y": 261
       },
       "id": 160,
       "interval": "30s",
@@ -12815,7 +13946,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 262
+        "y": 269
       },
       "id": 161,
       "interval": "30s",
@@ -12918,7 +14049,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 262
+        "y": 269
       },
       "id": 162,
       "interval": "30s",
@@ -13040,7 +14171,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 262
+        "y": 269
       },
       "id": 163,
       "interval": "30s",
@@ -13137,7 +14268,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 270
+        "y": 277
       },
       "id": 107,
       "interval": "30s",
@@ -13215,7 +14346,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 270
+        "y": 277
       },
       "id": 108,
       "interval": "30s",
@@ -13335,7 +14466,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 270
+        "y": 277
       },
       "id": 109,
       "interval": "30s",
@@ -13437,7 +14568,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 278
+        "y": 285
       },
       "id": 164,
       "interval": "30s",
@@ -13590,7 +14721,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 278
+        "y": 285
       },
       "id": 165,
       "interval": "30s",
@@ -13734,7 +14865,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 278
+        "y": 285
       },
       "id": 166,
       "interval": "30s",
@@ -13848,7 +14979,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 286
+        "y": 293
       },
       "id": 167,
       "interval": "30s",
@@ -14003,7 +15134,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 286
+        "y": 293
       },
       "id": 168,
       "interval": "30s",
@@ -14105,7 +15236,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 286
+        "y": 293
       },
       "id": 169,
       "interval": "30s",
@@ -14249,7 +15380,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 294
+        "y": 301
       },
       "id": 170,
       "interval": "30s",
@@ -14354,7 +15485,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 294
+        "y": 301
       },
       "id": 171,
       "interval": "30s",
@@ -14481,7 +15612,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 294
+        "y": 301
       },
       "id": 172,
       "interval": "30s",
@@ -14542,7 +15673,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 302
+        "y": 309
       },
       "id": 113,
       "panels": [],
@@ -14608,7 +15739,7 @@
         "h": 9,
         "w": 8,
         "x": 0,
-        "y": 303
+        "y": 310
       },
       "id": 173,
       "interval": "30s",
@@ -14780,7 +15911,7 @@
         "h": 9,
         "w": 8,
         "x": 8,
-        "y": 303
+        "y": 310
       },
       "id": 174,
       "interval": "30s",
@@ -14884,7 +16015,7 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 303
+        "y": 310
       },
       "id": 125,
       "interval": "30s",
@@ -15003,7 +16134,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 312
+        "y": 319
       },
       "id": 120,
       "interval": "30s",
@@ -15134,7 +16265,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 312
+        "y": 319
       },
       "id": 121,
       "interval": "30s",
@@ -15227,7 +16358,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 312
+        "y": 319
       },
       "id": 122,
       "interval": "30s",
@@ -15362,7 +16493,7 @@
         "h": 12,
         "w": 12,
         "x": 0,
-        "y": 320
+        "y": 327
       },
       "id": 175,
       "interval": "30s",
@@ -15459,7 +16590,7 @@
         "h": 12,
         "w": 12,
         "x": 12,
-        "y": 320
+        "y": 327
       },
       "id": 176,
       "interval": "30s",
@@ -15553,7 +16684,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 332
+        "y": 339
       },
       "id": 177,
       "interval": "30s",
@@ -15646,7 +16777,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 332
+        "y": 339
       },
       "id": 178,
       "interval": "30s",
@@ -15738,7 +16869,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 332
+        "y": 339
       },
       "id": 179,
       "interval": "30s",
@@ -15779,7 +16910,6 @@
   "schemaVersion": 41,
   "tags": [
     "SQL Server",
-    "金蝶 ERP",
     "Windows",
     "IIS"
   ],

@@ -95,6 +95,32 @@ class Operations(unittest.TestCase):
         self.assertEqual(list(doc["on"]), ["workflow_dispatch"])
         self.assertEqual(doc["permissions"], {"contents": "read"})
 
+    def test_erp_grafana_hover_and_grid(self):
+        import json
+
+        case = ops.ROOT / "docs/cases/kingdee-erp"
+        dashboard = json.loads((case / "grafana.json").read_text(encoding="utf8"))
+        self.assertEqual(dashboard["graphTooltip"], 1)  # Shared crosshair
+        occupied = set()
+        cards = []
+        for panel in dashboard["panels"]:
+            with self.subTest(title=panel["title"]):
+                pos = panel["gridPos"]
+                x, y, w, h = (pos[k] for k in ("x", "y", "w", "h"))
+                self.assertGreaterEqual(min(x, y), 0)
+                self.assertGreater(min(w, h), 0)
+                self.assertLessEqual(x + w, 24)
+                cells = {(col, row) for col in range(x, x + w) for row in range(y, y + h)}
+                self.assertTrue(occupied.isdisjoint(cells), "overlapping dashboard panels")
+                occupied.update(cells)
+                if panel["type"] == "stat":
+                    # Only the instantaneous form P95 has no historical curve.
+                    self.assertEqual(panel["options"]["graphMode"], "none")
+                    self.assertTrue(panel["targets"][0]["instant"])
+                    self.assertEqual(panel["fieldConfig"]["defaults"]["mappings"][0]["options"]["-1"]["text"], "—")
+                    cards.append(panel["id"])
+        self.assertEqual(cards, [7])
+
     def test_erp_case_native_panels_and_scoped_queries(self):
         import json
 
@@ -127,6 +153,7 @@ class Operations(unittest.TestCase):
         self.assertEqual(len(details["properties"]["valueMappings"]), 4)
 
         descriptions = set()
+        compact = 0
         queries = 0
         for panel in grafana["panels"]:
             native = by_id[str(panel["id"])]
@@ -141,6 +168,19 @@ class Operations(unittest.TestCase):
                 descriptions.add(text)
                 self.assertEqual(native["datasourceValue"], 0)
                 targets = panel.get("targets", [])
+                if native["type"] == "timeseries":
+                    self.assertEqual(panel["type"], "timeseries")
+                    self.assertEqual(panel["options"]["tooltip"]["mode"], "multi")
+                    self.assertFalse(panel["fieldConfig"]["defaults"]["custom"]["hideFrom"]["tooltip"])
+                    if native["options"]["legend"].get("columns") == ["last"]:
+                        compact += 1
+                        legend = panel["options"]["legend"]
+                        self.assertTrue(legend["showLegend"])
+                        self.assertEqual(legend["calcs"], ["lastNotNull"])
+                        self.assertGreaterEqual(panel["gridPos"]["h"], 5)
+                        self.assertEqual(len(targets), 1)
+                        self.assertTrue(targets[0]["range"])
+                        self.assertFalse(targets[0]["instant"])
                 self.assertEqual(len(native.get("targets", [])), len(targets))
                 for target, query in zip(targets, native.get("targets", [])):
                     queries += 1
@@ -155,6 +195,7 @@ class Operations(unittest.TestCase):
                     for expr in (target["expr"], query["expr"]):
                         self.assertIn(scope, expr)
                         self.assertEqual(expr.count("{"), expr.count(scope))
+        self.assertEqual(compact, 39)
         self.assertEqual(queries, 262)
         self.assertEqual(len(descriptions), 147)
         for key, phrase in {"101": "物理内存总字节数", "69": "10 分钟", "47": "第 6 至第 1 分钟",
