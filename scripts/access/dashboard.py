@@ -12,6 +12,9 @@ BASE = (
 )
 
 
+STATUS = "(${status:singlequote}='All' OR toString(status)=${status:singlequote} OR concat(toString(intDiv(status,100)), 'XX')=${status:singlequote})"
+
+
 def walk(obj):
     for panel in obj.get("panels", []):
         yield panel
@@ -58,7 +61,7 @@ def build(source, store, table, *, nginx_project=None, catalog=None):
     ]
     gate = "server_ip IN (${gateway:singlequote})"
     domain = "(${domain:singlequote} = '*' OR domain = ${domain:singlequote})"
-    status = "(${status:singlequote}='All' OR toString(status)=${status:singlequote} OR concat(toString(intDiv(status,100)), 'XX')=${status:singlequote})"
+    status = STATUS
     interval = "greatest(1,toUInt32OrZero(${cal_interval:singlequote}))"
     if nginx_project:
         from .nginx_dashboard import selectors

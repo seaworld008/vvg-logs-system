@@ -16,9 +16,13 @@ def remap(inputs, source):
     return dict(type="remap", inputs=inputs, source=source, drop_on_error=True, drop_on_abort=True)
 
 
+def geo_fields():
+    return (ASSETS / "geo-fields.vrl").read_text(encoding="utf8")
+
+
 def consumer():
     c = yaml.safe_load((ASSETS / "consumer.template.yaml").read_text(encoding="utf8"))
-    c["transforms"]["geo"]["source"] = (ASSETS / "geo.vrl").read_text(encoding="utf8")
+    c["transforms"]["geo"]["source"] = geo_fields() + (ASSETS / "geo.vrl").read_text(encoding="utf8")
     return c
 
 

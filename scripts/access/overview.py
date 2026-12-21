@@ -16,7 +16,7 @@ def adaptive(project, table, filters, trend=False):
     names = "status," + ",".join(COUNTERS) + ",elapsed,ips,latency"
     for tier, size, guard in ranges:
         parts.append(
-            f"""SELECT bucket AS slot,{names} FROM {rollup_table(project,tier)}
+            f"""SELECT bucket AS slot,{names} FROM {rollup_table(project, tier)}
           PREWHERE {guard} AND bucket>=lo AND bucket+{size}<=hi AND {filters}"""
         )
     # Exact raw time range for short windows. Only incomplete boundary buckets for long ones.
@@ -145,17 +145,17 @@ def integrate(dashboard, project, table, gate, domain, status):
 
     def ranking(key, alias):
         if nginx:
-            return f"""SELECT {key} AS "{alias}",count() AS "调用",CAST(NULL AS Nullable(UInt64)) AS "成功判定",
-                CAST(NULL AS Nullable(UInt64)) AS "缺码",countIf(status>=500) AS "5xx",
+            return f"""SELECT {key} AS "{alias}",count() AS "请求量",countIf(status BETWEEN 200 AND 299) AS "2xx",
+                countIf(status BETWEEN 400 AND 499) AS "4xx",countIf(status>=500) AS "5xx",
                 round(quantileTDigest(0.95)(responsetime)*1000) AS "P95 ms" FROM {table} PREWHERE {bound}
-                GROUP BY {key} ORDER BY "调用" DESC LIMIT 30"""
+                GROUP BY {key} ORDER BY "请求量" DESC LIMIT 30"""
         return f"""SELECT {key} AS "{alias}",count() AS "调用",countIf({result}='accepted') AS "成功判定",countIf({result}='unknown') AS "缺码",countIf(status>=500) AS "5xx",round(quantileTDigest(0.95)(responsetime)*1000) AS "P95 ms" FROM {table} PREWHERE {bound} GROUP BY {key} ORDER BY "调用" DESC LIMIT 30"""
 
     front.append(
         panel(
             315,
-            "网关对比 · 所选末 24 小时内" if wd else "租户对比 · 所选末 24 小时内",
-            ranking(dimension, "网关" if wd else "租户"),
+            ("域名" if nginx else "网关" if wd else "租户") + "对比 · 所选末 24 小时内",
+            ranking("domain", "域名") if nginx else ranking(dimension, "网关" if wd else "租户"),
             "table",
             12,
             16,
@@ -164,26 +164,39 @@ def integrate(dashboard, project, table, gate, domain, status):
         )
     )
     business = """multiIf(endsWith(path,'/example/voice'),'语音验证码',positionCaseInsensitive(path,'login')>0,'登录',positionCaseInsensitive(path,'live')>0,'直播',positionCaseInsensitive(path,'study')>0,'学习',positionCaseInsensitive(path,'lesson')>0,'课程',positionCaseInsensitive(path,'pay')>0,'支付',positionCaseInsensitive(path,'apply')>0,'报名',positionCaseInsensitive(path,'face')>0,'人脸认证','其他')"""
+    if nginx:
+        business = "top_path"
     front.append(
         panel(
             316,
-            "业务接口分组 · 所选末 24 小时内",
-            ranking(business, "环节"),
+            "一级路径 · 所选末 24 小时内" if nginx else "业务接口分组 · 所选末 24 小时内",
+            ranking(business, "路径" if nginx else "环节"),
             "table",
             0,
             24,
             12,
             8,
-            "按路径关键词归类，仅代表接口调用结果。不能替代支付、报名或登录完成事件。",
+            "按 URI 第一段统计请求量。"
+            if nginx
+            else "按路径关键词归类，仅代表接口调用结果。不能替代支付、报名或登录完成事件。",
         )
     )
     front.append(
-        panel(317, "客户端版本 · 所选末 24 小时内", ranking("version", "版本"), "table", 12, 24, 12, 8)
+        panel(
+            317,
+            ("请求方法" if nginx else "客户端版本") + " · 所选末 24 小时内",
+            ranking("request_method", "方法") if nginx else ranking("version", "版本"),
+            "table",
+            12,
+            24,
+            12,
+            8,
+        )
     )
     periods = []
     for days, name in [(0, "当前"), (1, "昨日同期"), (7, "上周同期")]:
         periods.append(
-            f"""SELECT '{name}' AS "区间",count() AS "请求",round(count()/greatest(1,least(86400,{SPAN})),2) AS "平均 QPS",uniq(client_ip) AS "独立 IP",countIf(status>=500) AS "5xx",countIf({SLOW_CONDITION}) AS "慢请求" FROM {table} PREWHERE timestamp>=greatest($__fromTime,$__toTime-86400)-{days*86400} AND timestamp<$__toTime-{days*86400} AND {filters}"""
+            f"""SELECT '{name}' AS "区间",count() AS "请求",round(count()/greatest(1,least(86400,{SPAN})),2) AS "平均 QPS",uniq(client_ip) AS "独立 IP",countIf(status>=500) AS "5xx",countIf({SLOW_CONDITION}) AS "慢请求" FROM {table} PREWHERE timestamp>=greatest($__fromTime,$__toTime-86400)-{days * 86400} AND timestamp<$__toTime-{days * 86400} AND {filters}"""
         )
         if nginx and days:
             periods[-1] += " HAVING count()>0"
@@ -205,6 +218,13 @@ def integrate(dashboard, project, table, gate, domain, status):
     traffic = f"""SELECT sum(n) AS \"请求量\",sum(ext) AS \"入口调用\",sum(n-ext) AS \"内部调用\",max(n) AS \"峰值 QPS\",round(100*sum(http_ok)/nullIf(sum(n),0),2) AS \"HTTP 2xx %\" FROM (SELECT toDateTime(timestamp) AS sec,count() n,countIf(server_ip!='internal-gateway') ext,countIf(status>=200 AND status<300) http_ok FROM {table} PREWHERE {bound} GROUP BY sec)"""
     if not wd:
         traffic = traffic.replace('sum(ext) AS "入口调用",sum(n-ext) AS "内部调用",', "")
+    if nginx:
+        traffic = traffic.replace(
+            "countIf(server_ip!='internal-gateway') ext", "countIf(status=101) upgrades"
+        )
+        traffic = traffic.replace(
+            'max(n) AS "峰值 QPS"', 'sum(upgrades) AS "协议升级 101",max(n) AS "峰值 QPS"'
+        )
     front.append(panel(320, "吞吐与 HTTP 成功率 · 所选末 24 小时内", traffic, "stat", 0, 38, 24, 4))
     front[-1]["fieldConfig"]["overrides"] = [
         dict(matcher=dict(id="byName", options="HTTP 2xx %"), properties=[dict(id="decimals", value=2)])
@@ -222,7 +242,7 @@ def integrate(dashboard, project, table, gate, domain, status):
         elif v["name"] in ("gateway", "domain") and v["type"] == "query":
             v["query"] = v["definition"] = (
                 v["query"]
-                .replace(f"FROM {table} ", f"FROM {rollup_table(project,'5m')} ")
+                .replace(f"FROM {table} ", f"FROM {rollup_table(project, '5m')} ")
                 .replace(
                     "$__timeFilter(timestamp)",
                     "bucket>=toStartOfFiveMinutes($__fromTime) AND bucket<=$__toTime",

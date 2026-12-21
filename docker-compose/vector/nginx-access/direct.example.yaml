@@ -1,0 +1,6 @@
+# One project, one service, one explicitly selected host per deployment.
+clickhouse_url: http://clickhouse.example.org:8123
+victorialogs_url: http://logs.example.org:9428
+sites:
+  - {project: portal, site: nginx-web, domain: portal.example.org}
+  - {project: portal, site: nginx-web, domain: api.example.org}

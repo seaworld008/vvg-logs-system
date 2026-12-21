@@ -8,9 +8,7 @@ BLUE, TEAL, GREEN, GOLD, RED, VIOLET = "#5794F2", "#30C5C8", "#73BF69", "#FFB357
 
 def override(p, name, **values):
     props = [dict(id=k.replace("__", "."), value=v) for k, v in values.items()]
-    p["fieldConfig"]["overrides"].append(
-        dict(matcher=dict(id="byName", options=name), properties=props)
-    )
+    p["fieldConfig"]["overrides"].append(dict(matcher=dict(id="byName", options=name), properties=props))
 
 
 def color(value):
@@ -136,9 +134,7 @@ def table_style(p):
             fieldMinMax=True,
         )
     for name, shade in [("成功判定", GREEN), ("缺码", GOLD), ("5xx", RED)]:
-        override(
-            p, name, custom__cellOptions=dict(type="color-text"), color=color(shade), unit="locale"
-        )
+        override(p, name, custom__cellOptions=dict(type="color-text"), color=color(shade), unit="locale")
     override(p, "接口", custom__wrapText=True, custom__inspect=True)
     override(
         p,
@@ -175,9 +171,11 @@ def redesign(front, project, table, filters):
     )
     nginx = project.startswith("nginx_")
     if nginx:
-        note = "按 HTTP 状态统计。1xx 至 3xx 为正常响应，4xx 为拒绝，5xx 或无效状态为技术异常。未记录业务码，业务成功率留空。"
+        note = "按 HTTP 状态统计。1xx 至 3xx 为正常响应，4xx 为拒绝，5xx 或无效状态为技术异常。2xx 占比以全部所选请求为分母，含重定向和协议升级。"
+    count_label = "访问请求" if nginx else "网关调用"
+    ratio_label = "HTTP 2xx 占比" if nginx else "业务成功率"
     success = (
-        "CAST(NULL AS Nullable(Float64))"
+        "round(100*sumIf(requests,status BETWEEN 200 AND 299)/nullIf(sum(requests),0),2)"
         if nginx
         else "round(100*sum(accepted)/nullIf(sum(requests),0),2)"
     )
@@ -185,21 +183,22 @@ def redesign(front, project, table, filters):
         310,
         "访问概览",
         base
-        + f"""SELECT sum(requests) AS "网关调用",uniqMerge(ips) AS "独立 IP",
-        {success} AS "业务成功率",sum(slow) AS "慢请求 > {SLOW_MS} ms" FROM volume""",
+        + f"""SELECT sum(requests) AS "{count_label}",uniqMerge(ips) AS "独立 IP",
+        {success} AS "{ratio_label}",sum(slow) AS "慢请求 > {SLOW_MS} ms" FROM volume""",
         "stat",
         0,
         0,
         14,
         4,
-        "跨网关按调用次数汇总，独立 IP 为近似去重。" + note,
+        ("独立 IP 按可见来源地址近似去重。" if nginx else "跨网关按调用次数汇总，独立 IP 为近似去重。")
+        + note,
     )
     cards(
         p[310],
         [
-            ("网关调用", "#275BA3", "locale"),
+            (count_label, "#275BA3", "locale"),
             ("独立 IP", "#086D7A", "locale"),
-            ("业务成功率", "#23724F", "percent"),
+            (ratio_label, "#23724F", "percent"),
             (f"慢请求 > {SLOW_MS} ms", "#9E5528", "locale"),
         ],
         True,
@@ -265,7 +264,8 @@ def redesign(front, project, table, filters):
     )
     labels = [("成功", GREEN), ("业务拒绝或 4xx", GOLD), ("技术异常", RED)]
     if nginx:
-        categories = categories.replace("业务拒绝或 4xx", "HTTP 4xx")
+        categories = categories.replace("业务拒绝或 4xx", "HTTP 4xx").replace("成功", "HTTP 1xx–3xx")
+        labels[0] = ("HTTP 1xx–3xx", GREEN)
         labels[1] = ("HTTP 4xx", GOLD)
     if wd:
         # Technical failures already belong to the technical slice.
@@ -311,11 +311,12 @@ def redesign(front, project, table, filters):
         sql = sql.replace("'" + old + "'", "'" + new + "'")
     if nginx:
         sql = f"""SELECT if(status>=400 AND status<500,'HTTP 4xx','技术异常') AS "分类",status AS HTTP,
-            CAST(NULL AS Nullable(Int32)) AS "业务码",path AS "接口",count() AS "次数" FROM {table}
+            path AS "接口",count() AS "次数" FROM {table}
             PREWHERE timestamp>=greatest($__fromTime,$__toTime-86400) AND timestamp<$__toTime AND {filters}
             AND (status<100 OR status>=400) GROUP BY status,path ORDER BY "次数" DESC LIMIT 30"""
     message = "当前筛选下无 HTTP 异常" if nginx else "当前筛选下无异常或缺码请求"
-    error["rawSql"] = empty_rank(sql, f"'无异常',NULL,NULL,'{message}',0", "次数")
+    fallback_row = f"'无异常',NULL,'{message}',0" if nginx else f"'无异常',NULL,NULL,'{message}',0"
+    error["rawSql"] = empty_rank(sql, fallback_row, "次数")
     for key in range(313, 319):
         table_style(p[key])
         p[key]["title"] = p[key]["title"].replace("所选末 24 小时内", "最多 24 小时")

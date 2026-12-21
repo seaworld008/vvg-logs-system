@@ -89,3 +89,31 @@ bash scripts/validate-clickhouse-gateway.sh --runtime
 
 运行时还要验证最新写入延迟、异步插入失败、parts/mutation、历史查询、Vector buffer、
 容器重启和 OOM。仅容器 Running或 HTTP 200不足以证明链路正常。
+
+## NGINX 独立直写实例
+
+仅适用于新实例，已有服务先检查容量与隔离需求。[独立 Compose](nginx-direct.compose.yaml) 使用私库 ClickHouse 26.8.71.3-alpine LTS，固定 4 CPU 和 8 GiB，默认仅绑定宿主机回环端口。内存与 CPU 是容器上限，单次查询仍有线程数和内存限制。此配置不安装应用 Gateway 的初始化表。先根据宿主机可用资源评估，保留业务和磁盘写入余量。
+
+1. 在已授权的独立主机选一个全新目录，例如 /data/clickhouse。保留此处的 config、users、[补充 TTL](nginx-log-ttl.xml) 和 nginx-direct.compose.yaml 相对路径。不要覆盖旧数据。准备 mode 0600 的 .env。CH_REPOSITORY 为私库镜像路径，不含 tag，CH_DIGEST 为已验证的 sha256 摘要（含 sha256 前缀）。先完成镜像入库、拉取及摘要核对。跨机部署时将 CH_BIND 设为专用内网地址并限制网络访问范围。
+2. 保留 [default 仅容器本机访问](users/nginx-local.xml) 的限制。首次启动前检查所有配置文件挂载。先在第二份全新数据目录、回环端口做隔离测试，验证下面的命令和错误账号拒绝。再按目标环境应用。
+
+```bash
+export COMPOSE_FILE=nginx-direct.compose.yaml
+docker compose config -q
+docker compose up -d --pull never clickhouse
+docker compose exec -T clickhouse clickhouse-client -q "SELECT version(), timezone()"
+```
+
+3. 从容器内使用本地管理连接，按[专用写入、只读查询与建表顺序](../../docs/nginx-direct.md)授权。不要给采集器和 Grafana 配置 default。复核非本机的 default 被拒、只读身份无写入权限、写入身份只限指定明细表。
+4. 核对 CGroupMaxCPU、CGroupMemoryTotal、实际监听、重启、OOM、写入失败及副本余量。新库可在隔离测试中运行 SYSTEM FLUSH LOGS 触发懒建表，再检查 system.tables。自带 engine 的 opentelemetry_span_log 必须在 engine 内按 finish_date 设置 TTL。不要在既有实例上直接套用该配置，旧表先逐一核实 DDL、所有权和备份。
+
+```sql
+SELECT name, value FROM system.asynchronous_metrics
+WHERE name IN ('CGroupMaxCPU', 'CGroupMemoryTotal', 'MemoryResident');
+SELECT name, total_rows FROM system.tables
+WHERE database='system' AND engine='MergeTree' AND position(create_table_query,'TTL')=0;
+SELECT status, count() FROM system.asynchronous_insert_log
+WHERE event_time >= now() - INTERVAL 15 MINUTE GROUP BY status;
+```
+
+该配置为单节点。回退前先停止写入并确认缓冲和备份，不使用 down -v 清数据。

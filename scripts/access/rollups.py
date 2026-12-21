@@ -69,8 +69,9 @@ def ddl(project, source, cutoff, prefix="vvg"):
     if not all(re.fullmatch("[a-zA-Z_][a-zA-Z0-9_]*", n) for n in (source, project)):
         raise ValueError("Invalid source or project")
     tables, views, parent = [], [], None
+    code = "" if project.startswith("nginx_") else "business_code,"
     grants = [
-        f"GRANT SELECT(timestamp,createdtime,server_ip,domain,status,path,business_code,client_ip,responsetime) ON ${{DATABASE}}.{source} TO vvg_rollup_owner"
+        f"GRANT SELECT(timestamp,createdtime,server_ip,domain,status,path,{code}client_ip,responsetime) ON ${{DATABASE}}.{source} TO vvg_rollup_owner"
     ]
     for level in LEVELS:
         name = rollup_table(project, level, prefix)

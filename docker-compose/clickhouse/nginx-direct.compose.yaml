@@ -1,0 +1,36 @@
+# Dedicated NEW instance only. No application Gateway schema or automatic grants.
+services:
+  clickhouse:
+    image: ${CH_REPOSITORY:?private repository required}:26.8.71.3-alpine@${CH_DIGEST:?verified sha256 digest required}
+    pull_policy: never
+    restart: unless-stopped
+    stop_grace_period: 120s
+    cpus: 4.0
+    mem_limit: 8g
+    memswap_limit: 8g
+    mem_reservation: 2g
+    pids_limit: 4096
+    environment:
+      TZ: Asia/Shanghai
+      CLICKHOUSE_SKIP_USER_SETUP: "1"
+    ports:
+      - "${CH_BIND:-127.0.0.1}:8123:8123"
+      - "${CH_BIND:-127.0.0.1}:9000:9000"
+    volumes:
+      - ./data:/var/lib/clickhouse
+      - ./logs:/var/log/clickhouse-server
+      - ./config/observability.xml:/etc/clickhouse-server/config.d/observability.xml:ro
+      - ./config/z-tuning.xml:/etc/clickhouse-server/config.d/z-tuning.xml:ro
+      - ./nginx-log-ttl.xml:/etc/clickhouse-server/config.d/zz-log-ttl.xml:ro
+      - ./users/nginx-local.xml:/etc/clickhouse-server/users.d/local.xml:ro
+    ulimits:
+      nofile: {soft: 262144, hard: 262144}
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--query", "SELECT 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "3"}

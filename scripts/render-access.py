@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Render reviewable, private access bundles. Never connect to a backend."""
+
 import argparse
 from datetime import datetime
 import hashlib
@@ -8,7 +9,7 @@ import os
 from pathlib import Path
 import re
 import yaml
-from access import dashboard, deployment, nginx, ownership, pipeline, rollups
+from access import dashboard, deployment, direct, nginx, ownership, pipeline, rollups
 
 ROOT = pipeline.ROOT
 
@@ -43,6 +44,10 @@ def bundle(a):
     if not a.cutoff:
         raise ValueError("Set --cutoff")
     datetime.strptime(a.cutoff, "%Y-%m-%d %H:%M:%S")
+    if a.profile == "nginx-direct":
+        if not a.catalog or not a.pod:
+            raise ValueError("Set --catalog and --pod")
+        return direct.bundle(read(a.catalog), a.pod, a.database, a.cutoff, a.metrics_port or 19626)
     files = {}
     if a.profile in ("store", "nginx"):
         if not a.live or not a.raw:
@@ -82,7 +87,9 @@ def bundle(a):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("profile", choices=["store", "saas", "nginx", "nginx-board", "ownership"])
+    cli.add_argument(
+        "profile", choices=["store", "saas", "nginx", "nginx-board", "nginx-direct", "ownership"]
+    )
     cli.add_argument("--output", required=True, type=Path)
     cli.add_argument("--metrics-port", type=int, help="Consumer loopback port (default 19625)")
     cli.add_argument("--database", default="gateway_logs")
@@ -99,11 +106,21 @@ def main():
         cli.add_argument("--" + key)
     a = cli.parse_args()
     if a.metrics_port is not None and (
-        a.profile not in ("store", "nginx") or not 1024 <= a.metrics_port <= 65535
+        a.profile not in ("store", "nginx", "nginx-direct") or not 1024 <= a.metrics_port <= 65535
     ):
-        cli.error("--metrics-port requires store or nginx and a port from 1024 to 65535")
-    if (a.catalog or a.ingress_map) and a.profile != "nginx-board":
-        cli.error("--catalog and --ingress-map require nginx-board")
+        cli.error("--metrics-port requires store, nginx or nginx-direct and a port from 1024 to 65535")
+    if a.catalog and a.profile not in ("nginx-board", "nginx-direct"):
+        cli.error("--catalog requires nginx-board or nginx-direct")
+    if a.ingress_map and a.profile != "nginx-board":
+        cli.error("--ingress-map requires nginx-board")
+    if a.profile == "nginx-direct" and (
+        not a.catalog
+        or not a.pod
+        or any(
+            [a.live, a.raw, a.name, a.service, a.gateway, a.general, a.namespace, a.container, a.tenant]
+        )
+    ):
+        cli.error("nginx-direct requires --catalog and --pod for a new reader, no existing sources")
     os.umask(0o077)
     try:
         artifacts = bundle(a)

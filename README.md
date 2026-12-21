@@ -62,7 +62,7 @@ PASS: Vector -> VictoriaLogs -> LogsQL (one matching event)
 | --- | --- |
 | 接入新服务 | [主机格式](docs/host-log-format-rules.md) · [PHP 预检](docs/php-runtime-preflight.md) · [项目清单](docker-compose/vector/host-automq/README.md) · [Kubernetes](k8s-deployment/README.md) |
 | 查应用日志 | [检索大屏导入](docs/grafana-victorialogs-log-search-dashboard-guide.md) · [LogsQL 查询手册](docs/grafana-victorialogs-研发现场日志查询%20&%20过滤手册.md) |
-| 分析访问流量 | [Gateway 网关](docs/access-analytics.md) · [NGINX 多项目](docs/nginx-access.md) · [接入预检](docker-compose/vector/access-analytics/README.md) · [ClickHouse 运维](docs/vector-clickhouse-gateway-runbook.md) |
+| 分析访问流量 | [Gateway 网关](docs/access-analytics.md) · [NGINX 每域名直写](docs/nginx-direct.md) · [NGINX 多项目](docs/nginx-access.md) · [接入预检](docker-compose/vector/access-analytics/README.md) · [ClickHouse 运维](docs/vector-clickhouse-gateway-runbook.md) |
 | 部署监控与告警 | [夜莺部署](docker-compose/nightingale/README.md) · [指标与远写](docs/operations/monitoring.md) · [规则测试](docker-compose/nightingale/monitoring/README.md) |
 | 查缺失与延迟 | [服务目录](docker-compose/grafana/service-catalog/README.md) · [轮转漏读](docs/host-log-rotation-recovery.md) · [写入延迟](docs/vector-victorialogs-latency-runbook.md) · [故障索引](docs/troubleshooting.md) |
 | 升级与恢复 | [版本巡检与回退](docs/operations/upgrade.md) · [组件与故障记录](docs/operations/lessons.md) · [手动检查版本](https://github.com/seaworld008/vvg-logs-system/actions/workflows/review-versions.yml) |
@@ -163,6 +163,12 @@ flowchart TB
 
 - 图中有 **928 次慢请求**。阈值严格大于 1,000 ms，恰好 1 秒不计入。结算接口被调用也不代表订单已成功。
 - Gateway 和 NGINX 增强版各有 13 个概览面板和 8 组共 65 个明细面板。P95、P99 与独立 IP 数是近似值。
+
+### NGINX · 一台主机接入多个域名
+
+从[分域名直写手册](docs/nginx-direct.md)开始。运行 `python3 scripts/ops.py plan nginx-direct` 查看生成、预检和验收入口。HTTP 与 HTTPS 使用同一套 24 字段 JSON，按域名单独落盘。Vector 只读一份文件，分送检索和访问统计。保留原有访问日志。
+
+NGINX 记录 HTTP 请求，关注状态、路径和上游耗时。应用 Gateway 另走[网关链路](docs/access-analytics.md)，按项目解析业务码和调用链。同一次访问可能穿过两层，两边的请求量不能直接相加。
 
 ### NGINX · 在多项目中找到异常站点
 

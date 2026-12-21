@@ -11,7 +11,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 import yaml
-from access import deployment, nginx
+from access import deployment, direct, nginx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tests"))
 from test_access_pipeline import CUT, fixtures, HOST
@@ -28,6 +28,25 @@ def test(root):
     data = b"offline fixture"
     check.SHA256 = hashlib.sha256(data).hexdigest()
     image = "registry.example.org/vector:0.64.0-alpine@sha256:" + "a" * 64
+    web = root / "direct"
+    for folder in ("logs", "config", "state", "secrets/clickhouse"):
+        (web / folder).mkdir(parents=True)
+    files = direct.bundle(
+        yaml.safe_load(direct.asset("direct.example.yaml")), "edge-a", "demo", CUT, 19626
+    )
+    for field in ("username", "password"):
+        (web / "secrets/clickhouse" / field).write_text("fixture")
+    (web / "config" / check.MMDB).write_bytes(data)
+    (web / "compose.yaml").write_text(files["compose.yaml"])
+    (web / ".env").write_text(
+        files["env.example"].replace("NGINX_LOG_DIR=", f"NGINX_LOG_DIR={web}/logs")
+    )
+    vector = files["vector.yaml"]
+    (web / "config/vector.yaml").write_text(yaml.safe_dump(vector))
+    assert check.check([web], direct=True) == 0
+    vector["sources"]["web"]["include"].append("/var/log/nginx/*")
+    (web / "config/vector.yaml").write_text(yaml.safe_dump(vector))
+    assert check.check([web], direct=True) == 1
     dirs = []
     for i, name in enumerate(["portal", "academy"]):
         d = root / name
